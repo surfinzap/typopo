@@ -508,6 +508,24 @@ const identifyQuotePairsStraySet = {
   [`He said "hello and left`]:   `He said ${t.odq}hello and left`,
 };
 
+/*
+  A double opening that is never closed encloses the rest of its line, so a
+  pair after it takes the inner glyphs. An unclosed single mark does not: it
+  may be an apostrophe.
+*/
+const identifyQuotePairsUnclosedSet = {
+  [`"He said "hello" and left`]:              `${t.odq}He said ${t.osq}hello${t.csq} and left`,
+  [`"He said 'hello' and left`]:              `${t.odq}He said ${t.osq}hello${t.csq} and left`,
+  [`He said "hello "world" bye`]:             `He said ${t.odq}hello ${t.osq}world${t.csq} bye`,
+  [`He said "look at 'this' and 'that' now`]: `He said ${t.odq}look at ${t.osq}this${t.csq} and ${t.osq}that${t.csq} now`,
+  [`"Unclosed, then "one" and "two" here`]:   `${t.odq}Unclosed, then ${t.osq}one${t.csq} and ${t.osq}two${t.csq} here`,
+  [`"Hey" he said "stop and 'go'`]:           `${t.odq}Hey${t.cdq} he said ${t.odq}stop and ${t.osq}go${t.csq}`,
+
+  // no level: a stray closing mark, an unclosed single mark
+  [`He said hello" and "world" here`]: `He said hello${t.cdq} and ${t.odq}world${t.cdq} here`,
+  [`'He said "hello" and left`]:       `’He said ${t.odq}hello${t.cdq} and left`,
+};
+
 const identifyQuotePairsModuleSet = {
   ...expandGroups(Object.values(identifyQuotePairsGroups), [
     "outer",
@@ -520,6 +538,7 @@ const identifyQuotePairsModuleSet = {
   ...identifyQuotePairsNestedSet,
   ...identifyQuotePairsCombinationSet,
   ...identifyQuotePairsStraySet,
+  ...identifyQuotePairsUnclosedSet,
 };
 
 supportedLocales.forEach((localeName) => {

@@ -147,7 +147,8 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
     });
 
     it("leaves the odd mark out: the outer opening, when the inner pair is complete", () => {
-      expect(rolesFor('"He said "hello" and left')).toEqual([unpaired, open(0), close(0)]);
+      /* The unclosed opening still encloses the pair, see "unclosed double openings" below. */
+      expect(rolesFor('"He said "hello" and left')).toEqual([unpaired, open(1), close(1)]);
     });
   });
 
@@ -247,6 +248,41 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
     it("does not count an abandoned candidate towards the depth of a later pair", () => {
       /* '89 stays on the stack, unpaired; 'year' encloses nothing and sits at depth 0. */
       expect(rolesForBoth("'89 then 'year'")).toEqual([unpaired, open(0), close(0)]);
+    });
+
+    describe("unclosed double openings", () => {
+      it("count as a level for the pairs after them", () => {
+        expect(rolesForBoth("\"He said 'hello' and left")).toEqual([unpaired, open(1), close(1)]);
+        expect(rolesForBoth("He said \"look at 'this' and 'that' now")).toEqual([
+          unpaired,
+          open(1),
+          close(1),
+          open(1),
+          close(1),
+        ]);
+      });
+
+      it("do not count for a pair before them", () => {
+        expect(rolesForBoth("'Hey' he said \"stop and 'go'")).toEqual([
+          open(0),
+          close(0),
+          unpaired,
+          open(1),
+          close(1),
+        ]);
+      });
+
+      it("end with the line", () => {
+        expect(rolesFor('"First line\nand "second" line')).toEqual([unpaired, open(0), close(0)]);
+      });
+
+      it("do not include a stray closing mark", () => {
+        expect(rolesFor('He said hello" and "world" here')).toEqual([unpaired, open(0), close(0)]);
+      });
+
+      it("do not include an unclosed single mark, which may be an apostrophe", () => {
+        expect(rolesForBoth('\'He said "hello" and left')).toEqual([unpaired, open(0), close(0)]);
+      });
     });
 
     it("still counts a real enclosing pair", () => {

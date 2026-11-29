@@ -17,6 +17,7 @@ TBD
 - Remove extra punctuation at single and nested quotes, as it was already done for double quotes, e.g. `'Hey!,' she said` → `„Hey!“ she said` and `"She said 'Hey!', and left."` → `„She said ‚Hey!‘ and left.“` (cs). A quoted fragment keeps its own `!` or `?` when the sentence’s period follows it: `„It can be a ‚quoted fragment!‘.“` stays as it is.
 - Fix double quotes nested inside double quotes: when the marks show the nesting, the inner pair now gets the inner quotes, e.g. `"He said "hello" to me"` → `„He said ‚hello‘ to me“` (cs). Before, the marks were paired side by side: `„He said“ hello „to me“`. Badly spaced quotes such as `" quoted material "` are still repaired as before.
 - Remove a stray double quote inside a quoted text, e.g. `'He said "hello' and left` → `„He said hello“ and left` (cs). Before, it became a second opening quote, `„He said „hello“ and left`, which changed again on the next run. Two commas inside a quoted text are taken for a doubled comma, not a low double quote: `'Well,, we think so'` → `„Well, we think so“`.
+- Fix quotes after an opening double quote that is never closed: they now take the inner quotes, e.g. `"He said "hello" and left` → `„He said ‚hello‘ and left` (cs). Before, both became outer quotes: `„He said „hello“ and left`. An unclosed single quote is left as before, as it may be an apostrophe.
 
 
 

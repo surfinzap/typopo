@@ -26,6 +26,15 @@ const looksClosing = (token) =>
   token.before !== "" && !STARTS_WORD.test(token.before) && !OPENS_CONTENT.test(token.after);
 
 /*
+  Whether an unpaired token opens a level for the rest of its line: a double
+  mark before a letter or a digit and not after one. Doubles always become
+  candidates when they close nothing, so an unpaired one was left open.
+  See Depth counts pairs, and unclosed double openings.
+*/
+const opensUnclosedLevel = (token) =>
+  token.kind !== SINGLE && OPENS_CONTENT.test(token.after) && !ENDS_WORD.test(token.before);
+
+/*
   For each token, whether a double mark that looks like a closing follows it
   on the same line. One backward pass, so the lookahead stays linear.
 */
@@ -124,10 +133,28 @@ function findClosingDoubleAhead(tokens) {
   Marks that face no clear way, such as ` " hello " `, never count as
   evidence, so `"He said " hello " to me"` still pairs flat.
 
-  Depth counts only pairs
-  A candidate that is abandoned or never closed does not enclose anything, so
-  it does not count towards the depth of a pair formed above it on the stack.
-  Depth is therefore assigned once pairing is done, from the pairs alone.
+  Depth counts pairs, and unclosed double openings
+  A candidate abandoned by a crossing pair does not enclose anything, so it
+  does not count towards the depth of a pair formed above it on the stack.
+  Depth is therefore assigned once pairing is done.
+
+  A double mark that opens and is never closed does enclose the rest of its
+  line: the writer opened a quote and forgot to close it. A pair after it on
+  the same line is one level deeper, so it takes the inner glyphs:
+
+    "He said "hello" and left   → “He said ‘hello’ and left
+    "He said 'hello' and left   → “He said ‘hello’ and left
+
+  It counts only when it looks like an opening: before a letter or a digit
+  and not after one. A stray closing mark (`He said hello" and "world"`)
+  encloses nothing.
+
+  Single marks do not count. An unclosed single mark may be an apostrophe no
+  contraction rule caught (`'89 then 'year'`, `'Bout time we said "yes"`),
+  and it degrades to one, so `'He said "hello" and left` stays
+  ’He said “hello” and left rather than nesting inside a quote that is not
+  shown. To revisit for a locale whose outer quotes are single: there an
+  unclosed single mark before a word is more likely a quote.
 
   Line boundaries
   A pair never spans a line break: a quotation belongs to one paragraph.
@@ -144,6 +171,7 @@ export function pairQuoteTokens(tokens) {
   const results = tokens.map(() => ({ role: UNPAIRED, depth: null }));
   const openCandidates = [];
   const closingDoubleAhead = findClosingDoubleAhead(tokens);
+  const abandoned = new Set();
 
   tokens.forEach((token, index) => {
     /*
@@ -182,10 +210,12 @@ export function pairQuoteTokens(tokens) {
     if (matchedAt >= 0) {
       /*
         Any candidate above the match crossed this pair and is abandoned
-        unpaired. Depth is assigned below, see Depth counts only pairs.
+        unpaired. Depth is assigned below, see Depth counts pairs, and
+        unclosed double openings.
       */
       results[openCandidates[matchedAt]] = { role: OPEN, depth: null };
       results[index] = { role: CLOSE, depth: null };
+      openCandidates.slice(matchedAt + 1).forEach((crossed) => abandoned.add(crossed));
       openCandidates.length = matchedAt;
       return;
     }
@@ -207,12 +237,23 @@ export function pairQuoteTokens(tokens) {
   /*
     Pairs never cross and never span a line, so in document order every CLOSE
     ends the innermost pair still open: a running count of open pairs is the
-    depth.
+    depth. Unclosed double openings add to it until the end of their line.
+    An unclosed opening never sits inside a pair: one that did would have been
+    crossed by that pair's closing mark, and so abandoned.
   */
   let openPairs = 0;
-  results.forEach((result) => {
-    if (result.role === OPEN) result.depth = openPairs++;
-    if (result.role === CLOSE) result.depth = --openPairs;
+  let unclosedOpenings = 0;
+  let line = null;
+  results.forEach((result, index) => {
+    const token = tokens[index];
+    if (token.line !== line) {
+      line = token.line;
+      unclosedOpenings = 0;
+    }
+
+    if (result.role === OPEN) result.depth = unclosedOpenings + openPairs++;
+    else if (result.role === CLOSE) result.depth = unclosedOpenings + --openPairs;
+    else if (opensUnclosedLevel(token) && !abandoned.has(index)) unclosedOpenings++;
   });
 
   return results;
