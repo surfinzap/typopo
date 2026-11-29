@@ -857,11 +857,17 @@ function ot(t, n) {
 //#region src/modules/punctuation/quotes.js
 function st(t) {
 	t = t.replace(RegExp(`(${e.doubleQuoteAdepts})(\\d+)(${j.doublePrime})`, "g"), `${j.odq}$2${j.cdq}`);
-	let n = Se(t, be), r = Ae(n).map(({ role: e, depth: t }) => {
-		let n = t % 2 == 0;
-		return e === "open" ? n ? j.odq : j.osq : e === "close" ? n ? j.cdq : j.csq : null;
+	let n = Se(t, be), r = Ae(n), i = 0, a = [...n], o = r.map(({ role: e, depth: t }, r) => {
+		let o = t % 2 == 0;
+		if (e === "open") return i++, o ? j.odq : j.osq;
+		if (e === "close") return i--, o ? j.cdq : j.csq;
+		let s = n[r];
+		return i === 0 || s.kind !== "double" ? null : /^,+$/.test(s.raw) ? "," : (/\s/u.test(s.before) && /\s/u.test(s.after) && (a[r] = {
+			...s,
+			end: s.end + 1
+		}), "");
 	});
-	return Ce(t, n, r);
+	return Ce(t, a, o);
 }
 function ct(e, t) {
 	let n = {
