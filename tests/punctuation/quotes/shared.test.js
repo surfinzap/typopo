@@ -732,8 +732,10 @@ const quoteSpacingVariants = {
   typedDouble: {},
   typedSingle: {
     overrides: {
-      // FINDING 3: a mark between two letters is read as an in-word apostrophe (a'n…, e's…)
-      [`It’s a${q.o}nice${q.c} saying.`]: null,
+      /*
+        Won't fix: a glued closing mark (e's) looks exactly like an in-word
+        apostrophe (don't, cat's, O'Neill), see addSpaceBeforeGluedSingleQuote
+      */
       [`It’s a ${q.o}nice${q.c}saying.`]: null,
     },
   },

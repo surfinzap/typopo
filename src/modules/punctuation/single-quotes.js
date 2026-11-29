@@ -176,6 +176,73 @@ function identifyContractedEndsInParagraph(paragraph) {
 //
 
 /**
+  Add the missing space before a single quote glued to the previous word
+
+  Example
+  It’s a'nice' saying. → It’s a 'nice' saying.
+
+  A mark between two letters reads as an in-word apostrophe (don’t, O’Neill,
+  c’est), so the glued opening of a quote would be taken for one. It is read
+  as a quote only when all of these hold:
+  [1] it opens a single quoted word: the word after it ends in a single mark
+      that is not followed by a letter or a digit
+  [2] that word is not a contraction tail (t, s, d, m, ll, re, ve), so
+      can't' or it's' are never split
+  [3] no single quote is open before it on the line, so 'I met O'Neill' and
+      'I don't' keep their apostrophes
+
+  Only a one-word quote is caught: reaching further would read
+  He's in the boys' room as a quote. A glued closing mark ('nice'saying) is
+  left alone: it looks exactly like don't, cat's or O'Neill.
+
+  @param {string} string: input text for identification
+  @returns {string} output with the missing space added
+*/
+export function addSpaceBeforeGluedSingleQuote(string) {
+  const gluedQuotedWord = new RegExp(
+    `(?<=\\p{L})` +
+      `(${base.singleQuoteAdepts})` +
+      `(\\p{L}+)` +
+      `(${base.singleQuoteAdepts})` +
+      `(?![\\d\\p{L}])`,
+    "gu"
+  );
+
+  return string
+    .split("\n")
+    .map((line) =>
+      line.replace(gluedQuotedWord, (match, open, word, close, offset) =>
+        contractionTail.test(word) || isSingleQuoteOpenAt(line, offset)
+          ? match
+          : ` ${open}${word}${close}`
+      )
+    )
+    .join("\n");
+}
+
+const contractionTail = /^(?:t|s|d|m|ll|re|ve)$/iu;
+
+/*
+  Whether a single quote opened before `offset` on the line is still open,
+  judged by the marks' shapes (see classifySingleMark).
+*/
+function isSingleQuoteOpenAt(line, offset) {
+  let open = false;
+
+  for (let i = 0; i < offset; i++) {
+    if (!singleQuoteMarks.includes(line[i])) continue;
+
+    const { opening, closing } = classifySingleMark(line, i);
+    if (opening) open = true;
+    else if (closing) open = false;
+  }
+
+  return open;
+}
+
+//
+
+/**
   Identify in-word contractions as apostrophes
 
   Examples

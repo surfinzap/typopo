@@ -10,6 +10,9 @@ TBD
 - prettier writes to lf by default? change to crlf? 
 - fix idempotency issue, shared test "Version ${q"
 
+### ✨ New features
+- Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
+
 ### 🐛 Fixes
 - Add missing `de-ch` to types
 - Fix single-quoted text that starts with a word such as “Email” or “Middle”: it was mistaken for a contraction (’em, ’mid, ’til…), so the quotes turned into apostrophes, e.g. `'Email me' she said` → `’Email me’ she said`. Now it is `„Email me“ she said` (cs).
@@ -18,7 +21,6 @@ TBD
 - Fix double quotes nested inside double quotes: when the marks show the nesting, the inner pair now gets the inner quotes, e.g. `"He said "hello" to me"` → `„He said ‚hello‘ to me“` (cs). Before, the marks were paired side by side: `„He said“ hello „to me“`. Badly spaced quotes such as `" quoted material "` are still repaired as before.
 - Remove a stray double quote inside a quoted text, e.g. `'He said "hello' and left` → `„He said hello“ and left` (cs). Before, it became a second opening quote, `„He said „hello“ and left`, which changed again on the next run. Two commas inside a quoted text are taken for a doubled comma, not a low double quote: `'Well,, we think so'` → `„Well, we think so“`.
 - Fix quotes after an opening double quote that is never closed: they now take the inner quotes, e.g. `"He said "hello" and left` → `„He said ‚hello‘ and left` (cs). Before, both became outer quotes: `„He said „hello“ and left`. An unclosed single quote is left as before, as it may be an apostrophe.
-
 
 
 ## 3.1.0 // 2026-05-25

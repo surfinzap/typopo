@@ -4,6 +4,7 @@ import { CLOSE, OPEN, pairQuoteTokens } from "./quotes/pairing.js";
 import { DOUBLE, quoteAdepts, replaceQuoteTokens, scanQuoteTokens } from "./quotes/scanner.js";
 import { fixQuotedSentencePunctuation, fixQuotedWordPunctuation } from "./quotes/shared.js";
 import {
+  addSpaceBeforeGluedSingleQuote,
   identifyContractedAnd,
   identifyContractedBeginnings,
   identifyContractedEnds,
@@ -158,6 +159,8 @@ export function fixQuotes(string, locale) {
   /* Before the other contraction identifiers, or they would turn U+02BC into ’ */
   string = identifyModifierApostrophe(string);
   string = identifyContractedBeginnings(string);
+  /* Before in-word contractions, or a glued quote mark would read as an apostrophe */
+  string = addSpaceBeforeGluedSingleQuote(string);
   string = identifyInWordContractions(string);
   string = identifyContractedYears(string);
   string = identifyContractedEnds(string);

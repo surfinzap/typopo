@@ -1,4 +1,5 @@
 import {
+  addSpaceBeforeGluedSingleQuote,
   identifyContractedAnd,
   identifyContractedBeginnings,
   identifyContractedEnds,
@@ -185,6 +186,46 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyContractedEndsUnitSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyContractedEnds(text), new Locale(localeName)),
     transformTestSet(identifyContractedEndsModuleSet, localeName),
+    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
+/*
+  A single quote glued to the previous word: the missing space is added when
+  the mark opens a one-word quote, no contraction tail follows, and no single
+  quote is open before it on the line
+*/
+const addSpaceBeforeGluedSingleQuoteUnitSet = {
+  "It’s a'nice' saying.":    "It’s a 'nice' saying.",
+  "He said'nice' and left.": "He said 'nice' and left.",
+  "It’s a'nice', right?":    "It’s a 'nice', right?",
+
+  // false positives: apostrophes, and what is left alone on purpose
+  "I can't' she said":             "I can't' she said",
+  "'I met O'Neill' she said":      "'I met O'Neill' she said",
+  "'I don't' she said":            "'I don't' she said",
+  "She said 'c'est la vie' then":  "She said 'c'est la vie' then",
+  "He's in the boys' room":        "He's in the boys' room",
+  "fo'c's'le":                     "fo'c's'le",
+  "It’s a'very nice' saying.":     "It’s a'very nice' saying.",
+  "It’s a 'nice'saying.":          "It’s a 'nice'saying.",
+  "first line\n'I met O'Neill' x": "first line\n'I met O'Neill' x",
+};
+
+const addSpaceBeforeGluedSingleQuoteModuleSet = {
+  "He said'nice' and left.":                       `He said ${t.odq}nice${t.cdq} and left.`,
+  "'I met O'Neill' she said":                      `${t.odq}I met O’Neill${t.cdq} she said`,
+  "He's in the boys' room":                        "He’s in the boys’ room",
+  [`${t.odq}She called it'nice' at once${t.cdq}`]: `${t.odq}She called it ${t.osq}nice${t.csq} at once${t.cdq}`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Add the missing space before a single quote glued to the previous word",
+    addSpaceBeforeGluedSingleQuoteUnitSet,
+    addSpaceBeforeGluedSingleQuote,
+    transformTestSet(addSpaceBeforeGluedSingleQuoteModuleSet, localeName),
     (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
     localeName
   );
@@ -493,6 +534,7 @@ export const singleQuotesSet = {
   ...identifyContractedBeginningsSet,
   ...identifyContractedBeginningsFalsePositivesModuleSet,
   ...identifyContractedEndsModuleSet,
+  ...addSpaceBeforeGluedSingleQuoteModuleSet,
   ...identifyInWordContractionsSet,
   ...identifyContractedYearsModuleSet,
   ...identifyModifierApostropheModuleSet,
