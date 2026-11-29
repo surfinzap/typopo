@@ -129,17 +129,6 @@ const fixQuotedWordPunctuationVariants = {
       [`${q.o}word,${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq},`,
       [`${q.o}word;${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq};`,
       [`${q.o}word:${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq}:`,
-
-      /*
-        Owner to review: fixQuotes gets these right, but they are not idempotent.
-        Once the punctuation moves out, a second run reads the closing mark after
-        a number as a prime and degrades the opening one to an apostrophe:
-        „Version ‚2.0‘. is out.“ → „Version ’2.0′. is out.“ (cs, sk, de-de, en-us).
-        Delete the three nulls to re-enable them.
-      */
-      [`Version ${q.o}2.0.${q.c} is out.`]:     null,
-      [`In ${q.o}2020,${q.c} things changed.`]: null,
-      [`Number ${q.o}42;${q.c} the answer.`]:   null,
     },
   },
   typedSingle: {},

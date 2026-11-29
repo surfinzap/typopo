@@ -75,6 +75,10 @@ export const quoteCorpus = {
     "12 \u2032 45 \u2033 with stray spaces",
     'a 12" pizza',
     '"12" is the answer',
+    "\"Press '2' to continue\"",
+    "Room '12' is free",
+    "In '89 he was 6' tall",
+    "Measure '12' and '14'",
   ],
 
   "apostrophes — english contractions": [

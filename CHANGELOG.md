@@ -8,7 +8,6 @@ TBD
 - remove test\tools from the production code
 - revisit jsdocs for new files
 - prettier writes to lf by default? change to crlf? 
-- fix idempotency issue, shared test "Version ${q"
 
 ### ✨ New features
 - Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
@@ -21,6 +20,7 @@ TBD
 - Fix double quotes nested inside double quotes: when the marks show the nesting, the inner pair now gets the inner quotes, e.g. `"He said "hello" to me"` → `„He said ‚hello‘ to me“` (cs). Before, the marks were paired side by side: `„He said“ hello „to me“`. Badly spaced quotes such as `" quoted material "` are still repaired as before.
 - Remove a stray double quote inside a quoted text, e.g. `'He said "hello' and left` → `„He said hello“ and left` (cs). Before, it became a second opening quote, `„He said „hello“ and left`, which changed again on the next run. Two commas inside a quoted text are taken for a doubled comma, not a low double quote: `'Well,, we think so'` → `„Well, we think so“`.
 - Fix quotes after an opening double quote that is never closed: they now take the inner quotes, e.g. `"He said "hello" and left` → `„He said ‚hello‘ and left` (cs). Before, both became outer quotes: `„He said „hello“ and left`. An unclosed single quote is left as before, as it may be an apostrophe.
+- Fix a number in single quotes: the closing quote was mistaken for a prime (feet, minutes), so the quotes turned into an apostrophe and a prime, e.g. `Press '2' to continue` → `Press ’2′ to continue`. Now it is `Press „2“ to continue`, and `"Press '2' to continue"` → `„Press ‚2‘ to continue“` (cs). This also works for numbers such as `'2.0'`, `'3,14'` or `'1/2'`. A nested quoted number such as `„Version ‚2.0.‘ is out.“` no longer changes on a second run. A prime that ends a quote of more than one word is left as before: `In '89, he was 6' tall` → `In ’89, he was 6′ tall`.
 
 
 ## 3.1.0 // 2026-05-25

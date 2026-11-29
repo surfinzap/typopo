@@ -365,10 +365,15 @@ export function identifyModifierApostrophe(string) {
   12' 45″ → 
   12′ 45″
 
+  A mark that closes a one-word quote is not a prime, e.g. '2', '12', '2.0'
+  or '3,14': the word starts with an opening mark, where a quote may open,
+  and runs to the mark without a space or another quote mark. It is left for
+  pairing, which picks the glyphs by depth.
+
   Single-quotes module impact
-  Function falsely identifies feet, where we are expecting quotes, e.g.	
-  'Konference 2020' in quotes → 
-  ‘Konference 2020’ in quotes 
+  Function falsely identifies feet, where we are expecting quotes, e.g.
+  'Konference 2020' in quotes →
+  ‘Konference 2020’ in quotes
   → this is corrected in replaceSinglePrimeWSingleQuote
 
   Implementation note
@@ -377,8 +382,19 @@ export function identifyModifierApostrophe(string) {
   @param {string} string: input text for identification
   @returns {string} output with identified single primes as a temporary variable string, e.g. ${m.singlePrime}
 */
+const singleQuoteMarkClass = singleQuoteMarks.join("");
+
+// prettier-ignore
+const closesOneWordQuote =
+  `(?<!(?:^|${precedesOpeningMark.source})` +
+  `(?:${base.singleQuoteAdepts}|,)` +
+  `[^${base.spaces}${singleQuoteMarkClass}]*)`;
+
 export function identifySinglePrimes(string) {
-  return string.replace(/(\d)( ?)('|‘|’|‛|′)/g, `$1$2${m.singlePrime}`);
+  return string.replace(
+    new RegExp(`${closesOneWordQuote}(\\d)( ?)('|‘|’|‛|′)`, "gu"),
+    `$1$2${m.singlePrime}`
+  );
 }
 
 //
