@@ -69,11 +69,16 @@ const removePunctuationBeforeQuotesUnitSet = {
   [`${t.odq}Hey:.${t.cdq} she said`]: `${t.odq}Hey:.${t.cdq} she said`,
   [`${t.odq}Hey;.${t.cdq} she said`]: `${t.odq}Hey;.${t.cdq} she said`,
   [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
+
+  // single quotes, typed or in locale glyphs
+  "'Hey!,' she said":                                 "'Hey!' she said",
+  "'Hey,,' she said":                                 "'Hey,' she said",
+  [`${t.odq}${t.osq}Hey!,${t.csq} she said${t.cdq}`]: `${t.odq}${t.osq}Hey!${t.csq} she said${t.cdq}`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Remove an extra punctuation before double quotes",
+    "Remove an extra punctuation before a closing quote",
     transformDoubleQuoteSet(removePunctuationBeforeQuotesUnitSet, localeName),
     removeExtraPunctuationBeforeQuotes,
     {},
@@ -126,13 +131,26 @@ const removePunctuationAfterQuotesUnitSet = {
   [`${t.odq}Hey;${t.cdq}! she said`]: `${t.odq}Hey;${t.cdq} she said`,
   [`${t.odq}Hey,${t.cdq}! she said`]: `${t.odq}Hey,${t.cdq} she said`,
 
+  // single quotes, typed or in locale glyphs
+  "'Hey!', she said":                                           "'Hey!' she said",
+  "'Hey.'. she said":                                           "'Hey.' she said",
+  [`${t.odq}She said ${t.osq}Hey!${t.csq}, and left.${t.cdq}`]: `${t.odq}She said ${t.osq}Hey!${t.csq} and left.${t.cdq}`,
+
+  // a fragment's own ! or ? stays when the punctuation after it ends the outer quote
+  [`${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`,
+  [`${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`,
+  [`"She said 'Stop!'."`]:                                           `"She said 'Stop!'."`,
+  [`'He said "Stop!".'`]:                                            `'He said "Stop!".'`,
+  // but a doubled period goes
+  [`"She said 'Stop.'."`]:                                           `"She said 'Stop.'"`,
+
   // false positive
   [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Remove an punctuation after double quotes",
+    "Remove extra punctuation after a closing quote",
     transformDoubleQuoteSet(removePunctuationAfterQuotesUnitSet, localeName),
     removeExtraPunctuationAfterQuotes,
     {},

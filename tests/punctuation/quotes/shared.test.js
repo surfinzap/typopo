@@ -744,10 +744,6 @@ const extraPunctuationGroups = {
       [`${q.o}Hey;;${q.c} she said`]: `${q.o}Hey${q.c}; she said`,
       [`${q.o}Hey,;${q.c} she said`]: `${q.o}Hey${q.c}, she said`,
     },
-    // FINDING 6: not cleaned up yet for single quotes or nested pairs
-    typedSingle: null,
-    nested:      null,
-    nestedTyped: null,
   },
 
   afterTheClosingMark: {
@@ -794,10 +790,6 @@ const extraPunctuationGroups = {
       [`${q.o}Hey;${q.c}! she said`]: `${q.o}Hey${q.c}; she said`,
       [`${q.o}Hey,${q.c}! she said`]: `${q.o}Hey${q.c}, she said`,
     },
-    // FINDING 6: not cleaned up yet for single quotes or nested pairs
-    typedSingle: null,
-    nested:      null,
-    nestedTyped: null,
   },
 
   // false positives: nothing to remove
@@ -836,12 +828,32 @@ const extraPunctuationModuleSet = expandGroups(Object.values(extraPunctuationGro
   "nestedTyped",
 ]);
 
+/*
+  Punctuation after a closing mark that ends the outer quote: a fragment's own
+  ! or ? stays, with the sentence's period after it; a doubled period goes.
+  At the top level, a period after ! or ? goes, for either kind.
+*/
+const extraPunctuationAtTheOuterCloseSet = {
+  [`"She said 'Stop!'."`]: `${t.odq}She said ${t.osq}Stop!${t.csq}.${t.cdq}`,
+  [`"She said 'Stop?'."`]: `${t.odq}She said ${t.osq}Stop?${t.csq}.${t.cdq}`,
+  [`'He said "Stop!".'`]:  `${t.odq}He said ${t.osq}Stop!${t.csq}.${t.cdq}`,
+  [`"She said 'Stop.'."`]: `${t.odq}She said ${t.osq}Stop${t.csq}.${t.cdq}`,
+
+  [`"Hey!". She left.`]: `${t.odq}Hey!${t.cdq} She left.`,
+  [`'Hey!'. She left.`]: `${t.odq}Hey!${t.cdq} She left.`,
+};
+
+const extraPunctuationPipelineSet = {
+  ...extraPunctuationModuleSet,
+  ...extraPunctuationAtTheOuterCloseSet,
+};
+
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Remove extra punctuation at a quote, in the pipeline",
     {},
     null,
-    transformTestSet(extraPunctuationModuleSet, localeName),
+    transformTestSet(extraPunctuationPipelineSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
@@ -854,5 +866,5 @@ export const quotesSet = {
   ...identifyQuotePairsModuleSet,
   ...fixDirectSpeechIntroModuleSet,
   ...quoteSpacingModuleSet,
-  ...extraPunctuationModuleSet,
+  ...extraPunctuationPipelineSet,
 };

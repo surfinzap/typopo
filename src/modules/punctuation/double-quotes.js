@@ -10,10 +10,15 @@ import {
 } from "./quotes/shared.js";
 
 /**
-  Remove extra punctuation before double quotes
+  Remove extra punctuation before a closing quote, double or single
 
   Example
-  “Hey!,” she said" → “Hey!” she said
+  “Hey!,” she said → “Hey!” she said
+  ‘Hey!,’ she said → ‘Hey!’ she said
+
+  Runs on the text as typed, before quotes are paired. A single mark right
+  after punctuation is a quote: an apostrophe or a prime follows a letter or
+  a digit, never punctuation.
 
   Exceptions
   (cs/sk) Byl to “Karel IV.”, ktery neco…
@@ -29,7 +34,7 @@ export function removeExtraPunctuationBeforeQuotes(string) {
        `([^${base.romanNumerals}])` +
        `([${base.sentencePunctuation}])` +
        `([${base.sentencePausePunctuation}])` +
-       `(${base.doubleQuoteAdepts})`, 
+       `(${base.doubleQuoteAdepts}|${base.singleQuoteAdepts})`,
        "g"
     ), 
     "$1$2$4");
@@ -38,28 +43,44 @@ export function removeExtraPunctuationBeforeQuotes(string) {
 //
 
 /**
-  Remove extra punctuation after double quotes
+  Remove extra punctuation after a closing quote, double or single
 
   Example
   “We will continue tomorrow.”. → “We will continue tomorrow.”
+  “She said ‘Hey!’, and left.” → “She said ‘Hey!’ and left.”
 
   Exceptions
   (cs/sk) Byl to “Karel IV.”, ktery neco…
+  A fragment’s own ! or ? stays when the punctuation after it ends the outer
+  quote: “It can be a ‘quoted fragment!’.” is left as it is. A doubled period
+  is still removed there: “She said ‘Stop.’.” → “She said ‘Stop.’”
+
+  Runs on the text as typed, before quotes are paired (see
+  removeExtraPunctuationBeforeQuotes).
 
   @param {string} string: input text for identification
   @returns {string} output with removed extra terminal punctuation
 */
 export function removeExtraPunctuationAfterQuotes(string) {
+  const quoteMark = `${base.doubleQuoteAdepts}|${base.singleQuoteAdepts}`;
+  const startsWithQuoteMark = new RegExp(`^(?:${quoteMark})`);
+
   // prettier-ignore
   return string.replace(
     new RegExp(
       `([^${base.romanNumerals}])` +
       `([${base.sentencePunctuation}])` +
-      `(${base.doubleQuoteAdepts})` +
-      `([${base.sentencePunctuation}])`, 
+      `(${quoteMark})` +
+      `([${base.sentencePunctuation}])`,
       "g"
-    ), 
-    "$1$2$3");
+    ),
+    (match, before, punctuation, closingMark, extra, offset, whole) => {
+      const endsTheOuterQuote = startsWithQuoteMark.test(whole.slice(offset + match.length));
+      const keepsTheFragmentsOwn = /[!?]/.test(punctuation) && endsTheOuterQuote;
+
+      return before + punctuation + closingMark + (keepsTheFragmentsOwn ? extra : "");
+    }
+  );
 }
 
 //
