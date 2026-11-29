@@ -65,6 +65,9 @@ export function identifyContractedAnd(string) {
   Example
   ’em, ’cause,… see list of words in the function
 
+  The listed word has to end there: 'em all → ’em all, but 'Email stays
+  untouched, so it can still pair as a quote
+
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
 */
@@ -76,8 +79,9 @@ export function identifyContractedBeginnings(string) {
   return string.replace(
     new RegExp(
       `(${base.singleQuoteAdepts})` +
-      `(${contractedWords})`, 
-      "gi"
+      `(${contractedWords})` +
+      `(?!\\p{L})`,
+      "giu"
     ),
       `${m.apos}$2`
   );

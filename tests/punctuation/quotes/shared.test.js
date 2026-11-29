@@ -642,12 +642,7 @@ const fixDirectSpeechIntroCases = {
 const fixDirectSpeechIntroVariants = {
   outer:       {},
   typedDouble: {},
-  typedSingle: {
-    overrides: {
-      // FINDING 2: 'Email… is read as the contraction 'em, so both marks become apostrophes
-      [`She said - ${q.o}Email: test@example.com${q.c} - and left.`]: null,
-    },
-  },
+  typedSingle: {},
 };
 
 const fixDirectSpeechIntroModuleSet = expandPairVariants(

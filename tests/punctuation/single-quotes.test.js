@@ -71,9 +71,46 @@ const identifyContractedBeginningsSet = {
   "'shun":                              "’shun",
   "'slid":                              "’slid",
   "Find 'em!":                          "Find ’em!",
+  "Find 'em all.":                      "Find ’em all.",
+  "Wait 'til then.":                    "Wait ’til then.",
   "'Twas the Night Before Christmas":   "’Twas the Night Before Christmas",
   "'Til The Season Comes 'Round Again": "’Til The Season Comes ’Round Again",
 };
+
+/*
+  A listed word only counts when it ends there, so a word that merely starts
+  with one is left for quote pairing: 'Email, not ’em + ail
+*/
+const identifyContractedBeginningsFalsePositivesUnitSet = {
+  "'Email":      "'Email",
+  "'Emma":       "'Emma",
+  "'Emília":     "'Emília",
+  "'Middle":     "'Middle",
+  "'Midnight":   "'Midnight",
+  "'Tilt":       "'Tilt",
+  "'Tisket":     "'Tisket",
+  "'Roundabout": "'Roundabout",
+  "'Causeway":   "'Causeway",
+};
+
+const identifyContractedBeginningsFalsePositivesModuleSet = {
+  "'Email me' she said":   `${t.odq}Email me${t.cdq} she said`,
+  "'Emma came' she said":  `${t.odq}Emma came${t.cdq} she said`,
+  "'Emília' she said":     `${t.odq}Emília${t.cdq} she said`,
+  "'Middle ground' it is": `${t.odq}Middle ground${t.cdq} it is`,
+  "'Tilt it' she said":    `${t.odq}Tilt it${t.cdq} she said`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Identify common contractions at the beginning of the word, false positives",
+    identifyContractedBeginningsFalsePositivesUnitSet,
+    identifyContractedBeginnings,
+    transformTestSet(identifyContractedBeginningsFalsePositivesModuleSet, localeName),
+    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    localeName
+  );
+});
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
@@ -411,6 +448,7 @@ supportedLocales.forEach((localeName) => {
 export const singleQuotesSet = {
   ...identifyContractedAndModuleSet,
   ...identifyContractedBeginningsSet,
+  ...identifyContractedBeginningsFalsePositivesModuleSet,
   ...identifyContractedEndsModuleSet,
   ...identifyInWordContractionsSet,
   ...identifyContractedYearsModuleSet,
