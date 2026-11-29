@@ -13,6 +13,7 @@ TBD
 ### 🐛 Fixes
 - Add missing `de-ch` to types
 - Fix single-quoted text that starts with a word such as “Email” or “Middle”: it was mistaken for a contraction (’em, ’mid, ’til…), so the quotes turned into apostrophes, e.g. `'Email me' she said` → `’Email me’ she said`. Now it is `„Email me“ she said` (cs).
+- Fix single-quoted text that ends with a word ending in “-in” (again, within, Berlin…): the closing quote was mistaken for a dropped g (nothin’), so the quotes turned into apostrophes, e.g. `'Do it again' she said` → `’Do it again’ she said`. Now it is `„Do it again“ she said` (cs), while dropped-g words such as `nothin’` or `sittin’` keep their apostrophe.
 
 
 

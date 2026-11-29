@@ -123,17 +123,60 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
-const identifyContractedEndsModuleSet = {
-  "nottin'": "nottin’",
-  "gettin'": "gettin’",
-  "NOTTIN'": "NOTTIN’",
-  "GETTIN'": "GETTIN’",
+/* Dropped g, with no single quote open: always an apostrophe */
+const identifyContractedEndsApostropheSet = {
+  "nottin'":                     "nottin’",
+  "gettin'":                     "gettin’",
+  "NOTTIN'":                     "NOTTIN’",
+  "GETTIN'":                     "GETTIN’",
+  "He was nothin' but trouble.": "He was nothin’ but trouble.",
+  "Just sittin' and talkin'.":   "Just sittin’ and talkin’.",
 };
 
+/*
+  A mark after -in inside a single quote: it closes the quote when it is the
+  last closing mark, otherwise it is an apostrophe. The unit tests leave the
+  quote marks as typed; the module tests pair them.
+*/
 const identifyContractedEndsUnitSet = {
-  ...identifyContractedEndsModuleSet,
+  ...identifyContractedEndsApostropheSet,
   // false positive, when it’s not a contracted word
   "'something in'": "'something in'",
+
+  // the closing quote after a word ending in -in
+  "'he lives in Berlin' she said":    "'he lives in Berlin' she said",
+  "'Do it again' she said":           "'Do it again' she said",
+  "'Berlin' and 'Turin' are cities.": "'Berlin' and 'Turin' are cities.",
+  "He said: 'I was in Turin', then.": "He said: 'I was in Turin', then.",
+  "I'm sittin' in 'the cabin' now.":  "I'm sittin’ in 'the cabin' now.",
+  "'He's goin' to Berlin' she said":  "'He's goin’ to Berlin' she said",
+
+  // dropped g inside the quote, which another mark closes
+  "'We were sittin' and talkin' all day,' she said":
+    "'We were sittin’ and talkin’ all day,' she said",
+
+  // ambiguous: a dropped g at the end of the quote is read as the closing quote
+  "'I was nothin' she said": "'I was nothin' she said",
+
+  // known limit: the last mark closes the quote, so Berlin' becomes an apostrophe
+  "'Berlin' was nothin' to him": "'Berlin’ was nothin' to him",
+};
+
+const identifyContractedEndsModuleSet = {
+  ...identifyContractedEndsApostropheSet,
+
+  "'he lives in Berlin' she said":    `${t.odq}he lives in Berlin${t.cdq} she said`,
+  "'Do it again' she said":           `${t.odq}Do it again${t.cdq} she said`,
+  "'Berlin' and 'Turin' are cities.": `${t.odq}Berlin${t.cdq} and ${t.odq}Turin${t.cdq} are cities.`,
+  "I'm sittin' in 'the cabin' now.":  `I’m sittin’ in ${t.odq}the cabin${t.cdq} now.`,
+  "'He's goin' to Berlin' she said":  `${t.odq}He’s goin’ to Berlin${t.cdq} she said`,
+
+  "'We were sittin' and talkin' all day,' she said": `${t.odq}We were sittin’ and talkin’ all day,${t.cdq} she said`,
+
+  "'I was nothin' she said": `${t.odq}I was nothin${t.cdq} she said`,
+
+  // known limit, see the unit set
+  "'Berlin' was nothin' to him": `${t.odq}Berlin’ was nothin${t.cdq} to him`,
 };
 
 supportedLocales.forEach((localeName) => {

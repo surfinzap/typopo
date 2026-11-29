@@ -435,12 +435,7 @@ const identifyQuotePairsGroups = {
       [`${q.o}word${q.c} ${q.o}word${q.c}`]:  `${q.o}word${q.c} ${q.o}word${q.c}`,
       [`Press ${q.o}N${q.c} to get started`]: `Press ${q.o}N${q.c} to get started`,
     },
-    typedSwapped: {
-      overrides: {
-        // FINDING 4: within' is read as a dropped-g contraction (nothin'), so the frame becomes apostrophes
-        [`double quotes ${q.o}and single quotes${q.c} within`]: null,
-      },
-    },
+    typedSwapped: {},
   },
 
   inDirectSpeech: {

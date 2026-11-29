@@ -95,19 +95,82 @@ export function identifyContractedBeginnings(string) {
   Example
   contraction of an -ing form, e.g. nottin’
 
+  A mark after a word ending in -in is either a dropped g (nothin’) or the
+  closing quote of a text that ends in such a word ('he lives in Berlin').
+  It closes the quote only when a single quote is open before it and no other
+  closing mark follows before the quote ends; otherwise it is an apostrophe:
+    He was nothin' but trouble            → nothin’ (no quote is open)
+    'Do it again' she said                → again' closes the quote
+    'We were sittin' and talkin' all day,' → sittin’, talkin’; day,' closes
+
+  Known limit: in 'Berlin' was nothin' to him, nothin' is the last closing
+  mark, so it closes the quote and Berlin’ becomes an apostrophe.
+
+  Implementation note
+  Each paragraph is scanned on its own. A mark's role is read from its
+  neighbours: opening after a space, bracket, quote or dash (or at the start)
+  and before a non-space; closing after a non-space and before anything but
+  a letter or digit. In-word marks (It's) are neither.
+
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
 */
 export function identifyContractedEnds(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `(\\Bin)` +
-      `(${base.singleQuoteAdepts})`,
-      "gi"
-    ),
-      `$1${m.apos}`
-  );
+  return string.split("\n").map(identifyContractedEndsInParagraph).join("\n");
+}
+
+const singleQuoteMarks = base.singleQuoteAdepts.split("|");
+
+const precedesOpeningMark = new RegExp(
+  `[\\s${base.openingBrackets}"„“”«»‹›\\${base.hyphen}${base.enDash}${base.emDash}]`,
+  "u"
+);
+
+function classifySingleMark(paragraph, index) {
+  const before = paragraph[index - 1];
+  const after = paragraph[index + 1];
+
+  const opening =
+    (before === undefined || precedesOpeningMark.test(before)) &&
+    after !== undefined &&
+    !/\s/u.test(after);
+  const closing =
+    !opening &&
+    before !== undefined &&
+    !/\s/u.test(before) &&
+    (after === undefined || !/[\p{L}\d]/u.test(after));
+  const afterIn = closing && /\p{L}in$/iu.test(paragraph.slice(0, index));
+
+  return { index, opening, closing, afterIn };
+}
+
+function identifyContractedEndsInParagraph(paragraph) {
+  const marks = [];
+  for (let i = 0; i < paragraph.length; i++) {
+    if (singleQuoteMarks.includes(paragraph[i])) marks.push(classifySingleMark(paragraph, i));
+  }
+
+  const apostrophes = new Set();
+  let quoteOpen = false;
+
+  marks.forEach((mark, k) => {
+    if (mark.opening) {
+      quoteOpen = true;
+    } else if (mark.closing && !mark.afterIn) {
+      quoteOpen = false;
+    } else if (mark.afterIn) {
+      const next = marks.slice(k + 1).find((later) => later.opening || later.closing);
+      const closesTheQuote = quoteOpen && !next?.closing;
+
+      if (closesTheQuote) quoteOpen = false;
+      else apostrophes.add(mark.index);
+    }
+  });
+
+  return paragraph
+    .split("")
+    .map((char, i) => (apostrophes.has(i) ? m.apos : char))
+    .join("");
 }
 
 //
