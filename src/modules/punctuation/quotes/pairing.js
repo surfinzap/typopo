@@ -18,6 +18,29 @@ const ENDS_WORD = /[0-9\p{L}]/u;
 /* What a word-initial mark is preceded by. A single mark there is an opening quote or an apostrophe. */
 const STARTS_WORD = /\s/u;
 
+/* A mark after a space and before a letter or a digit faces forward, as an opening does. */
+const looksOpening = (token) => STARTS_WORD.test(token.before) && OPENS_CONTENT.test(token.after);
+
+/* A mark after a non-space and before anything but a letter or a digit faces back, as a closing does. */
+const looksClosing = (token) =>
+  token.before !== "" && !STARTS_WORD.test(token.before) && !OPENS_CONTENT.test(token.after);
+
+/*
+  For each token, whether a double mark that looks like a closing follows it
+  on the same line. One backward pass, so the lookahead stays linear.
+*/
+function findClosingDoubleAhead(tokens) {
+  const ahead = tokens.map(() => false);
+
+  for (let i = tokens.length - 2; i >= 0; i--) {
+    const next = tokens[i + 1];
+    if (next.line !== tokens[i].line) continue;
+    ahead[i] = ahead[i + 1] || (next.kind !== SINGLE && looksClosing(next));
+  }
+
+  return ahead;
+}
+
 /**
   Assign a role and a nesting depth to every token.
 
@@ -48,10 +71,10 @@ const STARTS_WORD = /\s/u;
   the one identifyUnpairedOpeningDoubleQuote already uses for the same
   judgement.
 
-  This is the only place pairing consults the surrounding text, and it never
-  refuses to pair — the Iteration 2 review established that pairing must not
-  gate on context, or ` " quoted material " ` would not be repaired. Breaking a
-  tie between two possible pairings is a narrower thing than that.
+  Pairing never refuses to pair on context alone — the Iteration 2 review
+  established that, or ` " quoted material " ` would not be repaired. What it
+  does is break ties between two possible pairings, here and in Double marks
+  nest when the line shows it, below.
 
   Single marks need evidence to open
   A single mark right after a letter or a digit never opens. That is where a
@@ -82,7 +105,24 @@ const STARTS_WORD = /\s/u;
   Letting the second mark close would pair `'89 and '` in the first line, and
   pair `'89 … '` in the second, leaving the final mark stray. Instead it opens;
   the earlier mark is left unpaired and degrades to an apostrophe. Double marks
-  are not held to this, for the same sloppy-spacing reason as above.
+  are held to this only when the line shows it, see the next section.
+
+  Double marks nest when the line shows it
+  A double mark that looks like an opening (after a space, before a letter or
+  a digit) does not close while a double mark that looks like a closing
+  (after a non-space, before anything but a letter or a digit) follows later
+  on the same line. It opens a nested pair instead, as a single mark would:
+
+    "He said "hello" to me"   → “He said ‘hello’ to me”, not “He said” hello “to me”
+
+  With no such mark ahead, the line gives no evidence of nesting, so the mark
+  pairs freely and the sloppy-spacing repair still works:
+
+    "a "b c                   → “a” b c
+    a" tight open and close "b → a “tight open and close” b
+
+  Marks that face no clear way, such as ` " hello " `, never count as
+  evidence, so `"He said " hello " to me"` still pairs flat.
 
   Depth counts only pairs
   A candidate that is abandoned or never closed does not enclose anything, so
@@ -103,6 +143,7 @@ const STARTS_WORD = /\s/u;
 export function pairQuoteTokens(tokens) {
   const results = tokens.map(() => ({ role: UNPAIRED, depth: null }));
   const openCandidates = [];
+  const closingDoubleAhead = findClosingDoubleAhead(tokens);
 
   tokens.forEach((token, index) => {
     /*
@@ -119,10 +160,15 @@ export function pairQuoteTokens(tokens) {
       }
     }
 
-    /* See Single marks need evidence to open and to close, above. */
+    /*
+      See Single marks need evidence to open and to close, and Double marks
+      nest when the line shows it, above.
+    */
     const canOpen = token.kind !== SINGLE || !ENDS_WORD.test(token.before);
     const canClose =
-      token.kind !== SINGLE || !(STARTS_WORD.test(token.before) && OPENS_CONTENT.test(token.after));
+      token.kind === SINGLE
+        ? !looksOpening(token)
+        : !(looksOpening(token) && closingDoubleAhead[index]);
     if (!canClose) matchedAt = -1;
 
     /*

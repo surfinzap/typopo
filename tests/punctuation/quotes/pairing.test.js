@@ -107,13 +107,47 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
       ]);
     });
 
-    it("reads two marks of the same kind as a pair, never as nesting", () => {
-      /*
-        `"a "b" c"` is genuinely ambiguous and nothing in the text resolves it.
-        A same-kind mark always closes rather than nests, so this stays two
-        adjacent pairs, as it was before single quotes joined the stream.
-      */
-      expect(rolesForBoth('"a "b" c"')).toEqual([open(0), close(0), open(0), close(0)]);
+    it("nests two pairs of the same kind when the marks show it", () => {
+      /* The second mark opens (before a word) and a closing mark follows, so it nests. */
+      expect(rolesForBoth('"a "b" c"')).toEqual([open(0), open(1), close(1), close(0)]);
+    });
+  });
+
+  describe("double marks nest when the line shows it", () => {
+    it("nests one or more inner pairs", () => {
+      expect(rolesFor('"He said "hello" to me"')).toEqual([open(0), open(1), close(1), close(0)]);
+      expect(rolesFor('"Read "Dune" and "Emma" today"')).toEqual([
+        open(0),
+        open(1),
+        close(1),
+        open(1),
+        close(1),
+        close(0),
+      ]);
+    });
+
+    it("nests inside an outer pair with spaces inside it", () => {
+      expect(rolesFor('" He said "hello" to me "')).toEqual([open(0), open(1), close(1), close(0)]);
+    });
+
+    it("still pairs consecutive quotes side by side", () => {
+      expect(rolesFor('"Stop" "now" "please"')).toEqual([
+        open(0),
+        close(0),
+        open(0),
+        close(0),
+        open(0),
+        close(0),
+      ]);
+    });
+
+    it("pairs flat when the marks face no clear way", () => {
+      /* The inner marks have spaces on both sides, so they are no evidence of nesting. */
+      expect(rolesFor('"He said " hello " to me"')).toEqual([open(0), close(0), open(0), close(0)]);
+    });
+
+    it("leaves the odd mark out: the outer opening, when the inner pair is complete", () => {
+      expect(rolesFor('"He said "hello" and left')).toEqual([unpaired, open(0), close(0)]);
     });
   });
 
@@ -196,8 +230,11 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
       ]);
     });
 
-    it("does not hold double marks to it", () => {
-      /* The second mark is after a space and before a letter, yet it closes. */
+    it("does not hold double marks to it when no closing mark follows", () => {
+      /*
+        The second mark is after a space and before a letter, yet it closes:
+        nothing later on the line shows a nesting.
+      */
       expect(rolesForBoth('"a "b c')).toEqual([open(0), close(0)]);
     });
   });

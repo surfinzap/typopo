@@ -482,6 +482,11 @@ const identifyQuotePairsCombinationSet = {
   // three levels: the third takes the outer glyphs again, whichever kind starts
   [`'one "two 'three' four" five'`]: `${t.odq}one ${t.osq}two ${t.odq}three${t.cdq} four${t.csq} five${t.cdq}`,
   [`"one 'two "three" four' five"`]: `${t.odq}one ${t.osq}two ${t.odq}three${t.cdq} four${t.csq} five${t.cdq}`,
+
+  // the same kind nested, typed by someone who doesn't alternate the kinds
+  [`"He said "hello" to me"`]:        `${t.odq}He said ${t.osq}hello${t.csq} to me${t.cdq}`,
+  [`'He said 'hello' to me'`]:        `${t.odq}He said ${t.osq}hello${t.csq} to me${t.cdq}`,
+  [`"Read "Dune" and "Emma" today"`]: `${t.odq}Read ${t.osq}Dune${t.csq} and ${t.osq}Emma${t.csq} today${t.cdq}`,
 };
 
 const identifyQuotePairsModuleSet = {
