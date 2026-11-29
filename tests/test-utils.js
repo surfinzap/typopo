@@ -125,16 +125,22 @@ export const q = {
 */
 const pairVariants = {
   // the outer pair at the top level
-  outer:       { input: [t.odq, t.cdq], expected: [t.odq, t.cdq] },
+  outer:        { input: [t.odq, t.cdq], expected: [t.odq, t.cdq] },
   // the inner pair, on its own; meant for pair-level unit tests
-  inner:       { input: [t.osq, t.csq], expected: [t.osq, t.csq] },
+  inner:        { input: [t.osq, t.csq], expected: [t.osq, t.csq] },
   // the inner pair, nested one level inside the outer pair
-  nested:      { input: [t.osq, t.csq], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
+  nested:       { input: [t.osq, t.csq], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
   // typed as plain marks at the top level; depth, not kind, picks the outer glyphs
-  typedSingle: { input: ["'", "'"], expected: [t.odq, t.cdq] },
-  typedDouble: { input: ['"', '"'], expected: [t.odq, t.cdq] },
+  typedSingle:  { input: ["'", "'"], expected: [t.odq, t.cdq] },
+  typedDouble:  { input: ['"', '"'], expected: [t.odq, t.cdq] },
   // typed as plain single marks, nested one level inside the outer pair
-  nestedTyped: { input: ["'", "'"], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
+  nestedTyped:  { input: ["'", "'"], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
+  // kinds swapped: typed double marks nested inside typed single marks
+  typedSwapped: {
+    input:    ['"', '"'],
+    expected: [t.osq, t.csq],
+    frame:    { input: ["'", "'"], expected: [t.odq, t.cdq] },
+  },
 };
 
 /**
@@ -150,6 +156,7 @@ const pairVariants = {
  * @param {Object} cases - input → expected, written with q.o / q.c
  * @param {Object} variants - { [variantName]: { frame?: [before, after], overrides?: { [caseKey]: expected | null } } };
  *   `frame` replaces the variant's default frame, e.g. to nest a case mid-sentence in the outer quote;
+ *   it may also be { input: [before, after], expected: [before, after] } when the frame itself is corrected;
  *   an override states that variant's exact expected output in t.* tokens, frame included,
  *   since a variant may move punctuation past its frame; null drops the case from that variant
  * @returns {Object} expanded test set
@@ -166,16 +173,18 @@ export function expandPairVariants(cases, variants) {
       if (!(key in cases)) throw new Error(`Override for an unknown case (${name}): ${key}`);
     });
 
-    const [before, after] = options.frame ?? variant.frame ?? ["", ""];
-    const render = (text, [open, close]) =>
+    const frame = options.frame ?? variant.frame ?? ["", ""];
+    const frames = Array.isArray(frame) ? { input: frame, expected: frame } : frame;
+    const render = (text, [open, close], [before, after]) =>
       before + text.split(q.o).join(open).split(q.c).join(close) + after;
 
     Object.entries(cases).forEach(([key, value]) => {
       if (overrides[key] === null) return;
 
-      const input = render(key, variant.input);
+      const input = render(key, variant.input, frames.input);
       if (input in expanded) throw new Error(`Two variants produce the same input: ${input}`);
-      expanded[input] = key in overrides ? overrides[key] : render(value, variant.expected);
+      expanded[input] =
+        key in overrides ? overrides[key] : render(value, variant.expected, frames.expected);
     });
   });
 

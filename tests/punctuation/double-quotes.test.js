@@ -24,6 +24,7 @@ const doubleQuotesFalsePositives = {
   [`Hey.${t.cdq}`]:                            `Hey.${t.cdq}`,
 };
 
+/* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationBeforeQuotesUnitSet = {
   /* extra comma after terminal punctuation, 
      as it it happens in direct speech */
@@ -70,64 +71,18 @@ const removePunctuationBeforeQuotesUnitSet = {
   [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
 };
 
-const removePunctuationBeforeQuotesModuleSet = {
-  /* extra comma after terminal punctuation, 
-     as it it happens in direct speech */
-  /* Module set considers the effect of fixQuotedWordPunctuation function */
-  [`${t.odq}Hey!,${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?,${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!:${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?:${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey::${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!;${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?;${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  // false positive
-  [`${t.odq}Hey!!${t.cdq} she said`]: `${t.odq}Hey!!${t.cdq} she said`,
-  [`${t.odq}Hey?!${t.cdq} she said`]: `${t.odq}Hey?!${t.cdq} she said`,
-  [`${t.odq}Hey.!${t.cdq} she said`]: `${t.odq}Hey.!${t.cdq} she said`,
-  [`${t.odq}Hey:!${t.cdq} she said`]: `${t.odq}Hey:!${t.cdq} she said`,
-  [`${t.odq}Hey;!${t.cdq} she said`]: `${t.odq}Hey;!${t.cdq} she said`,
-  [`${t.odq}Hey,!${t.cdq} she said`]: `${t.odq}Hey,!${t.cdq} she said`,
-
-  [`${t.odq}Hey!?${t.cdq} she said`]: `${t.odq}Hey!?${t.cdq} she said`,
-  [`${t.odq}Hey??${t.cdq} she said`]: `${t.odq}Hey??${t.cdq} she said`,
-  [`${t.odq}Hey.?${t.cdq} she said`]: `${t.odq}Hey.?${t.cdq} she said`,
-  [`${t.odq}Hey:?${t.cdq} she said`]: `${t.odq}Hey:?${t.cdq} she said`,
-  [`${t.odq}Hey;?${t.cdq} she said`]: `${t.odq}Hey;?${t.cdq} she said`,
-  [`${t.odq}Hey,?${t.cdq} she said`]: `${t.odq}Hey,?${t.cdq} she said`,
-
-  [`${t.odq}Hey!.${t.cdq} she said`]: `${t.odq}Hey!.${t.cdq} she said`,
-  [`${t.odq}Hey?.${t.cdq} she said`]: `${t.odq}Hey?.${t.cdq} she said`,
-  [`${t.odq}Hey:.${t.cdq} she said`]: `${t.odq}Hey:.${t.cdq} she said`,
-  [`${t.odq}Hey;.${t.cdq} she said`]: `${t.odq}Hey;.${t.cdq} she said`,
-  [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
-};
-
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Remove an extra punctuation before double quotes",
     transformDoubleQuoteSet(removePunctuationBeforeQuotesUnitSet, localeName),
     removeExtraPunctuationBeforeQuotes,
-    transformDoubleQuoteSet(removePunctuationBeforeQuotesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    {},
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationAfterQuotesUnitSet = {
   [`${t.odq}Hey!${t.cdq}, she said`]: `${t.odq}Hey!${t.cdq} she said`,
   [`${t.odq}Hey?${t.cdq}, she said`]: `${t.odq}Hey?${t.cdq} she said`,
@@ -175,61 +130,13 @@ const removePunctuationAfterQuotesUnitSet = {
   [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
 };
 
-const removePunctuationAfterQuotesModuleSet = {
-  /* Module set considers the effect of fixQuotedWordPunctuation function */
-  [`${t.odq}Hey!${t.cdq}, she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}, she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}: she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}: she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}; she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}; she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}. she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}. she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}? she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}? she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}! she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}! she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  // false positive
-  [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
-};
-
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Remove an punctuation after double quotes",
     transformDoubleQuoteSet(removePunctuationAfterQuotesUnitSet, localeName),
     removeExtraPunctuationAfterQuotes,
-    transformDoubleQuoteSet(removePunctuationAfterQuotesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    {},
+    null,
     localeName
   );
 });
@@ -462,14 +369,19 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
+const removeExtraSpacesAroundDoublePrimesSet = {
+  "12′ 45 ″":       "12′ 45″",
+  "3° 5′ 30 ″":     "3° 5′ 30″",
+  "3° 5′ 30 ″ and": "3° 5′ 30″ and",
+};
+
+/* The quote cases run in the pipeline for every kind, see quotes/shared.test.js */
 const removeExtraSpacesAroundQuotesSet = {
   [`${t.odq} extra space at the beginning${t.cdq}`]: `${t.odq}extra space at the beginning${t.cdq}`,
   [`${t.odq}extra space at the end ${t.cdq}`]:       `${t.odq}extra space at the end${t.cdq}`,
   [`${t.odq}Sentence and… ${t.cdq}`]:                `${t.odq}Sentence and…${t.cdq}`,
 
-  "12′ 45 ″":       "12′ 45″",
-  "3° 5′ 30 ″":     "3° 5′ 30″",
-  "3° 5′ 30 ″ and": "3° 5′ 30″ and",
+  ...removeExtraSpacesAroundDoublePrimesSet,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -477,12 +389,13 @@ supportedLocales.forEach((localeName) => {
     "Remove extra spaces around quotes and primes",
     transformDoubleQuoteSet(removeExtraSpacesAroundQuotesSet, localeName),
     (text) => removeExtraSpacesAroundQuotes(text, new Locale(localeName)),
-    {},
+    transformDoubleQuoteSet(removeExtraSpacesAroundDoublePrimesSet, localeName),
     (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const addSpaceBeforeopeningDoubleQuoteSet = {
   [`It’s a very ${t.odq}nice${t.cdq} saying.`]:               `It’s a very ${t.odq}nice${t.cdq} saying.`,
   [`It’s a${t.odq}nice${t.cdq} saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`, //add nbsp;
@@ -495,11 +408,12 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(addSpaceBeforeopeningDoubleQuoteSet, localeName),
     (text) => addSpaceBeforeopeningDoubleQuote(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const addSpaceAfterclosingDoubleQuoteSet = {
   [`It’s a ${t.odq}nice${t.cdq}saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`,
   [`${t.odq}A quoted sentence.${t.cdq}And an unquoted one.`]: `${t.odq}A quoted sentence.${t.cdq} And an unquoted one.`,
@@ -512,11 +426,12 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(addSpaceAfterclosingDoubleQuoteSet, localeName),
     (text) => addSpaceAfterclosingDoubleQuote(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const fixDirectSpeechIntroSet = {
   // Problem Type 1: Using hyphen, en dash, or em dash instead of proper introduction
 
@@ -639,24 +554,19 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(fixDirectSpeechIntroSet, localeName),
     (text) => fixDirectSpeechIntro(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
 export const doubleQuotesSet = {
-  ...removePunctuationBeforeQuotesModuleSet,
-  ...removePunctuationAfterQuotesModuleSet,
   ...identifyDoublePrimesModuleSet,
   ...identifyDoubleQuotePairsModuleSet,
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,
   ...replaceDoublePrimeWDoubleQuoteModuleSet,
-  ...removeExtraSpacesAroundQuotesSet,
-  ...addSpaceBeforeopeningDoubleQuoteSet,
-  ...addSpaceAfterclosingDoubleQuoteSet,
-  ...fixDirectSpeechIntroSet,
+  ...removeExtraSpacesAroundDoublePrimesSet,
 };
 
 export function transformDoubleQuoteSet(testSet, localeName) {
