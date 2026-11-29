@@ -1,7 +1,7 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
 import { CLOSE, OPEN, pairQuoteTokens } from "./quotes/pairing.js";
-import { quoteAdepts, replaceQuoteTokens, scanQuoteTokens } from "./quotes/scanner.js";
+import { DOUBLE, quoteAdepts, replaceQuoteTokens, scanQuoteTokens } from "./quotes/scanner.js";
 import { fixQuotedSentencePunctuation, fixQuotedWordPunctuation } from "./quotes/shared.js";
 import {
   identifyContractedAnd,
@@ -52,8 +52,15 @@ import {
       into one token stream and matching them with a stack (./quotes/scanner.js,
       ./quotes/pairing.js). The kind the author typed only decides which marks
       can pair; the nesting depth picks the glyphs: even depth takes the double
-      quote markers, odd depth the single ones. Adepts left unpaired are
-      untouched here — the unpaired-quote rules deal with them next.
+      quote markers, odd depth the single ones.
+  [3] a double mark left unpaired inside a pair is a stray and is removed:
+      'He said "hello' and left → “He said hello” and left. With a space on
+      both sides, one space goes with it. Two commas are the exception: typed
+      inside a pair, `,,` is a doubled comma rather than a low double quote,
+      so it becomes one comma: 'Well,, I think so' → “Well, I think so”.
+      Single marks left unpaired are untouched, as they may be apostrophes;
+      so are double marks outside any pair. The unpaired-quote rules deal
+      with both next.
 
   @param {string} string: input text for identification
   @returns {string} output with identified quote pairs
@@ -77,14 +84,33 @@ export function identifyQuotePairs(string) {
   const tokens = scanQuoteTokens(string, quoteAdepts);
   const roles = pairQuoteTokens(tokens);
 
-  const replacements = roles.map(({ role, depth }) => {
+  /*
+    Pairs never cross and never span a line, so a running count of open
+    pairs tells whether a token sits inside one.
+  */
+  let openPairs = 0;
+  const spans = [...tokens];
+  const replacements = roles.map(({ role, depth }, i) => {
     const outer = depth % 2 === 0;
-    if (role === OPEN) return outer ? m.odq : m.osq;
-    if (role === CLOSE) return outer ? m.cdq : m.csq;
-    return null;
+    if (role === OPEN) {
+      openPairs++;
+      return outer ? m.odq : m.osq;
+    }
+    if (role === CLOSE) {
+      openPairs--;
+      return outer ? m.cdq : m.csq;
+    }
+
+    // [3] a stray double mark inside a pair
+    const token = tokens[i];
+    if (openPairs === 0 || token.kind !== DOUBLE) return null;
+    if (/^,+$/.test(token.raw)) return ",";
+    if (/\s/u.test(token.before) && /\s/u.test(token.after))
+      spans[i] = { ...token, end: token.end + 1 };
+    return "";
   });
 
-  return replaceQuoteTokens(string, tokens, replacements);
+  return replaceQuoteTokens(string, spans, replacements);
 }
 
 //

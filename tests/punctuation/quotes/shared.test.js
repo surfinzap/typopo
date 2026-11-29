@@ -489,6 +489,25 @@ const identifyQuotePairsCombinationSet = {
   [`"Read "Dune" and "Emma" today"`]: `${t.odq}Read ${t.osq}Dune${t.csq} and ${t.osq}Emma${t.csq} today${t.cdq}`,
 };
 
+/*
+  A double mark left unpaired inside a pair is a stray: it is removed, and two
+  commas become one. A stray single mark stays, as it may be an apostrophe.
+*/
+const identifyQuotePairsStraySet = {
+  [`'He said "hello' and left`]:       `${t.odq}He said hello${t.cdq} and left`,
+  [`'He said hello" and left'`]:       `${t.odq}He said hello and left${t.cdq}`,
+  [`'He said " hello' and left`]:      `${t.odq}He said hello${t.cdq} and left`,
+  [`"She said 'Stop "now' and left"`]: `${t.odq}She said ${t.osq}Stop now${t.csq} and left${t.cdq}`,
+  [`'He said "hello' and 'bye' then`]: `${t.odq}He said hello${t.cdq} and ${t.odq}bye${t.cdq} then`,
+  [`'The "best' "one"`]:               `${t.odq}The best${t.cdq} ${t.odq}one${t.cdq}`,
+  [`'Well,, we think so' she said`]:   `${t.odq}Well, we think so${t.cdq} she said`,
+
+  // not a stray: a double prime, a single mark, a mark outside any pair
+  [`'It is 5" long' she said`]:  `${t.odq}It is 5″ long${t.cdq} she said`,
+  [`"He said 'hello" and left`]: `${t.odq}He said ’hello${t.cdq} and left`,
+  [`He said "hello and left`]:   `He said ${t.odq}hello and left`,
+};
+
 const identifyQuotePairsModuleSet = {
   ...expandGroups(Object.values(identifyQuotePairsGroups), [
     "outer",
@@ -500,6 +519,7 @@ const identifyQuotePairsModuleSet = {
   ]),
   ...identifyQuotePairsNestedSet,
   ...identifyQuotePairsCombinationSet,
+  ...identifyQuotePairsStraySet,
 };
 
 supportedLocales.forEach((localeName) => {
