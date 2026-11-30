@@ -1,7 +1,12 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
 import { CLOSE, OPEN, pairQuoteTokens } from "./quotes/pairing.js";
-import { DOUBLE, quoteAdepts, replaceQuoteTokens, scanQuoteTokens } from "./quotes/scanner.js";
+import {
+  DOUBLE,
+  quoteAndPrimeAdepts,
+  replaceQuoteTokens,
+  scanQuoteTokens,
+} from "./quotes/scanner.js";
 import { fixQuotedSentencePunctuation, fixQuotedWordPunctuation } from "./quotes/shared.js";
 import {
   addSpaceBeforeGluedSingleQuote,
@@ -17,7 +22,6 @@ import {
   identifyUnpairedOpeningSingleQuote,
   placeLocaleSingleQuotes,
   removeExtraSpaceAroundSinglePrime,
-  replaceSinglePrimeWSingleQuote,
 } from "./single-quotes.js";
 import {
   addSpaceAfterclosingDoubleQuote,
@@ -31,7 +35,6 @@ import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraSpacesAroundQuotes,
   removeUnidentifiedDoubleQuote,
-  replaceDoublePrimeWDoubleQuote,
 } from "./double-quotes.js";
 
 /**
@@ -54,6 +57,9 @@ import {
       ./quotes/pairing.js). The kind the author typed only decides which marks
       can pair; the nesting depth picks the glyphs: even depth takes the double
       quote markers, odd depth the single ones.
+      The prime markers are scanned too: a prime left beside an unpaired mark
+      of its kind was a quote, and pairs with it, e.g. Here are 30 'bucks' →
+      Here are 30 „bucks“ (cs). See Misread primes in ./quotes/pairing.js.
   [3] a double mark left unpaired inside a pair is a stray and is removed:
       'He said "hello' and left → “He said hello” and left. With a space on
       both sides, one space goes with it. Two commas are the exception: typed
@@ -82,7 +88,7 @@ export function identifyQuotePairs(string) {
   );
 
   // [2] generic rule
-  const tokens = scanQuoteTokens(string, quoteAdepts);
+  const tokens = scanQuoteTokens(string, quoteAndPrimeAdepts);
   const roles = pairQuoteTokens(tokens);
 
   /*
@@ -102,9 +108,9 @@ export function identifyQuotePairs(string) {
       return outer ? m.cdq : m.csq;
     }
 
-    // [3] a stray double mark inside a pair
+    // [3] a stray double mark inside a pair; a prime stays a prime
     const token = tokens[i];
-    if (openPairs === 0 || token.kind !== DOUBLE) return null;
+    if (openPairs === 0 || token.kind !== DOUBLE || token.prime) return null;
     if (/^,+$/.test(token.raw)) return ",";
     if (/\s/u.test(token.before) && /\s/u.test(token.after))
       spans[i] = { ...token, end: token.end + 1 };
@@ -128,18 +134,18 @@ export function identifyQuotePairs(string) {
   [1] Remove extra terminal punctuation around double quotes
   [2] Identify what is not a quote: apostrophes, a modifier letter apostrophe
       after a letter, primes
-  [3] Identify quote pairs, both kinds in one pass
+  [3] Identify quote pairs, both kinds in one pass, taking back a prime that
+      was a quote
   [4] Identify unpaired quotes
-  [5] Replace a quote & a prime with a quote pair
-  [6] Identify residual apostrophes
-  [7] Replace all identified punctuation with appropriate punctuation in given language
-  [8] Fix punctuation placement for the inner pair, consolidate spaces around
+  [5] Identify residual apostrophes
+  [6] Replace all identified punctuation with appropriate punctuation in given language
+  [7] Fix punctuation placement for the inner pair, consolidate spaces around
       single primes
-  [9] Consolidate spaces around double quotes and primes
-  [10] Fix direct speech introduction
-  [11] Fix punctuation placement for the outer pair
+  [8] Consolidate spaces around double quotes and primes
+  [9] Fix direct speech introduction
+  [10] Fix punctuation placement for the outer pair
 
-  Steps [8] to [11] keep the order the single and double quote passes ran in
+  Steps [7] to [10] keep the order the single and double quote passes ran in
   before they were merged.
 
   @param {string} string: input text for identification
@@ -181,31 +187,27 @@ export function fixQuotes(string, locale) {
   string = identifyUnpairedOpeningSingleQuote(string);
   string = identifyUnpairedClosingSingleQuote(string);
 
-  /* [5] Replace a quote & a prime with a quote pair */
-  string = replaceDoublePrimeWDoubleQuote(string);
-  string = replaceSinglePrimeWSingleQuote(string);
-
-  /* [6] Identify residual apostrophes */
+  /* [5] Identify residual apostrophes */
   string = identifyResidualApostrophes(string);
 
-  /* [7] Replace all identified punctuation with appropriate punctuation in given language */
+  /* [6] Replace all identified punctuation with appropriate punctuation in given language */
   string = placeLocaleDoubleQuotes(string, locale);
   string = placeLocaleSingleQuotes(string, locale);
 
-  /* [8] Fix punctuation placement for the inner pair, consolidate spaces around single primes */
+  /* [7] Fix punctuation placement for the inner pair, consolidate spaces around single primes */
   string = fixQuotedWordPunctuation(string, innerPair);
   string = fixQuotedSentencePunctuation(string, innerPair, outerPair.close);
   string = removeExtraSpaceAroundSinglePrime(string);
 
-  /* [9] Consolidate spaces around double quotes and primes */
+  /* [8] Consolidate spaces around double quotes and primes */
   string = removeExtraSpacesAroundQuotes(string, locale);
   string = addSpaceBeforeopeningDoubleQuote(string, locale);
   string = addSpaceAfterclosingDoubleQuote(string, locale);
 
-  /* [10] Fix direct speech introduction */
+  /* [9] Fix direct speech introduction */
   string = fixDirectSpeechIntro(string, locale);
 
-  /* [11] Fix punctuation placement for the outer pair */
+  /* [10] Fix punctuation placement for the outer pair */
   string = fixQuotedWordPunctuation(string, outerPair);
   string = fixQuotedSentencePunctuation(string, outerPair);
 

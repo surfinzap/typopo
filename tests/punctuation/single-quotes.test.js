@@ -9,7 +9,6 @@ import {
   identifySinglePrimes,
   identifyUnpairedOpeningSingleQuote,
   identifyUnpairedClosingSingleQuote,
-  replaceSinglePrimeWSingleQuote,
   identifyResidualApostrophes,
   placeLocaleSingleQuotes,
   removeExtraSpaceAroundSinglePrime,
@@ -18,6 +17,7 @@ import {
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 
 const identifyContractedAndModuleSet = {
   "rock 'n' roll":   "rock ’n’ roll",
@@ -507,18 +507,41 @@ const replaceSinglePrimeWSingleQuoteModuleSet = {
   [`He said${t.directSpeechIntro} ${t.odq}What about 'Localhost 3000', is that good?${t.cdq}`]: `He said${t.directSpeechIntro} ${t.odq}What about ${t.osq}Localhost 3000,${t.csq} is that good?${t.cdq}`,
 
   [`He said${t.directSpeechIntro} ${t.odq}Here are 30 'bucks'${t.cdq}`]: `He said${t.directSpeechIntro} ${t.odq}Here are 30 ${t.osq}bucks${t.csq}${t.cdq}`,
+
+  // the rebuilt pair takes its glyphs from the depth, as any other pair
+  "He sold 'Konference 2020' today":                          `He sold ${t.odq}Konference 2020${t.cdq} today`,
+  "Here are 30 'bucks'":                                      `Here are 30 ${t.odq}bucks${t.cdq}`,
+  "Here are 30 'big bucks' and 5' rope":                      `Here are 30 ${t.odq}big bucks${t.cdq} and 5′ rope`,
+  "What about 'Localhost 3000', is that good?":               `What about ${t.odq}Localhost 3000,${t.cdq} is that good?`,
+  [`${t.odq}I sold 'Konference 2020' today${t.cdq}`]:         `${t.odq}I sold ${t.osq}Konference 2020${t.csq} today${t.cdq}`,
+  // a pair inside the rebuilt one goes one level deeper
+  "He sold 'Konference \"Praha\" 2020' today":                `He sold ${t.odq}Konference ${t.osq}Praha${t.csq} 2020${t.cdq} today`,
+  [`${t.odq}I sold 'Konference "Praha" 2020' today${t.cdq}`]: `${t.odq}I sold ${t.osq}Konference ${t.odq}Praha${t.cdq} 2020${t.csq} today${t.cdq}`,
 };
 
+// raw marks around a prime marker, as identifyQuotePairs sees them
 const replaceSinglePrimeWSingleQuoteUnitSet = {
-  [`${m.osqUnpaired}word${m.singlePrime}`]: `${m.osq}word${m.csq}`,
-  [`${m.singlePrime}word${m.csqUnpaired}`]: `${m.osq}word${m.csq}`,
+  [`'word${m.singlePrime}`]: `${m.odq}word${m.cdq}`,
+  [`${m.singlePrime}word'`]: `${m.odq}word${m.cdq}`,
+
+  // depth: inside a pair, after a closed pair, after an unclosed double opening, on a new line
+  [`"a 'word${m.singlePrime} b"`]:   `${m.odq}a ${m.osq}word${m.csq} b${m.cdq}`,
+  [`"a" 'word${m.singlePrime}`]:     `${m.odq}a${m.cdq} ${m.odq}word${m.cdq}`,
+  [`"a 'word${m.singlePrime}`]:      `"a ${m.osq}word${m.csq}`,
+  [`"a\nx 'word${m.singlePrime}`]:   `"a\nx ${m.odq}word${m.cdq}`,
+  // a pair inside the rebuilt one goes one level deeper
+  [`'a "b" 2020${m.singlePrime}`]:   `${m.odq}a ${m.osq}b${m.csq} 2020${m.cdq}`,
+  // a rebuilt pair never crosses a pair: the prime stays a prime
+  [`'a "b 2020${m.singlePrime} c"`]: `'a ${m.odq}b 2020${m.singlePrime} c${m.cdq}`,
+  // no leftover mark beside it: a prime
+  [`6${m.singlePrime} tall`]:        `6${m.singlePrime} tall`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Replace a single qoute & a single prime with a single quote pair",
+    "Pair a misread single prime with a single quote",
     transformTestSet(replaceSinglePrimeWSingleQuoteUnitSet, localeName),
-    (text) => replaceSinglePrimeWSingleQuote(text),
+    (text) => identifyQuotePairs(text),
     transformTestSet(replaceSinglePrimeWSingleQuoteModuleSet, localeName),
     (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
     localeName

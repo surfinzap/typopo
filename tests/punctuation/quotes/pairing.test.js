@@ -7,10 +7,17 @@ import {
   UNPAIRED,
   pairQuoteTokens,
 } from "../../../src/modules/punctuation/quotes/pairing.js";
-import { quoteAdepts, scanQuoteTokens } from "../../../src/modules/punctuation/quotes/scanner.js";
+import {
+  quoteAdepts,
+  quoteAndPrimeAdepts,
+  scanQuoteTokens,
+} from "../../../src/modules/punctuation/quotes/scanner.js";
+import { m } from "../../../src/markers.js";
 
 const rolesFor = (string) => pairQuoteTokens(scanQuoteTokens(string, base.doubleQuoteAdepts));
 const rolesForBoth = (string) => pairQuoteTokens(scanQuoteTokens(string, quoteAdepts));
+const rolesWithPrimes = (string) => pairQuoteTokens(scanQuoteTokens(string, quoteAndPrimeAdepts));
+const P = m.singlePrime;
 
 const open = (depth) => ({ role: OPEN, depth });
 const close = (depth) => ({ role: CLOSE, depth });
@@ -294,5 +301,42 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
         close(0),
       ]);
     });
+  });
+});
+
+describe("pairQuoteTokens: misread primes", () => {
+  it("pairs a leftover opening mark with the prime after it", () => {
+    expect(rolesWithPrimes(`He sold 'Konference 2020${P} today`)).toEqual([open(0), close(0)]);
+  });
+
+  it("pairs a prime with the leftover closing mark after it", () => {
+    expect(rolesWithPrimes(`Here are 30${P}bucks' today`)).toEqual([open(0), close(0)]);
+  });
+
+  it("nests the rebuilt pair by depth, and what it encloses one level deeper", () => {
+    expect(rolesWithPrimes(`"I sold 'Konference 2020${P} today"`)).toEqual([
+      open(0),
+      open(1),
+      close(1),
+      close(0),
+    ]);
+    expect(rolesWithPrimes(`'Konference "Praha" 2020${P} today`)).toEqual([
+      open(0),
+      open(1),
+      close(1),
+      close(0),
+    ]);
+  });
+
+  it("leaves a prime with no leftover mark beside it a prime", () => {
+    expect(rolesWithPrimes(`He was 6${P} tall`)).toEqual([unpaired]);
+  });
+
+  it("does not let a rebuilt pair cross a pair", () => {
+    expect(rolesWithPrimes(`'a "b 2020${P} c"`)).toEqual([unpaired, open(0), unpaired, close(0)]);
+  });
+
+  it("does not pair across a line break", () => {
+    expect(rolesWithPrimes(`'Konference\n2020${P}`)).toEqual([unpaired, unpaired]);
   });
 });

@@ -142,51 +142,6 @@ export function fixQuotedSentencePunctuation(string, pair, outerClose) {
 //
 
 /**
-  Replace a quote & a prime in pair with a quote pair
-
-  Assumptions and Limitations
-  This function follows previous functions that identify primes or unpaired
-  quotes. So it may happen that previous functions falsely identify a quote
-  pair around situations such as:
-  - It’s called “Localhost 3000” and it’s pretty fast.
-
-  Algorithm
-  Find unpaired quote and prime in pair and change them to a quote pair
-
-  @param {string} string: input text for identification
-  @param {{openUnpaired: string, closeUnpaired: string, prime: string, open: string, close: string}} marks: processing markers to match and emit
-  @returns {string} output with a quote pair
-*/
-export function replacePrimeWithQuotePair(string, marks) {
-  // prettier-ignore
-  return string
-    .replace(
-      new RegExp(
-        `(${marks.openUnpaired})` +
-        `(.*?)` +
-        `(${marks.prime})`,
-        "g"
-      ),
-      `${marks.open}` +
-      `$2` +
-      `${marks.close}`
-    )
-    .replace(
-      new RegExp(
-        `(${marks.prime})` +
-        `(.*?)` +
-        `(${marks.closeUnpaired})`,
-        "g"
-      ),
-      `${marks.open}` +
-      `$2` +
-      `${marks.close}`
-    );
-}
-
-//
-
-/**
   Replace all identified punctuation with appropriate punctuation in given language
 
   Context

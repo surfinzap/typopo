@@ -3,7 +3,8 @@
   each pair is.
 */
 
-import { SINGLE } from "./scanner.js";
+import { base } from "../../../const.js";
+import { DOUBLE, SINGLE } from "./scanner.js";
 
 export const OPEN = "open";
 export const CLOSE = "close";
@@ -162,12 +163,44 @@ function findClosingDoubleAhead(tokens) {
   up the stack; once a candidate on an earlier line is on top, nothing below it
   can be on this line either, and the search stops there.
 
-  @param {Array<{kind: string, line: number, before: string, after: string}>} tokens: tokens from scanQuoteTokens, in document order
+  Misread primes
+  A mark after a number was taken for a prime before pairing (identifySinglePrimes,
+  identifyDoublePrimes), so it takes no part in the stack above. When a mark
+  of its kind is left over beside it, it was a quote after all, and the two
+  are paired in a second pass, see pairMisreadPrimes. Depth is assigned after
+  both passes, so such a pair nests like any other:
+
+    Here are 30 'bucks'          → Here are 30 „bucks“ (cs)
+    "Here are 30 'bucks'"        → „Here are 30 ‚bucks‘“
+
+  @param {Array<{kind: string, line: number, before: string, after: string, prime?: boolean}>} tokens:
+    tokens from scanQuoteTokens, in document order; prime marks a prime marker
   @returns {Array<{role: string, depth: number|null}>} parallel to tokens.
     role is OPEN, CLOSE or UNPAIRED; depth is the 0-based nesting level of the
-    pair, null for an unpaired token.
+    pair, null for an unpaired token. A prime left UNPAIRED stays a prime.
 */
 export function pairQuoteTokens(tokens) {
+  const marks = [];
+  tokens.forEach((token, index) => {
+    if (!token.prime) marks.push(index);
+  });
+
+  const paired = pairMarks(marks.map((index) => tokens[index]));
+  const results = tokens.map(() => ({ role: UNPAIRED, depth: null }));
+  marks.forEach((index, i) => (results[index] = paired.results[i]));
+  const abandoned = new Set([...paired.abandoned].map((i) => marks[i]));
+
+  pairMisreadPrimes(tokens, results);
+  assignDepth(tokens, results, abandoned);
+
+  return results;
+}
+
+/*
+  The stack pass described above, over quote marks alone.
+  Returns their roles and the candidates abandoned by a crossing pair.
+*/
+function pairMarks(tokens) {
   const results = tokens.map(() => ({ role: UNPAIRED, depth: null }));
   const openCandidates = [];
   const closingDoubleAhead = findClosingDoubleAhead(tokens);
@@ -234,13 +267,113 @@ export function pairQuoteTokens(tokens) {
     openCandidates.push(index);
   });
 
-  /*
-    Pairs never cross and never span a line, so in document order every CLOSE
-    ends the innermost pair still open: a running count of open pairs is the
-    depth. Unclosed double openings add to it until the end of their line.
-    An unclosed opening never sits inside a pair: one that did would have been
-    crossed by that pair's closing mark, and so abandoned.
-  */
+  return { results, abandoned };
+}
+
+/*
+  What a leftover mark must look like to pair with a misread prime. These are
+  the tests the unpaired-quote rules apply to the same marks later
+  (identifyUnpairedOpeningSingleQuote, identifyUnpairedClosingSingleQuote and
+  their double twins), so a mark pairs with a prime when it would have become
+  an unpaired opening or closing quote. One shortcut: a token knows only the
+  character before it, so a single mark after sentence punctuation counts as
+  closing whatever precedes the punctuation; the rule itself wants a letter,
+  a digit or a closing bracket there.
+*/
+const AFTER_OPENING = {
+  [SINGLE]: new RegExp(`[\\p{L}${base.ellipsis}${base.openingBrackets}]`, "u"),
+  [DOUBLE]: /[0-9\p{L}]/u,
+};
+const BEFORE_OPENING = {
+  [SINGLE]: new RegExp(`^$|[${base.spaces}${base.emDash}${base.enDash}]`, "u"),
+  [DOUBLE]: /(?:)/u,
+};
+const BEFORE_CLOSING = {
+  [SINGLE]: new RegExp(
+    `[\\p{L}\\d${base.closingBrackets}${base.sentencePunctuation}${base.ellipsis}]`,
+    "u"
+  ),
+  [DOUBLE]: new RegExp(`[\\p{L}${base.sentencePunctuation}${base.ellipsis}]`, "u"),
+};
+
+const leftOpen = (token) =>
+  BEFORE_OPENING[token.kind].test(token.before) && AFTER_OPENING[token.kind].test(token.after);
+const leftClosing = (token) => !leftOpen(token) && BEFORE_CLOSING[token.kind].test(token.before);
+
+/**
+  Pair a misread prime with a leftover mark of its kind on the same line.
+
+  Algorithm
+  [1] A leftover opening mark pairs with the nearest prime after it:
+        He sold 'Konference 2020' today
+  [2] Then a prime that is left pairs with the nearest leftover closing mark
+      after it:
+        Here are 30 'bucks'
+  Either way the search resumes after the pair, left to right.
+  A pair that would cross a pair already formed is not made: the prime stays
+  a prime, the mark is left to the unpaired-quote rules.
+
+  @param {Array} tokens: all tokens, primes included
+  @param {Array<{role: string}>} results: roles from pairMarks, updated in place
+*/
+function pairMisreadPrimes(tokens, results) {
+  const leftover = (index, kind, test) =>
+    !tokens[index].prime &&
+    results[index].role === UNPAIRED &&
+    tokens[index].kind === kind &&
+    test(tokens[index]);
+  const prime = (index, kind) =>
+    tokens[index].prime && results[index].role === UNPAIRED && tokens[index].kind === kind;
+
+  const pairForward = (isStart, isEnd) => {
+    for (let start = 0; start < tokens.length; start++) {
+      if (!isStart(start)) continue;
+      const { kind, line } = tokens[start];
+
+      let end = start + 1;
+      while (end < tokens.length && tokens[end].line === line && !isEnd(end, kind)) end++;
+      if (end === tokens.length || tokens[end].line !== line) continue;
+      if (!enclosesWholePairs(results, start, end)) continue;
+
+      results[start] = { role: OPEN, depth: null };
+      results[end] = { role: CLOSE, depth: null };
+      start = end;
+    }
+  };
+
+  // [1]
+  pairForward(
+    (i) => leftover(i, tokens[i].kind, leftOpen),
+    (i, kind) => prime(i, kind)
+  );
+  // [2]
+  pairForward(
+    (i) => prime(i, tokens[i].kind),
+    (i, kind) => leftover(i, kind, leftClosing)
+  );
+}
+
+/* Whether the tokens strictly between start and end hold only whole pairs. */
+function enclosesWholePairs(results, start, end) {
+  let open = 0;
+  for (let i = start + 1; i < end; i++) {
+    if (results[i].role === OPEN) open++;
+    else if (results[i].role === CLOSE && --open < 0) return false;
+  }
+  return open === 0;
+}
+
+/*
+  Pairs never cross and never span a line, so in document order every CLOSE
+  ends the innermost pair still open: a running count of open pairs is the
+  depth. Unclosed double openings add to it until the end of their line.
+  An unclosed opening left by pairMarks never sits inside a pair: one that did
+  would have been crossed by that pair's closing mark, and so abandoned. A
+  pair rebuilt from a prime can enclose one (`'a "b 2020'`); it is then a
+  stray that identifyQuotePairs removes, so only openings outside every pair
+  count. A prime never opens a level.
+*/
+function assignDepth(tokens, results, abandoned) {
   let openPairs = 0;
   let unclosedOpenings = 0;
   let line = null;
@@ -253,8 +386,7 @@ export function pairQuoteTokens(tokens) {
 
     if (result.role === OPEN) result.depth = unclosedOpenings + openPairs++;
     else if (result.role === CLOSE) result.depth = unclosedOpenings + --openPairs;
-    else if (opensUnclosedLevel(token) && !abandoned.has(index)) unclosedOpenings++;
+    else if (openPairs === 0 && !token.prime && opensUnclosedLevel(token) && !abandoned.has(index))
+      unclosedOpenings++;
   });
-
-  return results;
 }

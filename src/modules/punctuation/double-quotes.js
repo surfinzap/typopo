@@ -6,7 +6,6 @@ import {
   placeLocaleQuotes,
   removeExtraSpaceAfter,
   removeExtraSpaceBefore,
-  replacePrimeWithQuotePair,
 } from "./quotes/shared.js";
 
 /**
@@ -101,7 +100,7 @@ export function removeExtraPunctuationAfterQuotes(string) {
   Function falsely identifies inches, where we are expecting quotes, e.g.	
   "Konference 2020" in quotes → 
   “Konference 2020” in quotes 
-  → this is corrected in replaceDoublePrimeWDoubleQuote
+  → pairing takes it back, see Misread primes in ./quotes/pairing.js
 
   Implementation note
   We’re not using base.doubleQuoteAdepts variable
@@ -241,35 +240,6 @@ export function removeUnidentifiedDoubleQuote(string) {
     ),
     "$1"
   );
-}
-
-//
-
-/**
-  Replace a double qoute & a double prime with a double quote pair
-
-  Assumptions and Limitations
-  This function follows previous functions that identify double primes or unpaired double quotes.
-  So it may happen that previous functions falsely identify a double quote pair around situations such as:
-  - It’s called “Localhost 3000” and it’s pretty fast.
-
-
-  Algorithm 
-  Find unpaired double quote and double prime in pair and change them to a double quote pair
-
-
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} output with a double quote pair
-*/
-export function replaceDoublePrimeWDoubleQuote(string) {
-  return replacePrimeWithQuotePair(string, {
-    openUnpaired:  m.odqUnpaired,
-    closeUnpaired: m.cdqUnpaired,
-    prime:         m.doublePrime,
-    open:          m.odq,
-    close:         m.cdq,
-  });
 }
 
 //

@@ -6,7 +6,6 @@ import {
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  replaceDoublePrimeWDoubleQuote,
   placeLocaleDoubleQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeopeningDoubleQuote,
@@ -17,6 +16,7 @@ import {
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 
 const doubleQuotesFalsePositives = {
   "č., s., fol., str.,":                       "č., s., fol., str.,",
@@ -365,10 +365,14 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
+// raw marks around a prime marker, as identifyQuotePairs sees them
 const replaceDoublePrimeWDoubleQuoteUnitSet = {
-  [`${m.odqUnpaired}word${m.doublePrime}`]: `${m.odq}word${m.cdq}`,
+  [`"word${m.doublePrime}`]: `${m.odq}word${m.cdq}`,
+  [`${m.doublePrime}word"`]: `${m.odq}word${m.cdq}`,
 
-  [`${m.doublePrime}word${m.cdqUnpaired}`]: `${m.odq}word${m.cdq}`,
+  // the rebuilt pair takes its glyphs from the depth, as any other pair
+  [`'a "word${m.doublePrime} b'`]: `${m.odq}a ${m.osq}word${m.csq} b${m.cdq}`,
+  [`"a 'b' 2020${m.doublePrime}`]: `${m.odq}a ${m.osq}b${m.csq} 2020${m.cdq}`,
 };
 
 const replaceDoublePrimeWDoubleQuoteModuleSet = {
@@ -378,9 +382,9 @@ const replaceDoublePrimeWDoubleQuoteModuleSet = {
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Replace a double quote & a double prime with a double quote pair",
-    transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
-    (text) => replaceDoublePrimeWDoubleQuote(text, new Locale(localeName)),
+    "Pair a misread double prime with a double quote",
+    transformTestSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
+    (text) => identifyQuotePairs(text),
     transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteModuleSet, localeName),
     (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
     localeName

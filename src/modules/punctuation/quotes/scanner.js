@@ -11,6 +11,7 @@
 */
 
 import { base } from "../../../const.js";
+import { m } from "../../../markers.js";
 
 export const DOUBLE = "double";
 export const SINGLE = "single";
@@ -34,6 +35,17 @@ export const quoteAdepts = `(?:${base.doubleQuoteAdepts})|(?:${base.singleQuoteA
   scanned with base.singleQuoteAdepts is a lone mark, which is never a double.
 */
 const DOUBLE_ADEPT = new RegExp(`^(?:${base.doubleQuoteAdepts})$`, "u");
+
+/*
+  The prime markers identifySinglePrimes and identifyDoublePrimes leave. A mark
+  after a number is read as a prime before pairing; scanning the marker too
+  lets pairing take it back when it was a quote, see Misread primes in
+  ./pairing.js. Such a token carries prime: true and the kind of its prime.
+*/
+const PRIME_KINDS = { [m.singlePrime]: SINGLE, [m.doublePrime]: DOUBLE };
+
+/** quoteAdepts, and the prime markers. */
+export const quoteAndPrimeAdepts = `${quoteAdepts}|[${m.singlePrime}${m.doublePrime}]`;
 
 /**
   Find every quote adept in a string.
@@ -73,14 +85,16 @@ export function scanQuoteTokens(string, adeptPattern) {
     }
 
     const end = index + raw.length;
+    const primeKind = PRIME_KINDS[raw];
     tokens.push({
       index,
       raw,
       end,
-      kind:   DOUBLE_ADEPT.test(raw) ? DOUBLE : SINGLE,
+      kind:   primeKind ?? (DOUBLE_ADEPT.test(raw) ? DOUBLE : SINGLE),
       line,
       before: index > 0 ? string[index - 1] : "",
       after:  end < string.length ? string[end] : "",
+      ...(primeKind && { prime: true }),
     });
 
     scannedUpTo = end;

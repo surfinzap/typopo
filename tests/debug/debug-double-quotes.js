@@ -9,7 +9,6 @@ import {
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  replaceDoublePrimeWDoubleQuote,
   placeLocaleDoubleQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeopeningDoubleQuote,
@@ -116,11 +115,6 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
   string = removeUnidentifiedDoubleQuote(string);
   logStep("removeUnidentifiedDoubleQuote", string, oldString7);
 
-  // Step 8: Replace double prime with double quote
-  const oldString8 = string;
-  string = replaceDoublePrimeWDoubleQuote(string);
-  logStep("replaceDoublePrimeWDoubleQuote", string, oldString8);
-
   // Step 9: Place locale-specific double quotes
   const oldString9 = string;
   string = placeLocaleDoubleQuotes(string, currentLocale);
@@ -214,10 +208,6 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   const oldString7 = string;
   string = removeUnidentifiedDoubleQuote(string);
   string = addStep("removeUnidentifiedDoubleQuote", string, oldString7);
-
-  const oldString8 = string;
-  string = replaceDoublePrimeWDoubleQuote(string);
-  string = addStep("replaceDoublePrimeWDoubleQuote", string, oldString8);
 
   const oldString9 = string;
   string = placeLocaleDoubleQuotes(string, currentLocale);

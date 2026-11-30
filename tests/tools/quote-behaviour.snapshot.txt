@@ -316,6 +316,62 @@ in  "12" is the answer
     de-de  „12“ is the answer
     de-ch  «12» is the answer
 
+in  "Press '2' to continue"
+    cs     „Press ‚2‘ to continue“
+    en-us  “Press ‘2’ to continue”
+    rue    «Press ‹2› to continue»
+    sk     „Press ‚2‘ to continue“
+    de-de  „Press ‚2‘ to continue“
+    de-ch  «Press ‹2› to continue»
+
+in  Room '12' is free
+    cs     Room „12“ is free
+    en-us  Room “12” is free
+    rue    Room «12» is free
+    sk     Room „12“ is free
+    de-de  Room „12“ is free
+    de-ch  Room «12» is free
+
+in  In '89 he was 6' tall
+    cs     In ’89\u00A0he was 6\u2032 tall
+    en-us  In ’89\u00A0he was 6\u2032 tall
+    rue    In ’89\u00A0he was 6\u2032 tall
+    sk     In ’89\u00A0he was 6\u2032 tall
+    de-de  In ’89\u00A0he was 6\u2032 tall
+    de-ch  In ’89\u00A0he was 6\u2032 tall
+
+in  Measure '12' and '14'
+    cs     Measure „12“ and „14“
+    en-us  Measure “12” and “14”
+    rue    Measure «12» and «14»
+    sk     Measure „12“ and „14“
+    de-de  Measure „12“ and „14“
+    de-ch  Measure «12» and «14»
+
+in  He sold 'Konference 2020' today
+    cs     He sold „Konference 2020“ today
+    en-us  He sold “Konference 2020” today
+    rue    He sold «Konference 2020» today
+    sk     He sold „Konference 2020“ today
+    de-de  He sold „Konference 2020“ today
+    de-ch  He sold «Konference 2020» today
+
+in  Here are 30 'bucks'
+    cs     Here are 30 „bucks“
+    en-us  Here are 30 “bucks”
+    rue    Here are 30 «bucks»
+    sk     Here are 30 „bucks“
+    de-de  Here are 30 „bucks“
+    de-ch  Here are 30 «bucks»
+
+in  He sold 'Konference "Praha" 2020' today
+    cs     He sold „Konference ‚Praha‘ 2020“ today
+    en-us  He sold “Konference ‘Praha’ 2020” today
+    rue    He sold «Konference ‹Praha› 2020» today
+    sk     He sold „Konference ‚Praha‘ 2020“ today
+    de-de  He sold „Konference ‚Praha‘ 2020“ today
+    de-ch  He sold «Konference ‹Praha› 2020» today
+
 ## apostrophes — english contractions
 
 in  Don't stop believin'

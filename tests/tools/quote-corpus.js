@@ -79,6 +79,9 @@ export const quoteCorpus = {
     "Room '12' is free",
     "In '89 he was 6' tall",
     "Measure '12' and '14'",
+    "He sold 'Konference 2020' today",
+    "Here are 30 'bucks'",
+    "He sold 'Konference \"Praha\" 2020' today",
   ],
 
   "apostrophes — english contractions": [

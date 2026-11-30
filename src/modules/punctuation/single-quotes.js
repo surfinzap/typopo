@@ -1,11 +1,7 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
 import { fixQuotes } from "./quotes.js";
-import {
-  placeLocaleQuotes,
-  removeExtraSpaceBefore,
-  replacePrimeWithQuotePair,
-} from "./quotes/shared.js";
+import { placeLocaleQuotes, removeExtraSpaceBefore } from "./quotes/shared.js";
 
 /**
   Identify ’n’ contractions as apostrophes
@@ -374,7 +370,7 @@ export function identifyModifierApostrophe(string) {
   Function falsely identifies feet, where we are expecting quotes, e.g.
   'Konference 2020' in quotes →
   ‘Konference 2020’ in quotes
-  → this is corrected in replaceSinglePrimeWSingleQuote
+  → pairing takes it back, see Misread primes in ./quotes/pairing.js
 
   Implementation note
   We’re not using base.singleQuoteAdepts variable as commas and low-positioned quotes are ommited
@@ -472,33 +468,6 @@ export function identifyResidualApostrophes(string) {
     ),
       `${m.apos}`
   );
-}
-
-//
-
-/**
-  Replace a single qoute & a single prime with a single quote pair
-
-  Assumptions and Limitations
-  This function follows previous functions that identify single primes or unpaired single quotes.
-  So it may happen that previous functions falsely identify a single quote pair around situations such as:
-  - He said: “What about 'Localhost 3000', is that good?”
-
-  Algorithm 
-  Find unpaired single quote and single prime in pair and change them to a single quote pair
-
-
-  @param {string} string: input text for identification
-  @returns {string} output with a single quote pair
-*/
-export function replaceSinglePrimeWSingleQuote(string) {
-  return replacePrimeWithQuotePair(string, {
-    openUnpaired:  m.osqUnpaired,
-    closeUnpaired: m.csqUnpaired,
-    prime:         m.singlePrime,
-    open:          m.osq,
-    close:         m.csq,
-  });
 }
 
 //
