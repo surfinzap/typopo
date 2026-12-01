@@ -2,7 +2,6 @@ import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
   identifyDoublePrimes,
-  identifyDoubleQuotePairs,
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
@@ -10,13 +9,12 @@ import {
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeopeningDoubleQuote,
   addSpaceAfterclosingDoubleQuote,
-  fixDoubleQuotesAndPrimes,
   fixDirectSpeechIntro,
 } from "../../src/modules/punctuation/double-quotes.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
-import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
+import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 
 const doubleQuotesFalsePositives = {
   "č., s., fol., str.,":                       "č., s., fol., str.,",
@@ -222,12 +220,12 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(identifyDoublePrimesUnitSet, localeName),
     (text) => placeLocaleDoubleQuotes(identifyDoublePrimes(text), new Locale(localeName)),
     transformDoubleQuoteSet(identifyDoublePrimesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
 
-const identifyDoubleQuotePairsUnitSet = {
+const doubleQuotePairsUnitSet = {
   '" quoted material "': `${t.odq} quoted material ${t.cdq}`,
   '"quoted material "':  `${t.odq}quoted material ${t.cdq}`,
   '" quoted material"':  `${t.odq} quoted material${t.cdq}`,
@@ -238,7 +236,7 @@ const identifyDoubleQuotePairsUnitSet = {
   '"quoted material" and "quoted material"': `${t.odq}quoted material${t.cdq} and ${t.odq}quoted material${t.cdq}`,
 };
 
-const identifyDoubleQuotePairsModuleSet = {
+const doubleQuotePairsModuleSet = {
   '„quoted material"':     `${t.odq}quoted material${t.cdq}`,
   "«quoted material«":     `${t.odq}quoted material${t.cdq}`,
   "’’quoted material''":   `${t.odq}quoted material${t.cdq}`,
@@ -270,12 +268,12 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify double quote pairs",
     transformDoubleQuoteSet(
-      { ...identifyDoubleQuotePairsUnitSet, ...identifyDoubleQuotePairsModuleSet },
+      { ...doubleQuotePairsUnitSet, ...doubleQuotePairsModuleSet },
       localeName
     ),
-    (text) => placeLocaleDoubleQuotes(identifyDoubleQuotePairs(text), new Locale(localeName)),
-    transformDoubleQuoteSet(identifyDoubleQuotePairsModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => placeLocaleDoubleQuotes(identifyQuotePairs(text), new Locale(localeName)),
+    transformDoubleQuoteSet(doubleQuotePairsModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -304,7 +302,7 @@ supportedLocales.forEach((localeName) => {
     (text) =>
       placeLocaleDoubleQuotes(identifyUnpairedOpeningDoubleQuote(text), new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -330,7 +328,7 @@ supportedLocales.forEach((localeName) => {
     (text) =>
       placeLocaleDoubleQuotes(identifyUnpairedClosingDoubleQuote(text), new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -360,7 +358,7 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(removeUnidentifiedDoubleQuoteSet, localeName),
     removeUnidentifiedDoubleQuote,
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -386,7 +384,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
     (text) => identifyQuotePairs(text),
     transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -412,7 +410,7 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(removeExtraSpacesAroundQuotesSet, localeName),
     (text) => removeExtraSpacesAroundQuotes(text, new Locale(localeName)),
     transformDoubleQuoteSet(removeExtraSpacesAroundDoublePrimesSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -583,7 +581,7 @@ supportedLocales.forEach((localeName) => {
 
 export const doubleQuotesSet = {
   ...identifyDoublePrimesModuleSet,
-  ...identifyDoubleQuotePairsModuleSet,
+  ...doubleQuotePairsModuleSet,
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,

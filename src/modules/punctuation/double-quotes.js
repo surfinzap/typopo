@@ -1,7 +1,6 @@
 import { base } from "../../const.js";
 import { addNbspAfterPreposition } from "../whitespace/nbsp.js";
 import { m } from "../../markers.js";
-import { fixQuotes, identifyQuotePairs } from "./quotes.js";
 import {
   placeLocaleQuotes,
   removeExtraSpaceAfter,
@@ -147,21 +146,6 @@ export function identifyDoublePrimes(string) {
   )
 
   return string;
-}
-
-//
-
-/**
-  Identify double quote pairs
-
-  Single and double quotes are now paired in one pass, see identifyQuotePairs
-  in ../quotes.js. This name is kept because the unit tests call it.
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified quote pairs
-*/
-export function identifyDoubleQuotePairs(string) {
-  return identifyQuotePairs(string);
 }
 
 //
@@ -438,18 +422,4 @@ export function fixDirectSpeechIntro(string, locale) {
   );
 
   return string;
-}
-
-/**
-  Correct improper use of double quotes and double primes
-
-  Single and double quotes are now fixed in one pass, see fixQuotes in
-  ../quotes.js. This name is kept because the module test sets call it.
-
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} corrected output
-*/
-export function fixDoubleQuotesAndPrimes(string, locale) {
-  return fixQuotes(string, locale);
 }

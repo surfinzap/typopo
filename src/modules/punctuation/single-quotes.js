@@ -1,6 +1,5 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
-import { fixQuotes } from "./quotes.js";
 import { placeLocaleQuotes, removeExtraSpaceBefore } from "./quotes/shared.js";
 
 /**
@@ -516,20 +515,4 @@ export function placeLocaleSingleQuotes(string, locale) {
     { pattern: m.osq, replacement: locale.openingSingleQuote },
     { pattern: m.csq, replacement: locale.closingSingleQuote },
   ]);
-}
-
-//
-
-/**
-  Corrects improper use of single quotes, single primes and apostrophes
-
-  Single and double quotes are now fixed in one pass, see fixQuotes in
-  ../quotes.js. This name is kept because the module test sets call it.
-
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} corrected output
-*/
-export function fixSingleQuotesPrimesAndApostrophes(string, locale) {
-  return fixQuotes(string, locale);
 }

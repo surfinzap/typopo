@@ -12,12 +12,11 @@ import {
   identifyResidualApostrophes,
   placeLocaleSingleQuotes,
   removeExtraSpaceAroundSinglePrime,
-  fixSingleQuotesPrimesAndApostrophes,
 } from "../../src/modules/punctuation/single-quotes.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
-import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
+import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 
 const identifyContractedAndModuleSet = {
   "rock 'n' roll":   "rock ’n’ roll",
@@ -55,7 +54,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyContractedAndUnitSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyContractedAnd(text), new Locale(localeName)),
     transformTestSet(identifyContractedAndModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -108,7 +107,7 @@ supportedLocales.forEach((localeName) => {
     identifyContractedBeginningsFalsePositivesUnitSet,
     identifyContractedBeginnings,
     transformTestSet(identifyContractedBeginningsFalsePositivesModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -119,7 +118,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyContractedBeginningsSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyContractedBeginnings(text), new Locale(localeName)),
     {},
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -186,7 +185,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyContractedEndsUnitSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyContractedEnds(text), new Locale(localeName)),
     transformTestSet(identifyContractedEndsModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -226,7 +225,7 @@ supportedLocales.forEach((localeName) => {
     addSpaceBeforeGluedSingleQuoteUnitSet,
     addSpaceBeforeGluedSingleQuote,
     transformTestSet(addSpaceBeforeGluedSingleQuoteModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -253,7 +252,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyInWordContractionsSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyInWordContractions(text), new Locale(localeName)),
     {},
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -285,7 +284,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyContractedYearsUnitSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyContractedYears(text), new Locale(localeName)),
     transformTestSet(identifyContractedYearsModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -314,7 +313,7 @@ supportedLocales.forEach((localeName) => {
     {},
     null,
     transformTestSet(contractedYearOrQuotePairModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -349,7 +348,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyModifierApostropheUnitSet, localeName),
     (text) => identifyModifierApostrophe(text),
     transformTestSet(identifyModifierApostropheModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -409,7 +408,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifySinglePrimesUnitSet, localeName),
     (text) => placeLocaleSingleQuotes(identifySinglePrimes(text), new Locale(localeName)),
     transformTestSet(identifySinglePrimesModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -449,7 +448,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyUnpairedOpeningSingleQuoteUnitSet, localeName),
     (text) => identifyUnpairedOpeningSingleQuote(text),
     transformTestSet(identifyUnpairedOpeningSingleQuoteModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -498,7 +497,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyUnpairedClosingSingleQuoteUnitSet, localeName),
     (text) => identifyUnpairedClosingSingleQuote(text),
     transformTestSet(identifyUnpairedClosingSingleQuoteModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -543,7 +542,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(replaceSinglePrimeWSingleQuoteUnitSet, localeName),
     (text) => identifyQuotePairs(text),
     transformTestSet(replaceSinglePrimeWSingleQuoteModuleSet, localeName),
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -558,7 +557,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(identifyResidualApostrophesSet, localeName),
     (text) => placeLocaleSingleQuotes(identifyResidualApostrophes(text), localeName),
     {},
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -574,7 +573,7 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(removeExtraSpaceAroundSinglePrimeSet, localeName),
     (text) => removeExtraSpaceAroundSinglePrime(text),
     {},
-    (text) => fixSingleQuotesPrimesAndApostrophes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });

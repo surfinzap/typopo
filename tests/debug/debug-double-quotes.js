@@ -5,7 +5,6 @@ import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
   identifyDoublePrimes,
-  identifyDoubleQuotePairs,
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
@@ -15,6 +14,7 @@ import {
   addSpaceAfterclosingDoubleQuote,
   fixDirectSpeechIntro,
 } from "../../src/modules/punctuation/double-quotes.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 import {
   fixQuotedWordPunctuation,
   fixQuotedSentencePunctuation,
@@ -97,8 +97,8 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
 
   // Step 4: Identify double quote pairs
   const oldString4 = string;
-  string = identifyDoubleQuotePairs(string);
-  logStep("identifyDoubleQuotePairs", string, oldString4);
+  string = identifyQuotePairs(string);
+  logStep("identifyQuotePairs", string, oldString4);
 
   // Step 5: Identify unpaired opening double quotes
   const oldString5 = string;
@@ -194,8 +194,8 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   string = addStep("identifyDoublePrimes", string, oldString3);
 
   const oldString4 = string;
-  string = identifyDoubleQuotePairs(string);
-  string = addStep("identifyDoubleQuotePairs", string, oldString4);
+  string = identifyQuotePairs(string);
+  string = addStep("identifyQuotePairs", string, oldString4);
 
   const oldString5 = string;
   string = identifyUnpairedOpeningDoubleQuote(string);

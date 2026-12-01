@@ -7,8 +7,7 @@ import { fixSpaces } from "../../src/modules/whitespace/spaces.js";
 import { fixPeriod } from "../../src/modules/punctuation/period.js";
 import { fixEllipsis } from "../../src/modules/punctuation/ellipsis.js";
 import { fixDash } from "../../src/modules/punctuation/dash.js";
-import { fixDoubleQuotesAndPrimes } from "../../src/modules/punctuation/double-quotes.js";
-import { fixSingleQuotesPrimesAndApostrophes } from "../../src/modules/punctuation/single-quotes.js";
+import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
 import { fixMultiplicationSign } from "../../src/modules/symbols/multiplication-sign.js";
 import { fixSectionSign } from "../../src/modules/symbols/section-sign.js";
 import { fixCopyrights } from "../../src/modules/symbols/copyrights.js";
@@ -112,15 +111,10 @@ function debugFixTypos(inputString, locale = "en-us", configuration = {}) {
   string = fixDash(string, currentLocale);
   logStep("fixDash", string, oldString6);
 
-  // Step 8: Fix single quotes, primes, and apostrophes
+  // Step 8: Fix quotes, primes, and apostrophes
   const oldString8 = string;
-  string = fixSingleQuotesPrimesAndApostrophes(string, currentLocale, configuration);
-  logStep("fixSingleQuotesPrimesAndApostrophes", string, oldString8);
-
-  // Step 9: Fix double quotes and primes
-  const oldString9 = string;
-  string = fixDoubleQuotesAndPrimes(string, currentLocale, configuration);
-  logStep("fixDoubleQuotesAndPrimes", string, oldString9);
+  string = fixQuotes(string, currentLocale);
+  logStep("fixQuotes", string, oldString8);
 
   // Step 10: Fix multiplication sign
   const oldString10 = string;
@@ -245,12 +239,8 @@ function getTypoTransformationSteps(inputString, locale = "en-us", configuration
   string = addStep("fixDash", string, oldString6);
 
   const oldString8 = string;
-  string = fixSingleQuotesPrimesAndApostrophes(string, currentLocale, configuration);
-  string = addStep("fixSingleQuotesPrimesAndApostrophes", string, oldString8);
-
-  const oldString9 = string;
-  string = fixDoubleQuotesAndPrimes(string, currentLocale, configuration);
-  string = addStep("fixDoubleQuotesAndPrimes", string, oldString9);
+  string = fixQuotes(string, currentLocale);
+  string = addStep("fixQuotes", string, oldString8);
 
   const oldString10 = string;
   string = fixMultiplicationSign(string);
