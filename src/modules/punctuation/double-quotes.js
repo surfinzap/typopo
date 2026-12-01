@@ -90,6 +90,7 @@ export function removeExtraPunctuationAfterQuotes(string) {
   [1] // swap quote adepts so they're not identified as a doble prime
   {quote adept} sentence 12{quote adept}. 
   {quote adept} sentence 12.{quote adept}
+  The sentence holds no quote adept, so it cannot run from one quote into the next.
   
   [2] // identify inches following a number
   12′ 45" → 
@@ -115,7 +116,7 @@ export function identifyDoublePrimes(string) {
     new RegExp(
       `([^0-9]|^)` +
       `(${base.doubleQuoteAdepts})` +
-      `(.+?)` +
+      `((?:(?!${base.doubleQuoteAdepts}).)+?)` +
       `(\\d+)` +
       `(${base.doubleQuoteAdepts})` +
       `([${base.terminalPunctuation}${base.ellipsis}])`,

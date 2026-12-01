@@ -175,6 +175,9 @@ const identifyDoublePrimesUnitSet = {
   // identify swapped inches with terminal punctuation
   '"He was 12".': '"He was 12."',
 
+  // false positive, punctuation is not swapped across another quote
+  '"2", not "3".': '"2″, not "3″.',
+
   // false positive, not a double prime
   // tbd better identification of spaces
   'Level 3 "with" word': 'Level 3 "with" word',

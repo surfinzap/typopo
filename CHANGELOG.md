@@ -14,6 +14,7 @@ TBD
 
 ### 🐛 Fixes
 - Add missing `de-ch` to types
+- Fix a period or comma pulled into a quoted word when another quote precedes it, e.g. `Je to "a", ne "b".` → `Je to „a“, ne „b.“` (cs). Now it is `Je to „a“, ne „b“.` This also stops some texts from changing again on a second run, e.g. `"Byl tam". Pak "b".`
 - Fix single-quoted text that starts with a word such as “Email” or “Middle”: it was mistaken for a contraction (’em, ’mid, ’til…), so the quotes turned into apostrophes, e.g. `'Email me' she said` → `’Email me’ she said`. Now it is `„Email me“ she said` (cs).
 - Fix single-quoted text that ends with a word ending in “-in” (again, within, Berlin…): the closing quote was mistaken for a dropped g (nothin’), so the quotes turned into apostrophes, e.g. `'Do it again' she said` → `’Do it again’ she said`. Now it is `„Do it again“ she said` (cs), while dropped-g words such as `nothin’` or `sittin’` keep their apostrophe.
 - Remove extra punctuation at single and nested quotes, as it was already done for double quotes, e.g. `'Hey!,' she said` → `„Hey!“ she said` and `"She said 'Hey!', and left."` → `„She said ‚Hey!‘ and left.“` (cs). A quoted fragment keeps its own `!` or `?` when the sentence’s period follows it: `„It can be a ‚quoted fragment!‘.“` stays as it is.

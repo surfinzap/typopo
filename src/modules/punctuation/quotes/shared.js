@@ -69,6 +69,8 @@ export function fixQuotedWordPunctuation(string, pair) {
   Rules:
   - move periods `.`, commas `,`, semicolons `;`, ellipses `…`exclamation `!` and question marks `?` inside the quoted part
   - move colons `:` and semicolons `;` outside the quoted part
+  - the quoted part never runs over another opening quote of the same pair, so
+    the punctuation after one quote is not moved on account of an earlier one
 
   Nesting
   When `outerClose` is given, the quoted part is treated as possibly nested
@@ -94,9 +96,9 @@ export function fixQuotedSentencePunctuation(string, pair, outerClose) {
   string = string.replace(
     new RegExp(
       `(${pair.open})` +
-      `(.+)` +
-      `([${base.spaces}])(?!${pair.open})` +
-      `([^${base.romanNumerals}]{2,})` +
+      `((?:(?!${pair.open}).)+)` +
+      `([${base.spaces}])` +
+      `([^${base.romanNumerals}${pair.open}]{2,})` +
       `(${pair.close})` +
       `([${base.sentencePunctuation}${base.ellipsis}])` +
       (isNested ? `([^${outerClose}])` : ``),

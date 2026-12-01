@@ -290,6 +290,24 @@ const fixQuotedSentencePunctuationUnitGroup = {
   },
 };
 
+/*
+  Punctuation after the later of two quotes is placed by that quote alone: a
+  single word keeps it outside, whatever comes before
+*/
+const laterQuotePunctuationSet = {
+  [`Is it "yes", or "no".`]:       `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}.`,
+  [`Is it 'yes', or 'no'.`]:       `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}.`,
+  [`Is it "yes", or "no", then?`]: `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}, then?`,
+  [`Is it "2", or "3".`]:          `Is it ${t.odq}2${t.cdq}, or ${t.odq}3${t.cdq}.`,
+  [`Is it '2', or '3'.`]:          `Is it ${t.odq}2${t.cdq}, or ${t.odq}3${t.cdq}.`,
+  [`Is it "yes", or "3".`]:        `Is it ${t.odq}yes${t.cdq}, or ${t.odq}3${t.cdq}.`,
+  [`Is it "big dog", or "cat".`]:  `Is it ${t.odq}big dog,${t.cdq} or ${t.odq}cat${t.cdq}.`,
+  [`"Been there". Then "left".`]:  `${t.odq}Been there.${t.cdq} Then ${t.odq}left${t.cdq}.`,
+  [`Is it "yes" or
+only "no".`]: `Is it ${t.odq}yes${t.cdq} or
+only ${t.odq}no${t.cdq}.`,
+};
+
 /* Nested only: no counterpart at the top level */
 const fixQuotedSentencePunctuationNestedSet = {
   // terminal punctuation moves outside when the quoted fragment ends the outer quote
@@ -894,6 +912,17 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Place punctuation after the later of two quotes, in the pipeline",
+    {},
+    null,
+    transformTestSet(laterQuotePunctuationSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
 /* Module cases, in t.* tokens, for the integration and idempotency suites */
 export const quotesSet = {
   ...expandPairVariants(fixQuotedWordPunctuationModuleSet, fixQuotedWordPunctuationModuleVariants),
@@ -902,4 +931,5 @@ export const quotesSet = {
   ...fixDirectSpeechIntroModuleSet,
   ...quoteSpacingModuleSet,
   ...extraPunctuationPipelineSet,
+  ...laterQuotePunctuationSet,
 };
