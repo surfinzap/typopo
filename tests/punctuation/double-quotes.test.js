@@ -215,6 +215,11 @@ const identifyDoublePrimesModuleSet = {
 
   //false positive
   'Level 3 "with" multiple': `Level 3 ${t.odq}with${t.cdq} multiple`,
+
+  // a sign or a range between inches is not a quoted number
+  'Rozsah 12"-15" je dost': "Rozsah 12″-15″ je dost",
+  'Rám 5"+3" navíc':        "Rám 5″+3″ navíc",
+  'Posun -5" vlevo':        "Posun -5″ vlevo",
 };
 
 supportedLocales.forEach((localeName) => {
@@ -237,6 +242,16 @@ const doubleQuotePairsUnitSet = {
   '"quoted material"':                       `${t.odq}quoted material${t.cdq}`,
   'unquoted "quoted material" material':     `unquoted ${t.odq}quoted material${t.cdq} material`,
   '"quoted material" and "quoted material"': `${t.odq}quoted material${t.cdq} and ${t.odq}quoted material${t.cdq}`,
+
+  // a number before a double prime marker, with a sign or a decimal part
+  [`"5${m.doublePrime}`]:                       `${t.odq}5${t.cdq}`,
+  [`"-5${m.doublePrime}`]:                      `${t.odq}-5${t.cdq}`,
+  [`"+5${m.doublePrime}`]:                      `${t.odq}+5${t.cdq}`,
+  [`"−5${m.doublePrime}`]:                      `${t.odq}−5${t.cdq}`,
+  [`"±5${m.doublePrime}`]:                      `${t.odq}±5${t.cdq}`,
+  [`"5,5${m.doublePrime}`]:                     `${t.odq}5,5${t.cdq}`,
+  [`"-5.5${m.doublePrime}`]:                    `${t.odq}-5.5${t.cdq}`,
+  [`"-5${m.doublePrime}, "+3${m.doublePrime}`]: `${t.odq}-5${t.cdq}, ${t.odq}+3${t.cdq}`,
 };
 
 const doubleQuotePairsModuleSet = {
@@ -259,6 +274,17 @@ const doubleQuotePairsModuleSet = {
 
   '"2020"': `${t.odq}2020${t.cdq}`,
   '"202"':  `${t.odq}202${t.cdq}`,
+
+  // a number with a sign or a decimal part
+  'Teplota "-5" stupňů':               `Teplota ${t.odq}-5${t.cdq} stupňů`,
+  'Teplota "+5" stupňů':               `Teplota ${t.odq}+5${t.cdq} stupňů`,
+  'Teplota "−5" stupňů':               `Teplota ${t.odq}−5${t.cdq} stupňů`,
+  'Teplota "±5" stupňů':               `Teplota ${t.odq}±5${t.cdq} stupňů`,
+  'Teplota "-5,5" stupňů':             `Teplota ${t.odq}-5,5${t.cdq} stupňů`,
+  'Teplota "-5.5" stupňů':             `Teplota ${t.odq}-5.5${t.cdq} stupňů`,
+  '"-5" stupňů':                       `${t.odq}-5${t.cdq} stupňů`,
+  'Nejdřív "-5", potom "+3" stupňů':   `Nejdřív ${t.odq}-5${t.cdq}, potom ${t.odq}+3${t.cdq} stupňů`,
+  'Nejdřív "5,5", potom "6,5" stupňů': `Nejdřív ${t.odq}5,5${t.cdq}, potom ${t.odq}6,5${t.cdq} stupňů`,
 
   // false positive
   [`"starting quotes, primes 90${m.doublePrime}, ending quotes"`]: `${t.odq}starting quotes, primes 90″, ending quotes${t.cdq}`,

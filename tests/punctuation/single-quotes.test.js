@@ -368,6 +368,8 @@ const identifySinglePrimesModuleSet = {
   "Room '12' is free":                       `Room ${t.odq}12${t.cdq} is free`,
   "Version '2.0' is out":                    `Version ${t.odq}2.0${t.cdq} is out`,
   "Pi is '3,14' or so":                      `Pi is ${t.odq}3,14${t.cdq} or so`,
+  "Teplota '-5' stupňů":                     `Teplota ${t.odq}-5${t.cdq} stupňů`,
+  "Teplota '+5' stupňů":                     `Teplota ${t.odq}+5${t.cdq} stupňů`,
   "Measure '12' and '14'":                   `Measure ${t.odq}12${t.cdq} and ${t.odq}14${t.cdq}`,
   "(Press '2')":                             `(Press ${t.odq}2${t.cdq})`,
   [`${t.odq}Press '2' to continue${t.cdq}`]: `${t.odq}Press ${t.osq}2${t.csq} to continue${t.cdq}`,

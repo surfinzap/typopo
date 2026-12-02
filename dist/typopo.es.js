@@ -906,7 +906,7 @@ function bt(t, n) {
 //#endregion
 //#region src/modules/punctuation/quotes.js
 function xt(t) {
-	t = t.replace(RegExp(`(${e.doubleQuoteAdepts})(\\d+)(${S.doublePrime})`, "g"), `${S.odq}$2${S.cdq}`);
+	t = t.replace(RegExp(`(${e.doubleQuoteAdepts})([-+\\u2212\\u00B1]?\\d+(?:[.,]\\d+)?)(${S.doublePrime})`, "g"), `${S.odq}$2${S.cdq}`);
 	let n = je(t, Ae), r = Ie(n), i = 0, a = [...n], o = r.map(({ role: e, depth: t }, r) => {
 		let o = t % 2 == 0;
 		if (e === "open") return i++, o ? S.odq : S.osq;

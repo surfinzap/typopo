@@ -50,8 +50,9 @@ import {
 
   Algorithm
   [1] double quotes around a number followed by an identified double prime
-      are a quote pair, e.g. "202″ → “202”. Stays a regex: it is a local
-      pattern, not a pairing decision.
+      are a quote pair, e.g. "202″ → “202”. The number may carry a sign
+      (-, +, −, ±) and a decimal part: "-5″ → “-5”, "5,5″ → “5,5”.
+      Stays a regex: it is a local pattern, not a pairing decision.
   [2] everything else is paired by scanning the remaining adepts of both kinds
       into one token stream and matching them with a stack (./quotes/scanner.js,
       ./quotes/pairing.js). The kind the author typed only decides which marks
@@ -78,7 +79,7 @@ export function identifyQuotePairs(string) {
   string = string.replace(
     new RegExp(
       `(${base.doubleQuoteAdepts})` +
-      `(\\d+)` +
+      `([-+\\u2212\\u00B1]?\\d+(?:[.,]\\d+)?)` +
       `(${m.doublePrime})`,
       "g"
     ),
