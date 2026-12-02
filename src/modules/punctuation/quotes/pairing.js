@@ -170,8 +170,8 @@ function findClosingDoubleAhead(tokens) {
   are paired in a second pass, see pairMisreadPrimes. Depth is assigned after
   both passes, so such a pair nests like any other:
 
-    Here are 30 'bucks'          → Here are 30 „bucks“ (cs)
-    "Here are 30 'bucks'"        → „Here are 30 ‚bucks‘“
+    Here are 30 '5 bucks'        → Here are 30 „5 bucks“ (cs)
+    "Here are 30 '5 bucks'"      → „Here are 30 ‚5 bucks‘“
 
   @param {Array<{kind: string, line: number, before: string, after: string, prime?: boolean}>} tokens:
     tokens from scanQuoteTokens, in document order; prime marks a prime marker
@@ -310,7 +310,7 @@ const leftClosing = (token) => !leftOpen(token) && BEFORE_CLOSING[token.kind].te
         He sold 'Konference 2020' today
   [2] Then a prime that is left pairs with the nearest leftover closing mark
       after it:
-        Here are 30 'bucks'
+        Here are 30 '5 bucks'
   Either way the search resumes after the pair, left to right.
   A pair that would cross a pair already formed is not made: the prime stays
   a prime, the mark is left to the unpaired-quote rules.

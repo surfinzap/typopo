@@ -59,8 +59,8 @@ import {
       can pair; the nesting depth picks the glyphs: even depth takes the double
       quote markers, odd depth the single ones.
       The prime markers are scanned too: a prime left beside an unpaired mark
-      of its kind was a quote, and pairs with it, e.g. Here are 30 'bucks' →
-      Here are 30 „bucks“ (cs). See Misread primes in ./quotes/pairing.js.
+      of its kind was a quote, and pairs with it, e.g. Here are 30 '5 bucks' →
+      Here are 30 „5 bucks“ (cs). See Misread primes in ./quotes/pairing.js.
   [3] a double mark left unpaired inside a pair is a stray and is removed:
       'He said "hello' and left → “He said hello” and left. With a space on
       both sides, one space goes with it. Two commas are the exception: typed
