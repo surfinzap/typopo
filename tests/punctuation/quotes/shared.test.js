@@ -648,12 +648,15 @@ const fixDirectSpeechIntroCases = {
   [`She said — ${q.o}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${q.c} — and left.`]: `She said${t.directSpeechIntro} ${q.o}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${q.c} and left.`,
 
   // Edge cases: Paragraph starts with a quote introduced with a dash
-  [`- ${q.o}Hello${q.c} - she said.`]:   `${q.o}Hello${q.c} she said.`,
-  [`-${q.o}Hello${q.c} - she said.`]:    `${q.o}Hello${q.c} she said.`,
-  [` - ${q.o}Hello${q.c} - she said.`]:  `${q.o}Hello${q.c} she said.`,
-  [`-   ${q.o}Hello${q.c} - she said.`]: `${q.o}Hello${q.c} she said.`,
-  [`– ${q.o}Hello${q.c} – she said.`]:   `${q.o}Hello${q.c} she said.`,
-  [`— ${q.o}Hello${q.c} — she said.`]:   `${q.o}Hello${q.c} she said.`,
+  [`- ${q.o}Hello${q.c} - she said.`]:        `${q.o}Hello${q.c} she said.`,
+  [`-${q.o}Hello${q.c} - she said.`]:         `${q.o}Hello${q.c} she said.`,
+  [` - ${q.o}Hello${q.c} - she said.`]:       `${q.o}Hello${q.c} she said.`,
+  [`-   ${q.o}Hello${q.c} - she said.`]:      `${q.o}Hello${q.c} she said.`,
+  [`– ${q.o}Hello${q.c} – she said.`]:        `${q.o}Hello${q.c} she said.`,
+  [`— ${q.o}Hello${q.c} — she said.`]:        `${q.o}Hello${q.c} she said.`,
+  // on a later line too: a line is a paragraph
+  [`Intro\n- ${q.o}Hello${q.c} - she said.`]: `Intro\n${q.o}Hello${q.c} she said.`,
+  [`Intro\n— ${q.o}Hello${q.c} — she said.`]: `Intro\n${q.o}Hello${q.c} she said.`,
 
   // Edge cases: The following quoted sentence is introduced with a dash
   [`ends. - ${q.o}Hello${q.c} - she said.`]:   `ends. ${q.o}Hello${q.c} she said.`,

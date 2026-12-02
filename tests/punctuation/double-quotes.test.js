@@ -567,6 +567,11 @@ const fixDirectSpeechIntroSet = {
   [`ends… – ${t.odq}Hello${t.cdq} – she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
   [`ends… — ${t.odq}Hello${t.cdq} — she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
 
+  // Problem Type 4: the dash before a quote at the start of a paragraph is
+  // removed on any line, as at the start of the text (see Edge cases above)
+  [`Intro\n- ${t.odq}Hello${t.cdq} - she said.`]:   `Intro\n${t.odq}Hello${t.cdq} she said.`,
+  [`Intro\r\n– ${t.odq}Hello${t.cdq} – she said.`]: `Intro\r\n${t.odq}Hello${t.cdq} she said.`,
+
   // False positives: Already correct (should not change)
   [`She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
 };

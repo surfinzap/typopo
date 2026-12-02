@@ -342,7 +342,8 @@ export function addSpaceAfterclosingDoubleQuote(string, locale) {
   1. Consolidate the use of dashes (hyphen, en dash, em dash) and direct speech introduction
   2. Fix extra spacing between direct speech intro and opening double quotes
   3. Remove trailing dashes after closing quotes
-  4. Remove dashes starting before opening double quotes 
+  4. Remove dashes before opening double quotes at the start of a paragraph
+     (any line, the "m" flag), not just at the start of the text
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
@@ -402,7 +403,7 @@ export function fixDirectSpeechIntro(string, locale) {
       `[${dashes}]` +
       `[${base.spaces}]*` +
       `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
-      "g"
+      "gm"
     ),
     `$1`
   );

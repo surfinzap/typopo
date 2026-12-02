@@ -440,8 +440,12 @@ const identifyUnpairedOpeningSingleQuoteUnitSet = {
   " ′word":    ` ${m.osqUnpaired}word`,
   " ‹word":    ` ${m.osqUnpaired}word`,
   " ›word":    ` ${m.osqUnpaired}word`,
-};
 
+  // the start of a later line counts as the start of the text: a line is a paragraph
+  "‘word":      `${m.osqUnpaired}word`,
+  "a\n‘word":   `a\n${m.osqUnpaired}word`,
+  "a\r\n‘word": `a\r\n${m.osqUnpaired}word`,
+};
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify unpaired left single quote",
@@ -516,6 +520,11 @@ const replaceSinglePrimeWSingleQuoteModuleSet = {
   // a pair inside the rebuilt one goes one level deeper
   "He sold 'Konference \"Praha\" 2020' today":                `He sold ${t.odq}Konference ${t.osq}Praha${t.csq} 2020${t.cdq} today`,
   [`${t.odq}I sold 'Konference "Praha" 2020' today${t.cdq}`]: `${t.odq}I sold ${t.osq}Konference ${t.odq}Praha${t.cdq} 2020${t.csq} today${t.cdq}`,
+  // at the start of a later line, as at the start of the text: a line is a paragraph
+  "'Konference 2020' is today":                               `${t.odq}Konference 2020${t.cdq} is today`,
+  "Intro\n'Konference 2020' is today":                        `Intro\n${t.odq}Konference 2020${t.cdq} is today`,
+  "Intro\n'Konference 2020'":                                 `Intro\n${t.odq}Konference 2020${t.cdq}`,
+  "Intro\n\"I sold 'Konference 2020' today\"":                `Intro\n${t.odq}I sold ${t.osq}Konference 2020${t.csq} today${t.cdq}`,
 };
 
 // raw marks around a prime marker, as identifyQuotePairs sees them
@@ -528,6 +537,9 @@ const replaceSinglePrimeWSingleQuoteUnitSet = {
   [`"a" 'word${m.singlePrime}`]:     `${m.odq}a${m.cdq} ${m.odq}word${m.cdq}`,
   [`"a 'word${m.singlePrime}`]:      `"a ${m.osq}word${m.csq}`,
   [`"a\nx 'word${m.singlePrime}`]:   `"a\nx ${m.odq}word${m.cdq}`,
+  // a mark at the start of a later line opens, as at the start of the text
+  [`a\n'word${m.singlePrime}`]:      `a\n${m.odq}word${m.cdq}`,
+  [`a\r\n'word${m.singlePrime}`]:    `a\r\n${m.odq}word${m.cdq}`,
   // a pair inside the rebuilt one goes one level deeper
   [`'a "b" 2020${m.singlePrime}`]:   `${m.odq}a ${m.osq}b${m.csq} 2020${m.cdq}`,
   // a rebuilt pair never crosses a pair: the prime stays a prime

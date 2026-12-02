@@ -399,8 +399,11 @@ export function identifySinglePrimes(string) {
 
   Algorithm
   Find left single quotes:
-  - following a space, en dash or em dash
+  - at the start of a line, or following a space, en dash or em dash
   - preceding a word
+
+  A line is a paragraph, so its start counts as the start of the text (the
+  "m" flag): see Line boundaries in ./quotes/pairing.js.
 
   @param {string} string: input text for identification
   @returns {string} output with identified unpaired left single quote
@@ -412,7 +415,7 @@ export function identifyUnpairedOpeningSingleQuote(string) {
         `(^|[${base.spaces}${base.emDash}${base.enDash}])` +
         `(${base.singleQuoteAdepts}|,)` +
         `([\\p{L}${base.ellipsis}${base.openingBrackets}\\{])`,
-      "gu"
+      "gmu"
     ),
       `$1${m.osqUnpaired}$3`
   );

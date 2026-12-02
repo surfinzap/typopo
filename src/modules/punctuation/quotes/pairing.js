@@ -279,13 +279,15 @@ function pairMarks(tokens) {
   character before it, so a single mark after sentence punctuation counts as
   closing whatever precedes the punctuation; the rule itself wants a letter,
   a digit or a closing bracket there.
+  A line terminator before a mark is the start of a paragraph, which counts as
+  the start of the text, see Line boundaries.
 */
 const AFTER_OPENING = {
   [SINGLE]: new RegExp(`[\\p{L}${base.ellipsis}${base.openingBrackets}]`, "u"),
   [DOUBLE]: /[0-9\p{L}]/u,
 };
 const BEFORE_OPENING = {
-  [SINGLE]: new RegExp(`^$|[${base.spaces}${base.emDash}${base.enDash}]`, "u"),
+  [SINGLE]: new RegExp(`^$|[\\n\\r\\u2028\\u2029${base.spaces}${base.emDash}${base.enDash}]`, "u"),
   [DOUBLE]: /(?:)/u,
 };
 const BEFORE_CLOSING = {
