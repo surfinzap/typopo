@@ -307,6 +307,35 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
+// a quoted number takes its glyphs from the depth, as any other pair
+const quotedNumberDepthUnitSet = {
+  [`"a "202${m.doublePrime} b"`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
+  [`'a "202${m.doublePrime} b'`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
+  [`"a "-5,5${m.doublePrime} b"`]: `${m.odq}a ${m.osq}-5,5${m.csq} b${m.cdq}`,
+  [`"a "202${m.doublePrime} b`]:   `"a ${m.osq}202${m.csq} b`,
+  [`"202${m.doublePrime} a "b`]:   `${m.odq}202${m.cdq} a "b`,
+};
+
+const quotedNumberDepthModuleSet = {
+  'Řekl "slovo "202" tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  'Řekl "slovo "202″ tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  "Řekl 'slovo \"202\" tady' konec":  `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  'Řekl "cena "-5,5" tady" konec':    `Řekl ${t.odq}cena ${t.osq}-5,5${t.csq} tady${t.cdq} konec`,
+  '"Vyhrál "5" potom "6" bodů" řekl': `${t.odq}Vyhrál ${t.osq}5${t.csq} potom ${t.osq}6${t.csq} bodů${t.cdq} řekl`,
+  '"Řekl "202" potom odešel':         `${t.odq}Řekl ${t.osq}202${t.csq} potom odešel`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Nest a quoted number",
+    transformTestSet(quotedNumberDepthUnitSet, localeName),
+    (text) => identifyQuotePairs(text),
+    transformDoubleQuoteSet(quotedNumberDepthModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
 const identifyUnpairedOpeningDoubleQuoteSet = {
   '"unpaired left quote.':    `${t.odq}unpaired left quote.`,
   "«unpaired left quote.":    `${t.odq}unpaired left quote.`,
@@ -616,6 +645,7 @@ supportedLocales.forEach((localeName) => {
 export const doubleQuotesSet = {
   ...identifyDoublePrimesModuleSet,
   ...doubleQuotePairsModuleSet,
+  ...quotedNumberDepthModuleSet,
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,

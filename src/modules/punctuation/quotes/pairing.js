@@ -173,21 +173,36 @@ function findClosingDoubleAhead(tokens) {
     Here are 30 '5 bucks'        → Here are 30 „5 bucks“ (cs)
     "Here are 30 '5 bucks'"      → „Here are 30 ‚5 bucks‘“
 
+  Pairs found before pairing
+  A caller can pass pairs it already knows, such as a quoted number
+  (`"202″`, step [1] of identifyQuotePairs). They take no part in the stack
+  pass, so they pair exactly as given, but they count in the depth: a pair
+  with no mark inside it crosses nothing, and nests like any other.
+
+    Řekl "slovo "202″ tady"     → Řekl „slovo ‚202‘ tady“ (cs)
+
   @param {Array<{kind: string, line: number, before: string, after: string, prime?: boolean}>} tokens:
     tokens from scanQuoteTokens, in document order; prime marks a prime marker
+  @param {Array<[number, number]>} knownPairs: index pairs of opening and
+    closing token already paired by the caller, with no token between them
   @returns {Array<{role: string, depth: number|null}>} parallel to tokens.
     role is OPEN, CLOSE or UNPAIRED; depth is the 0-based nesting level of the
     pair, null for an unpaired token. A prime left UNPAIRED stays a prime.
 */
-export function pairQuoteTokens(tokens) {
+export function pairQuoteTokens(tokens, knownPairs = []) {
+  const known = new Set(knownPairs.flat());
   const marks = [];
   tokens.forEach((token, index) => {
-    if (!token.prime) marks.push(index);
+    if (!token.prime && !known.has(index)) marks.push(index);
   });
 
   const paired = pairMarks(marks.map((index) => tokens[index]));
   const results = tokens.map(() => ({ role: UNPAIRED, depth: null }));
   marks.forEach((index, i) => (results[index] = paired.results[i]));
+  knownPairs.forEach(([open, close]) => {
+    results[open] = { role: OPEN, depth: null };
+    results[close] = { role: CLOSE, depth: null };
+  });
   const abandoned = new Set([...paired.abandoned].map((i) => marks[i]));
 
   pairMisreadPrimes(tokens, results);

@@ -1,4 +1,3 @@
-import { base } from "../../const.js";
 import { m } from "../../markers.js";
 import { CLOSE, OPEN, pairQuoteTokens } from "./quotes/pairing.js";
 import {
@@ -52,7 +51,10 @@ import {
   [1] double quotes around a number followed by an identified double prime
       are a quote pair, e.g. "202″ → “202”. The number may carry a sign
       (-, +, −, ±) and a decimal part: "-5″ → “-5”, "5,5″ → “5,5”.
-      Stays a regex: it is a local pattern, not a pairing decision.
+      The pair is found by a local pattern, not a pairing decision, but it
+      is handed to the pairing engine (step [2]) already paired, so it
+      nests like any other pair: Řekl "slovo "202″ tady" → Řekl „slovo
+      ‚202‘ tady“ (cs). See findQuotedNumbers.
   [2] everything else is paired by scanning the remaining adepts of both kinds
       into one token stream and matching them with a stack (./quotes/scanner.js,
       ./quotes/pairing.js). The kind the author typed only decides which marks
@@ -74,23 +76,13 @@ import {
   @returns {string} output with identified quote pairs
 */
 export function identifyQuotePairs(string) {
+  const tokens = scanQuoteTokens(string, quoteAndPrimeAdepts);
+
   // [1] double quotes around a number
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${base.doubleQuoteAdepts})` +
-      `([-+\\u2212\\u00B1]?\\d+(?:[.,]\\d+)?)` +
-      `(${m.doublePrime})`,
-      "g"
-    ),
-      `${m.odq}` +
-      `$2` +
-      `${m.cdq}`
-  );
+  const quotedNumbers = findQuotedNumbers(string, tokens);
 
   // [2] generic rule
-  const tokens = scanQuoteTokens(string, quoteAndPrimeAdepts);
-  const roles = pairQuoteTokens(tokens);
+  const roles = pairQuoteTokens(tokens, quotedNumbers);
 
   /*
     Pairs never cross and never span a line, so a running count of open
@@ -119,6 +111,39 @@ export function identifyQuotePairs(string) {
   });
 
   return replaceQuoteTokens(string, spans, replacements);
+}
+
+/* A number as step [1] of identifyQuotePairs accepts it: an optional sign, digits, an optional decimal part. */
+const QUOTED_NUMBER = /^[-+−±]?\d+(?:[.,]\d+)?$/u;
+
+/**
+  Find double quotes around a number, step [1] of identifyQuotePairs.
+
+  A double mark, then a number and nothing else, then a double prime marker.
+  identifyDoublePrimes read the closing mark as a prime after the number;
+  here it is taken back as the closing quote.
+
+  @param {string} string: the string the tokens were scanned from
+  @param {Array} tokens: tokens from scanQuoteTokens, primes included
+  @returns {Array<[number, number]>} index pairs of opening mark and prime
+*/
+function findQuotedNumbers(string, tokens) {
+  const pairs = [];
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const open = tokens[i];
+    const close = tokens[i + 1];
+    if (
+      open.kind === DOUBLE &&
+      !open.prime &&
+      close.kind === DOUBLE &&
+      close.prime &&
+      QUOTED_NUMBER.test(string.slice(open.end, close.index))
+    ) {
+      pairs.push([i, i + 1]);
+      i++;
+    }
+  }
+  return pairs;
 }
 
 //
