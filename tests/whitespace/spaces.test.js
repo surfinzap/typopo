@@ -278,13 +278,24 @@ createTestSuite(
 );
 
 const spacesAfterClosingBracketsSet = {
-  "Enclosed (in) the brackets.":  "Enclosed (in) the brackets.", // correct
-  "Enclosed (in)the brackets.":   "Enclosed (in) the brackets.",
-  "Enclosed [in] the brackets.":  "Enclosed [in] the brackets.", // correct
-  "Enclosed [in]the brackets.":   "Enclosed [in] the brackets.",
-  "Enclosed {in} the brackets.":  "Enclosed {in} the brackets.", // correct
-  "Enclosed {in}the brackets.":   "Enclosed {in} the brackets.",
-  "quote […]with parts left out": "quote […] with parts left out",
+  "Enclosed (in) the brackets.":    "Enclosed (in) the brackets.", // correct
+  "Enclosed (in brackets)the end.": "Enclosed (in brackets) the end.",
+  "Enclosed [in] the brackets.":    "Enclosed [in] the brackets.", // correct
+  "Enclosed [in brackets]the end.": "Enclosed [in brackets] the end.",
+  "Enclosed {in} the brackets.":    "Enclosed {in} the brackets.", // correct
+  "Enclosed {in brackets}the end.": "Enclosed {in brackets} the end.",
+  "quote […]with parts left out":   "quote […] with parts left out",
+  "Sie (die Firma)ist gross.":      "Sie (die Firma) ist gross.",
+  "Je to (12)let.":                 "Je to (12) let.",
+
+  // a one-word bracket at the start of a word is part of that word
+  "Bylo to (ne)bezpečí pro nás.": "Bylo to (ne)bezpečí pro nás.",
+  "(ne)bezpečí":                  "(ne)bezpečí",
+  "První řádek\n(ne)bezpečí":     "První řádek\n(ne)bezpečí",
+  "Byl to [ne]úspěch.":           "Byl to [ne]úspěch.",
+  "Ein (Kurz)Text hier":          "Ein (Kurz)Text hier",
+  // the one-word typo looks the same, so it stays too
+  "Enclosed (in)the brackets.":   "Enclosed (in)the brackets.",
 };
 
 createTestSuite(

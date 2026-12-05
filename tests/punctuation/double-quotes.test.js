@@ -320,6 +320,10 @@ const doubleQuotePairsModuleSet = {
   'Nejdřív "-5", potom "+3" stupňů':   `Nejdřív ${t.odq}-5${t.cdq}, potom ${t.odq}+3${t.cdq} stupňů`,
   'Nejdřív "5,5", potom "6,5" stupňů': `Nejdřív ${t.odq}5,5${t.cdq}, potom ${t.odq}6,5${t.cdq} stupňů`,
 
+  // a word with a bracketed part stays one word, its punctuation outside
+  'Roku 2020 "(ne)bezpečí" rostlo': `Roku 2020 ${t.odq}(ne)bezpečí${t.cdq} rostlo`,
+  'Bylo to "(ne)bezpečí".':         `Bylo to ${t.odq}(ne)bezpečí${t.cdq}.`,
+
   // false positive
   [`"starting quotes, primes 90${m.doublePrime}, ending quotes"`]: `${t.odq}starting quotes, primes 90″, ending quotes${t.cdq}`,
 
