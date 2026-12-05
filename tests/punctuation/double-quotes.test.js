@@ -178,6 +178,17 @@ const identifyDoublePrimesUnitSet = {
   // false positive, punctuation is not swapped across another quote
   '"2", not "3".': '"2″, not "3″.',
 
+  // a closing mark is not an opening, so inches after a quote stay inches
+  'Je to "velký" monitor 27".': 'Je to "velký" monitor 27″.',
+  'Je to "aha", má 12".':       'Je to "aha", má 12″.',
+
+  // a single quoted word keeps its punctuation outside
+  'Je to "2020"!':      'Je to "2020"!',
+  'Je to "Windows11"?': 'Je to "Windows11"?',
+
+  // an opening mark after a bracket
+  '("He was 12".)': '("He was 12.")',
+
   // false positive, not a double prime
   // tbd better identification of spaces
   'Level 3 "with" word': 'Level 3 "with" word',
@@ -210,8 +221,17 @@ const identifyDoublePrimesModuleSet = {
   [`It${t.apos}s 12" × 12".`]:                                   `It${t.apos}s 12″ × 12″.`,
 
   // identify swapped inches with terminal punctuation
-  '"He was 12".': `${t.odq}He was 12.${t.cdq}`,
-  'He was 12".':  "He was 12″.", // failing on singleQuotes
+  '"He was 12".':   `${t.odq}He was 12.${t.cdq}`,
+  'He was 12".':    "He was 12″.", // failing on singleQuotes
+  '("He was 12".)': `(${t.odq}He was 12.${t.cdq})`,
+
+  // a closing mark is not an opening, so inches after a quote stay inches
+  'Je to "velký" monitor 27".': `Je to ${t.odq}velký${t.cdq} monitor 27″.`,
+  'Je to "aha", má 12".':       `Je to ${t.odq}aha${t.cdq}, má 12″.`,
+
+  // a single quoted word keeps its punctuation outside
+  'Je to "2020"!':      `Je to ${t.odq}2020${t.cdq}!`,
+  'Je to "Windows11"?': `Je to ${t.odq}Windows11${t.cdq}?`,
 
   //false positive
   'Level 3 "with" multiple': `Level 3 ${t.odq}with${t.cdq} multiple`,

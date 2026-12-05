@@ -91,7 +91,12 @@ export function removeExtraPunctuationAfterQuotes(string) {
   {quote adept} sentence 12{quote adept}. 
   {quote adept} sentence 12.{quote adept}
   The sentence holds no quote adept, so it cannot run from one quote into the next.
-  
+  The opening adept follows a line start, a space or a bracket and is followed
+  by a non-space, so a closing mark is not taken for one:
+  "velký" monitor 27". keeps its inches.
+  The sentence holds a space: a single quoted word ("2020"!) keeps its
+  punctuation outside, as fixQuotedWordPunctuation places it.
+
   [2] // identify inches following a number
   12′ 45" → 
   12′ 45″
@@ -114,9 +119,9 @@ export function identifyDoublePrimes(string) {
   // prettier-ignore
   string = string.replace(
     new RegExp(
-      `([^0-9]|^)` +
+      `([${base.spaces}${base.openingBrackets}]|^)` +
       `(${base.doubleQuoteAdepts})` +
-      `((?:(?!${base.doubleQuoteAdepts}).)+?)` +
+      `((?![${base.spaces}])(?:(?!${base.doubleQuoteAdepts}).)*?[${base.spaces}](?:(?!${base.doubleQuoteAdepts}).)*?)` +
       `(\\d+)` +
       `(${base.doubleQuoteAdepts})` +
       `([${base.terminalPunctuation}${base.ellipsis}])`,
