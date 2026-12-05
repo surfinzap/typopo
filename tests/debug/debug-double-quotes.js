@@ -5,19 +5,24 @@ import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
   identifyDoublePrimes,
-  identifyDoubleQuotePairs,
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  replaceDoublePrimeWDoubleQuote,
   placeLocaleDoubleQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeopeningDoubleQuote,
   addSpaceAfterclosingDoubleQuote,
   fixDirectSpeechIntro,
+} from "../../src/modules/punctuation/double-quotes.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
+import {
   fixQuotedWordPunctuation,
   fixQuotedSentencePunctuation,
-} from "../../src/modules/punctuation/double-quotes.js";
+} from "../../src/modules/punctuation/quotes/shared.js";
+
+function doubleQuotePair(locale) {
+  return { open: locale.openingDoubleQuote, close: locale.closingDoubleQuote };
+}
 
 //
 
@@ -92,8 +97,8 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
 
   // Step 4: Identify double quote pairs
   const oldString4 = string;
-  string = identifyDoubleQuotePairs(string);
-  logStep("identifyDoubleQuotePairs", string, oldString4);
+  string = identifyQuotePairs(string);
+  logStep("identifyQuotePairs", string, oldString4);
 
   // Step 5: Identify unpaired opening double quotes
   const oldString5 = string;
@@ -109,11 +114,6 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
   const oldString7 = string;
   string = removeUnidentifiedDoubleQuote(string);
   logStep("removeUnidentifiedDoubleQuote", string, oldString7);
-
-  // Step 8: Replace double prime with double quote
-  const oldString8 = string;
-  string = replaceDoublePrimeWDoubleQuote(string);
-  logStep("replaceDoublePrimeWDoubleQuote", string, oldString8);
 
   // Step 9: Place locale-specific double quotes
   const oldString9 = string;
@@ -142,12 +142,12 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
 
   // Step 14: Fix quoted word punctuation
   const oldString14 = string;
-  string = fixQuotedWordPunctuation(string, currentLocale);
+  string = fixQuotedWordPunctuation(string, doubleQuotePair(currentLocale));
   logStep("fixQuotedWordPunctuation", string, oldString14);
 
   // Step 15: Fix quoted sentence punctuation
   const oldString15 = string;
-  string = fixQuotedSentencePunctuation(string, currentLocale);
+  string = fixQuotedSentencePunctuation(string, doubleQuotePair(currentLocale));
   logStep("fixQuotedSentencePunctuation", string, oldString15);
 
   console.log("=".repeat(80));
@@ -194,8 +194,8 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   string = addStep("identifyDoublePrimes", string, oldString3);
 
   const oldString4 = string;
-  string = identifyDoubleQuotePairs(string);
-  string = addStep("identifyDoubleQuotePairs", string, oldString4);
+  string = identifyQuotePairs(string);
+  string = addStep("identifyQuotePairs", string, oldString4);
 
   const oldString5 = string;
   string = identifyUnpairedOpeningDoubleQuote(string);
@@ -208,10 +208,6 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   const oldString7 = string;
   string = removeUnidentifiedDoubleQuote(string);
   string = addStep("removeUnidentifiedDoubleQuote", string, oldString7);
-
-  const oldString8 = string;
-  string = replaceDoublePrimeWDoubleQuote(string);
-  string = addStep("replaceDoublePrimeWDoubleQuote", string, oldString8);
 
   const oldString9 = string;
   string = placeLocaleDoubleQuotes(string, currentLocale);
@@ -234,11 +230,11 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   string = addStep("fixDirectSpeechIntro", string, oldString13);
 
   const oldString14 = string;
-  string = fixQuotedWordPunctuation(string, currentLocale);
+  string = fixQuotedWordPunctuation(string, doubleQuotePair(currentLocale));
   string = addStep("fixQuotedWordPunctuation", string, oldString14);
 
   const oldString15 = string;
-  string = fixQuotedSentencePunctuation(string, currentLocale);
+  string = fixQuotedSentencePunctuation(string, doubleQuotePair(currentLocale));
   string = addStep("fixQuotedSentencePunctuation", string, oldString15);
 
   return {

@@ -1,7 +1,7 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
-
-//
+import { placeLocaleQuotes, removeExtraSpaceBefore } from "./quotes/shared.js";
+import { looksClosing, looksOpening, openingBefore } from "./quotes/shapes.js";
 
 /**
   Identify ’n’ contractions as apostrophes
@@ -58,9 +58,11 @@ export function identifyContractedAnd(string) {
 /**
   Identify common contractions at the beginning of the word as apostrophes
 
-
   Example
   ’em, ’cause,… see list of words in the function
+
+  The listed word has to end there: 'em all → ’em all, but 'Email stays
+  untouched, so it can still pair as a quote
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -73,8 +75,9 @@ export function identifyContractedBeginnings(string) {
   return string.replace(
     new RegExp(
       `(${base.singleQuoteAdepts})` +
-      `(${contractedWords})`, 
-      "gi"
+      `(${contractedWords})` +
+      `(?!\\p{L})`,
+      "giu"
     ),
       `${m.apos}$2`
   );
@@ -88,19 +91,136 @@ export function identifyContractedBeginnings(string) {
   Example
   contraction of an -ing form, e.g. nottin’
 
+  A mark after a word ending in -in is either a dropped g (nothin’) or the
+  closing quote of a text that ends in such a word ('he lives in Berlin').
+  It closes the quote only when a single quote is open before it and no other
+  closing mark follows before the quote ends; otherwise it is an apostrophe:
+    He was nothin' but trouble            → nothin’ (no quote is open)
+    'Do it again' she said                → again' closes the quote
+    'We were sittin' and talkin' all day,' → sittin’, talkin’; day,' closes
+
+  Known limit: in 'Berlin' was nothin' to him, nothin' is the last closing
+  mark, so it closes the quote and Berlin’ becomes an apostrophe.
+
+  Implementation note
+  Each paragraph is scanned on its own. A mark's role is read from its
+  neighbours, see opening and closing in ./quotes/shapes.js. In-word marks
+  (It's) are neither.
+
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
 */
 export function identifyContractedEnds(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `(\\Bin)` +
-      `(${base.singleQuoteAdepts})`,
-      "gi"
-    ),
-      `$1${m.apos}`
+  return string.split("\n").map(identifyContractedEndsInParagraph).join("\n");
+}
+
+const singleQuoteMarks = base.singleQuoteAdepts.split("|");
+
+function classifySingleMark(paragraph, index) {
+  const before = paragraph[index - 1];
+  const after = paragraph[index + 1];
+
+  const opening = looksOpening(before, after);
+  const closing = looksClosing(before, after);
+  const afterIn = closing && /\p{L}in$/iu.test(paragraph.slice(0, index));
+
+  return { index, opening, closing, afterIn };
+}
+
+function identifyContractedEndsInParagraph(paragraph) {
+  const marks = [];
+  for (let i = 0; i < paragraph.length; i++) {
+    if (singleQuoteMarks.includes(paragraph[i])) marks.push(classifySingleMark(paragraph, i));
+  }
+
+  const apostrophes = new Set();
+  let quoteOpen = false;
+
+  marks.forEach((mark, k) => {
+    if (mark.opening) {
+      quoteOpen = true;
+    } else if (mark.closing && !mark.afterIn) {
+      quoteOpen = false;
+    } else if (mark.afterIn) {
+      const next = marks.slice(k + 1).find((later) => later.opening || later.closing);
+      const closesTheQuote = quoteOpen && !next?.closing;
+
+      if (closesTheQuote) quoteOpen = false;
+      else apostrophes.add(mark.index);
+    }
+  });
+
+  return paragraph
+    .split("")
+    .map((char, i) => (apostrophes.has(i) ? m.apos : char))
+    .join("");
+}
+
+//
+
+/**
+  Add the missing space before a single quote glued to the previous word
+
+  Example
+  It’s a'nice' saying. → It’s a 'nice' saying.
+
+  A mark between two letters reads as an in-word apostrophe (don’t, O’Neill,
+  c’est), so the glued opening of a quote would be taken for one. It is read
+  as a quote only when all of these hold:
+  [1] it opens a single quoted word: the word after it ends in a single mark
+      that is not followed by a letter or a digit
+  [2] that word is not a contraction tail (t, s, d, m, ll, re, ve), so
+      can't' or it's' are never split
+  [3] no single quote is open before it on the line, so 'I met O'Neill' and
+      'I don't' keep their apostrophes
+
+  Only a one-word quote is caught: reaching further would read
+  He's in the boys' room as a quote. A glued closing mark ('nice'saying) is
+  left alone: it looks exactly like don't, cat's or O'Neill.
+
+  @param {string} string: input text for identification
+  @returns {string} output with the missing space added
+*/
+export function addSpaceBeforeGluedSingleQuote(string) {
+  const gluedQuotedWord = new RegExp(
+    `(?<=\\p{L})` +
+      `(${base.singleQuoteAdepts})` +
+      `(\\p{L}+)` +
+      `(${base.singleQuoteAdepts})` +
+      `(?![\\d\\p{L}])`,
+    "gu"
   );
+
+  return string
+    .split("\n")
+    .map((line) =>
+      line.replace(gluedQuotedWord, (match, open, word, close, offset) =>
+        contractionTail.test(word) || isSingleQuoteOpenAt(line, offset)
+          ? match
+          : ` ${open}${word}${close}`
+      )
+    )
+    .join("\n");
+}
+
+const contractionTail = /^(?:t|s|d|m|ll|re|ve)$/iu;
+
+/*
+  Whether a single quote opened before `offset` on the line is still open,
+  judged by the marks' shapes (see classifySingleMark).
+*/
+function isSingleQuoteOpenAt(line, offset) {
+  let open = false;
+
+  for (let i = 0; i < offset; i++) {
+    if (!singleQuoteMarks.includes(line[i])) continue;
+
+    const { opening, closing } = classifySingleMark(line, i);
+    if (opening) open = true;
+    else if (closing) open = false;
+  }
+
+  return open;
 }
 
 //
@@ -111,6 +231,12 @@ export function identifyContractedEnds(string) {
   Examples
   Don’t, I’m, O’Doole, 69’ers,…
 
+  Implementation note
+  "ʼ" MLA (U+02BC) is a letter to \p{L}, so it is kept out of both neighbours. It may
+  still be the contraction mark (Paulʼs → Paul’s), but in a run such as
+  `wordʼʼ` one U+02BC must not pass for the letter beside the other: the run
+  is a double quote.
+
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
 */
@@ -118,9 +244,9 @@ export function identifyInWordContractions(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
-        `([\\d\\p{L}])` +
+        `((?!${base.modifierLetterApostrophe})[\\d\\p{L}])` +
         `(${base.singleQuoteAdepts})+` +
-        `([\\p{L}])`,
+        `((?!${base.modifierLetterApostrophe})[\\p{L}])`,
       "gu"
     ),
       `$1${m.apos}$3`
@@ -133,7 +259,18 @@ export function identifyInWordContractions(string) {
   Identify contracted years
 
   Example
-  in ’70s, INCHEBA ’89,…
+  in ’70s, the ’90s, Q1 ’23
+
+  Assumptions and Limitations
+  Only the two shapes that cannot be a quote are identified here:
+  [1] a decade, '90s, which takes precedence over any quote reading
+  [2] a year after a quarter or a similar code, Q1 '23, which would otherwise
+      read as a wrongly spaced prime (12 '45″)
+
+  Any other contracted year, INCHEBA '89, is left to pairing: if a mark later
+  on the line closes it, it is a quote ('90 bottles' → ‘90 bottles’); if not,
+  it is unpaired and degrades to an apostrophe (INCHEBA ’89).
+  See Single marks need evidence to close in ./quotes/pairing.js.
 
   Exceptions
   12 '45″ // when there is a wrongly spaced feet
@@ -142,10 +279,23 @@ export function identifyInWordContractions(string) {
   @returns {string} output with identified contractions as apostrophes
 */
 export function identifyContractedYears(string) {
+  // [1] decades
+  // prettier-ignore
+  string = string.replace(
+    new RegExp(
+      `(?<![^\\s(])` +
+      `(${base.singleQuoteAdepts})` +
+      `(\\d0s)`,
+      "gu"
+    ),
+      `${m.apos}$2`
+  );
+
+  // [2] a year after a capital letter and a digit
   // prettier-ignore
   return string.replace(
     new RegExp(
-      `([^0-9]|[A-Z][0-9])` +
+      `([A-Z][0-9])` +
       `([${base.spaces}])` +
       `(${base.singleQuoteAdepts})` +
       `([\\d]{2})`,
@@ -158,17 +308,61 @@ export function identifyContractedYears(string) {
 //
 
 /**
+  Identify the modifier letter apostrophe (U+02BC) as itself
+
+  Example
+  ta de jesʼ take → ta de jesʼ take
+  kincʼa → kincʼa
+  'ta de jesʼ take vidil' → ‚ta de jesʼ take vidil‘
+
+  Scope
+  U+02BC is on no keyboard layout, so it is typed on purpose almost only in
+  transliteration, where it follows a letter: inside a word (kincʼa) or at its
+  end (jesʼ, kedysʼ). Only those positions are identified. Anywhere else, e.g.
+  at the start of a word, it is far more likely a mistyped quote, and it is
+  left as a single quote adept for the rest of the algorithm.
+
+  \p{L} matches U+02BC itself (category Lm), so the preceding letter excludes
+  it explicitly.
+
+  Ordering
+  Runs right after identifyContractedAnd, which claims the mark in rock ’nʼ roll
+  for an apostrophe, and before the other contraction identifiers, which would
+  otherwise turn an in-word or word-final U+02BC into ’ (Paulʼs, nottinʼ).
+
+  Runs of two or more are left alone: base.doubleQuoteAdepts treats a run of adepts as a double quote, which is the sloppy-input case that rule exists for, so wordʼʼ stays a double quote candidate.
+
+  @param {string} string: input text for identification
+  @returns {string} output with a modifier letter apostrophe after a letter identified
+*/
+export function identifyModifierApostrophe(string) {
+  return string.replace(/(?<!ʼ)(?<=\p{L})ʼ(?!ʼ)/gu, m.mla);
+}
+
+//
+
+/**
   Identify feet and arcminutes following a 1–3 numbers
 
   Example
   12' 45″ → 
   12′ 45″
 
+  A mark that closes a one-word quote is not a prime, e.g. '2', '12', '2.0'
+  or '3,14': the word starts with an opening mark, where a quote may open,
+  and runs to the mark without a space or another quote mark. It is left for
+  pairing, which picks the glyphs by depth.
+
+  A mark with a space before it and a letter or an opening bracket right after
+  it is not a prime either, e.g. 30 'bucks or 30 '(bucks): a prime goes with
+  the number before it, never glued to the next word, so the mark opens a
+  quote. It is left for pairing too.
+
   Single-quotes module impact
-  Function falsely identifies feet, where we are expecting quotes, e.g.	
-  'Konference 2020' in quotes → 
-  ‘Konference 2020’ in quotes 
-  → this is corrected in replaceSinglePrimeWSingleQuote
+  Function falsely identifies feet, where we are expecting quotes, e.g.
+  'Konference 2020' in quotes →
+  ‘Konference 2020’ in quotes
+  → pairing takes it back, see Misread primes in ./quotes/pairing.js
 
   Implementation note
   We’re not using base.singleQuoteAdepts variable as commas and low-positioned quotes are ommited
@@ -176,162 +370,36 @@ export function identifyContractedYears(string) {
   @param {string} string: input text for identification
   @returns {string} output with identified single primes as a temporary variable string, e.g. ${m.singlePrime}
 */
+const singleQuoteMarkClass = singleQuoteMarks.join("");
+
+// prettier-ignore
+const closesOneWordQuote =
+  `(?<!${openingBefore(`${base.singleQuoteAdepts}|,`)}` +
+  `(?:${base.singleQuoteAdepts}|,)` +
+  `[^${base.spaces}${singleQuoteMarkClass}]*)`;
+
+const primeMark = "['‘’‛′]";
+
 export function identifySinglePrimes(string) {
-  return string.replace(/(\d)( ?)('|‘|’|‛|′)/g, `$1$2${m.singlePrime}`);
-}
-
-//
-
-/**
-  Identify unpaired left single quote
-
-  Algorithm
-  Find left single quotes:
-  - following a space, en dash or em dash
-  - preceding a word
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired left single quote
-*/
-export function identifyUnpairedOpeningSingleQuote(string) {
-  // prettier-ignore
   return string.replace(
     new RegExp(
-        `(^|[${base.spaces}${base.emDash}${base.enDash}])` +
-        `(${base.singleQuoteAdepts}|,)` +
-        `([\\p{L}${base.ellipsis}${base.openingBrackets}\\{])`,
+      `${closesOneWordQuote}(\\d)(?:( )(?!${primeMark}[\\p{L}${base.openingBrackets}])|())${primeMark}`,
       "gu"
     ),
-      `$1${m.osqUnpaired}$3`
+    `$1$2${m.singlePrime}`
   );
 }
 
 //
 
 /**
-  Identify unpaired right single quote
-
-  Algorithm
-  Find right single quotes:
-  - following a word
-  - optionally, following a sentence punctuation
-  - optionally, preceding a space or a sentence punctuation
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired right single quote
-*/
-export function identifyUnpairedClosingSingleQuote(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `([\\p{L}\\d${base.closingBrackets}])` +
-      `([${base.sentencePunctuation}${base.ellipsis}])?` +
-      `(${base.singleQuoteAdepts})` +
-      `([ ${base.sentencePunctuation}])?`,
-      "gu"
-    ),
-      `$1$2${m.csqUnpaired}$4`
-  );
-}
-
-/**
-  Identify single quotes within double quotes
-
-  Limitations
-  Since it’s difficult to identify apostrophe contracting end of the word (e.g. “jes’”), it’s difficult to identify single quotes universally. Therefore we’re identifying only single quotes and single quote pairs that are enclosed in double quote pairs.
-
-  Algorithm
-  - find text in double quotes
-  - in quoted text find
-    - unpaired left single quote
-    - unpaired right single quote
-    - single quote pairs
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired left single quote
-*/
-export function identifySingleQuotesWithinDoubleQuotes(string) {
-  return string.replace(
-    // prettier-ignore
-    new RegExp(
-        `(${base.doubleQuoteAdepts})` +
-        `(.*?)` +
-        `(${base.doubleQuoteAdepts})`,
-      "gu"
-    ),
-    function ($0, $1, $2, $3) {
-      $2 = identifyUnpairedOpeningSingleQuote($2);
-      $2 = identifyUnpairedClosingSingleQuote($2);
-      $2 = identifySingleQuotePairs($2);
-
-      return $1 + $2 + $3;
-    }
-  );
-}
-
-//
-
-/**
-  Identify single quote pairs 
-
-  Example
-  "a 'quoted material' here" → “a ‘quoted material’ here”
-
-  Assumptions and Limitations
-  - This function assumes apostrophes and unpaired single quotes were identified. The function itself is part of the identifySingleQuotesWithinDoubleQuotes.
-  - It is difficult to identify all contractions at the end of the word, and thus it is difficult to identify single quote pairs. This function therefore only identifies one single quote pair with a double quote pair
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified single quote pair
-*/
-export function identifySingleQuotePairs(string) {
-  // identify one phrase wrapped in single quotes
-  // note the greediness is because of Rusyn contractions
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `(${m.osqUnpaired})` +
-      `(.*)` +
-      `(${m.csqUnpaired})`,
-      "gu"
-    ),
-      `${m.osq}$2${m.csq}`
-  );
-}
-
-//
-
-/**
-  Identify single quote pair around   a single word
-
-  Example
- 'word' → ‘word’
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified single quote pairs around single word
-*/
-export function identifySingleQuotePairAroundSingleWord(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-        `(\\B)` +
-        `(${base.singleQuoteAdepts})` +
-        `([\\p{L}]+)` +
-        `(${base.singleQuoteAdepts})` +
-        `(\\B)`,
-      "gu"
-    ),
-      `$1${m.osq}$3${m.csq}$5`
-  );
-}
-
-//
-
-/**
-  Identify residual apostrophes 
+  Identify residual apostrophes
 
   Finds remaining single quote adepts and changes them to apostrophes.
 
+  A single mark that pairing left unpaired ends up here, whichever way it
+  faces: an unpaired opening (’word) and an unpaired closing (word’) both
+  become an apostrophe, so they need not be told apart.
 
   Limitation
   This function runs as last in the row identification function as it catches what’s left.
@@ -353,153 +421,6 @@ export function identifyResidualApostrophes(string) {
 //
 
 /**
-  Replace a single qoute & a single prime with a single quote pair
-
-  Assumptions and Limitations
-  This function follows previous functions that identify single primes or unpaired single quotes.
-  So it may happen that previous functions falsely identify a single quote pair around situations such as:
-  - He said: “What about 'Localhost 3000', is that good?”
-
-  Algorithm 
-  Find unpaired single quote and single prime in pair and change them to a single quote pair
-
-
-  @param {string} string: input text for identification
-  @returns {string} output with a single quote pair
-*/
-export function replaceSinglePrimeWSingleQuote(string) {
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${m.osqUnpaired})` +
-      `(.*?)` +
-      `(${m.singlePrime})`,
-      "g"
-    ),
-      `${m.osq}$2${m.csq}`
-  );
-
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${m.singlePrime})` +
-      `(.*?)` +
-      `(${m.csqUnpaired})`,
-      "g"
-    ),
-      `${m.osq}$2${m.csq}`
-  );
-
-  return string;
-}
-
-//
-
-/**
-  Fix punctuation placement for single-word quoted content
-
-  Single word = no spaces inside quotes (includes contractions, hyphenated words, numbers)
-
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, colons `:` outside the quoted word
-  - keep the position of `!`, `?`, and `…` as is (ambiguous context)
-
-  Examples:
-  ‘word.’ → ‘word’.
-  ‘it’s,’ → ‘it’s’,
-  ‘well-known;’ → ‘well-known’;
-  ‘2020:’ → ‘2020′:
-  ‘Wow!’ → ‘Wow!’ (unchanged—ambiguous)
-
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} output with corrected punctuation placement
-*/
-export function fixQuotedWordPunctuation(string, locale) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `(${locale.openingSingleQuote})` +
-      `([^${base.spaces}${locale.closingSingleQuote}]+?)` +
-      `([^${base.romanNumerals}${base.sentencePunctuation}])` +
-      `([${base.sentencePunctuation}]{1,})` +
-      `(${locale.closingSingleQuote})`,
-      "g"
-    ),
-    (match, leftQuote, content, notRoman, punct, rightQuote) => {
-      if (punct.length === 1 && /[.,;:]/.test(punct)) {
-        return leftQuote + content + notRoman + rightQuote + punct;
-      }
-      return match; // Return unchanged for everything else
-    }
-  );
-}
-
-//
-
-/**
-  Fix punctuation placement for quoted sentence or fragment of words
-
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, ellipses `…`exclamation `!` and question marks `?` inside the quoted part
-  - move colons `:` and semicolons `;` outside the quoted part
-
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} output with corrected punctuation placement
- */
-export function fixQuotedSentencePunctuation(string, locale) {
-  // move everything inside
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${locale.openingSingleQuote})` +
-      `(.+)` +
-      `([${base.spaces}])(?!${locale.openingSingleQuote})` +
-      `([^${base.romanNumerals}]{2,})` +
-      `(${locale.closingSingleQuote})` +
-      `([${base.sentencePunctuation}${base.ellipsis}])` +
-      `([^${locale.closingDoubleQuote}])`,
-      "g"
-    ),
-    `$1` +
-    `$2` +
-    `$3` +
-    `$4` +
-    `$6` +
-    `$5` +
-    `$7`
-  )
-
-  // move colons and semicolons outside
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `([:;])` +
-      `(${locale.closingSingleQuote})`,
-      "g"
-    ),
-    `$2$1`
-  )
-
-  // move terminal punctuation (.?!…) outside when quoted fragment is at the end of a quoted sentence
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `([${base.terminalPunctuation}${base.ellipsis}])` +
-      `(${locale.closingSingleQuote})` +
-      `(${locale.closingDoubleQuote})`,
-      "g"
-    ),
-    `$2$1$3`
-  )
-
-  return string;
-}
-
-//
-
-/**
   Remove extra space around a single prime
 
   Example
@@ -515,15 +436,7 @@ export function fixQuotedSentencePunctuation(string, locale) {
   @returns {string} output with adjusted spacing around single quotes and single primes
 */
 export function removeExtraSpaceAroundSinglePrime(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `([${base.spaces}])` +
-      `(${base.singlePrime})`, 
-      "g"
-    ),
-    `$2`
-  )
+  return removeExtraSpaceBefore(string, base.singlePrime);
 }
 
 //
@@ -541,80 +454,11 @@ export function removeExtraSpaceAroundSinglePrime(string) {
   @returns {string} an output with locale-specific single quotes and single primes
 */
 export function placeLocaleSingleQuotes(string, locale) {
-  const replacements = [
+  return placeLocaleQuotes(string, [
     { pattern: m.singlePrime, replacement: base.singlePrime },
-    {
-      pattern:     `[${m.apos}${m.osqUnpaired}${m.csqUnpaired}]`,
-      replacement: base.apostrophe,
-    },
+    { pattern: m.apos, replacement: base.apostrophe },
+    { pattern: m.mla, replacement: base.modifierLetterApostrophe },
     { pattern: m.osq, replacement: locale.openingSingleQuote },
     { pattern: m.csq, replacement: locale.closingSingleQuote },
-  ];
-
-  return replacements.reduce(
-    (text, { pattern, replacement }) => text.replace(new RegExp(pattern, "gu"), replacement),
-    string
-  );
-}
-
-//
-
-/**
-  Corrects improper use of single quotes, single primes and apostrophes
-
-  Assumptions and Limitations
-  This function assumes that double quotes are always used in pair,
-  i.e. authors did not forget to close double quotes in their text.
-  Further, single quotes are used as secondary and they're properly spaced,
-  e.g. ␣'word or sentence portion'␣ (and not like ␣'␣word␣'␣)
-
-  Algorithm
-  [1] Identify common apostrophe contractions
-  [2] Identify feet, arcminutes, minutes
-  [3] Identify single quote pair around a single word
-  [4] Identify single quotes
-  [5] Replace a single qoute & a single prime with a single quote pair
-  [6] Identify residual apostrophes
-  [7] Replace all identified punctuation with appropriate punctuation in given language
-  [8] Swap quotes and terminal punctuation
-  [9] Consolidate spaces around single primes
-
-  @param {string} string — input text for identification
-  @param {string} language — language options
-  @returns {string} — corrected output
-*/
-export function fixSingleQuotesPrimesAndApostrophes(string, locale) {
-  /* [1] Identify common apostrophe contractions */
-  string = identifyContractedAnd(string);
-  string = identifyContractedBeginnings(string);
-  string = identifyInWordContractions(string);
-  string = identifyContractedYears(string);
-  string = identifyContractedEnds(string);
-
-  /* [2] Identify feet, arcminutes, minutes */
-  string = identifySinglePrimes(string);
-
-  /* [3] Identify single quote pair around a single word */
-  string = identifySingleQuotePairAroundSingleWord(string);
-
-  /* [4] Identify single quotes within double quotes */
-  string = identifySingleQuotesWithinDoubleQuotes(string);
-
-  /* [5] Replace a single qoute & a single prime with a single quote pair */
-  string = replaceSinglePrimeWSingleQuote(string);
-
-  /* [6] Identify residual apostrophes*/
-  string = identifyResidualApostrophes(string);
-
-  /* [7] Replace all identified punctuation with appropriate punctuation in given language */
-  string = placeLocaleSingleQuotes(string, locale);
-
-  /* [8] Fix punctuation placement for quoted content */
-  string = fixQuotedWordPunctuation(string, locale);
-  string = fixQuotedSentencePunctuation(string, locale);
-
-  /* [9] Consolidate spaces around single primes */
-  string = removeExtraSpaceAroundSinglePrime(string);
-
-  return string;
+  ]);
 }

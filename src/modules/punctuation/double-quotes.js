@@ -1,14 +1,23 @@
 import { base } from "../../const.js";
 import { addNbspAfterPreposition } from "../whitespace/nbsp.js";
 import { m } from "../../markers.js";
-
-//
+import {
+  placeLocaleQuotes,
+  removeExtraSpaceAfter,
+  removeExtraSpaceBefore,
+} from "./quotes/shared.js";
+import { endsQuotedText, openingAfter, openingBefore, wordChar } from "./quotes/shapes.js";
 
 /**
-  Remove extra punctuation before double quotes
+  Remove extra punctuation before a closing quote, double or single
 
   Example
-  “Hey!,” she said" → “Hey!” she said
+  “Hey!,” she said → “Hey!” she said
+  ‘Hey!,’ she said → ‘Hey!’ she said
+
+  Runs on the text as typed, before quotes are paired. A single mark right
+  after punctuation is a quote: an apostrophe or a prime follows a letter or
+  a digit, never punctuation.
 
   Exceptions
   (cs/sk) Byl to “Karel IV.”, ktery neco…
@@ -24,7 +33,7 @@ export function removeExtraPunctuationBeforeQuotes(string) {
        `([^${base.romanNumerals}])` +
        `([${base.sentencePunctuation}])` +
        `([${base.sentencePausePunctuation}])` +
-       `(${base.doubleQuoteAdepts})`, 
+       `(${base.doubleQuoteAdepts}|${base.singleQuoteAdepts})`,
        "g"
     ), 
     "$1$2$4");
@@ -33,28 +42,44 @@ export function removeExtraPunctuationBeforeQuotes(string) {
 //
 
 /**
-  Remove extra punctuation after double quotes
+  Remove extra punctuation after a closing quote, double or single
 
   Example
   “We will continue tomorrow.”. → “We will continue tomorrow.”
+  “She said ‘Hey!’, and left.” → “She said ‘Hey!’ and left.”
 
   Exceptions
   (cs/sk) Byl to “Karel IV.”, ktery neco…
+  A fragment’s own ! or ? stays when the punctuation after it ends the outer
+  quote: “It can be a ‘quoted fragment!’.” is left as it is. A doubled period
+  is still removed there: “She said ‘Stop.’.” → “She said ‘Stop.’”
+
+  Runs on the text as typed, before quotes are paired (see
+  removeExtraPunctuationBeforeQuotes).
 
   @param {string} string: input text for identification
   @returns {string} output with removed extra terminal punctuation
 */
 export function removeExtraPunctuationAfterQuotes(string) {
+  const quoteMark = `${base.doubleQuoteAdepts}|${base.singleQuoteAdepts}`;
+  const startsWithQuoteMark = new RegExp(`^(?:${quoteMark})`);
+
   // prettier-ignore
   return string.replace(
     new RegExp(
       `([^${base.romanNumerals}])` +
       `([${base.sentencePunctuation}])` +
-      `(${base.doubleQuoteAdepts})` +
-      `([${base.sentencePunctuation}])`, 
+      `(${quoteMark})` +
+      `([${base.sentencePunctuation}])`,
       "g"
-    ), 
-    "$1$2$3");
+    ),
+    (match, before, punctuation, closingMark, extra, offset, whole) => {
+      const endsTheOuterQuote = startsWithQuoteMark.test(whole.slice(offset + match.length));
+      const keepsTheFragmentsOwn = /[!?]/.test(punctuation) && endsTheOuterQuote;
+
+      return before + punctuation + closingMark + (keepsTheFragmentsOwn ? extra : "");
+    }
+  );
 }
 
 //
@@ -66,16 +91,25 @@ export function removeExtraPunctuationAfterQuotes(string) {
   [1] // swap quote adepts so they're not identified as a doble prime
   {quote adept} sentence 12{quote adept}. 
   {quote adept} sentence 12.{quote adept}
-  
+  The sentence holds no quote adept, so it cannot run from one quote into the next.
+  The opening adept looks like an opening (see ./quotes/shapes.js), so a
+  closing mark is not taken for one:
+  "velký" monitor 27". keeps its inches.
+  The sentence holds a space: a single quoted word ("2020"!) keeps its
+  punctuation outside, as fixQuotedWordPunctuation places it.
+
   [2] // identify inches following a number
   12′ 45" → 
   12′ 45″
+  A mark with a space before it and an opening bracket right after it opens a
+  quote, e.g. Strana 5 "(viz níže)": inches go with the number before them,
+  never glued to the next word. Glued to the number, 12"(asi) stays inches.
 
   Double-quotes module impact
   Function falsely identifies inches, where we are expecting quotes, e.g.	
   "Konference 2020" in quotes → 
   “Konference 2020” in quotes 
-  → this is corrected in replaceDoublePrimeWDoubleQuote
+  → pairing takes it back, see Misread primes in ./quotes/pairing.js
 
   Implementation note
   We’re not using base.doubleQuoteAdepts variable
@@ -89,13 +123,13 @@ export function identifyDoublePrimes(string) {
   // prettier-ignore
   string = string.replace(
     new RegExp(
-      `([^0-9]|^)` +
+      `(${openingBefore(base.doubleQuoteAdepts)})` +
       `(${base.doubleQuoteAdepts})` +
-      `(.+?)` +
+      `(${openingAfter}(?:(?!${base.doubleQuoteAdepts}).)*?[${base.spaces}](?:(?!${base.doubleQuoteAdepts}).)*?)` +
       `(\\d+)` +
       `(${base.doubleQuoteAdepts})` +
       `([${base.terminalPunctuation}${base.ellipsis}])`,
-      "g"
+      "gu"
     ),
       `$1` +
       `$2` +
@@ -110,15 +144,15 @@ export function identifyDoublePrimes(string) {
   string = string.replace(
     new RegExp(
       `(\\b\\d{1,3})` +
-      `([${base.spaces}]?)` +
+      `(?:([${base.spaces}])(?!(?:${base.doubleQuoteAdepts})[${base.openingBrackets}])|())` +
       `(${base.doubleQuoteAdepts})` +
       `([^\\p{L}]|\\B)`,
       "gu"
     ),
       `$1` +
-      `$2` +
+      `$2$3` +
       `${m.doublePrime}` +
-      `$4`
+      `$5`
   )
 
   return string;
@@ -127,52 +161,6 @@ export function identifyDoublePrimes(string) {
 //
 
 /**
-  Identify double quote pairs 
-
-  Example
-  "quoted material" → “quoted material”
-
-  Assumptions and Limitations
-  We assume that double primes, inches and arcseconds were identified in the previous run.
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified double quote pairs
-*/
-export function identifyDoubleQuotePairs(string) {
-  // double quotes around a number
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${base.doubleQuoteAdepts})` +
-      `(\\d+)` +
-      `(${m.doublePrime})`,
-      "g"
-    ),
-      `${m.odq}` +
-      `$2` +
-      `${m.cdq}`
-  );
-
-  // generic rule
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${base.doubleQuoteAdepts})` +
-      `(.*?)` +
-      `(${base.doubleQuoteAdepts})`,
-      "g"
-    ),
-      `${m.odq}` +
-      `$2` +
-      `${m.cdq}`
-  );
-
-  return string;
-}
-
-//
-
-/** 
   After identifying double quote pairs, identify unpaired left double quotes.
 
   Example
@@ -190,7 +178,7 @@ export function identifyUnpairedOpeningDoubleQuote(string) {
   return string.replace(
     new RegExp(
        `(${base.doubleQuoteAdepts})` +
-       `([0-9\\p{L}])`,
+       `([${wordChar}])`,
        "gu"
     ),
     `${m.odqUnpaired}$2`
@@ -216,7 +204,7 @@ export function identifyUnpairedClosingDoubleQuote(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
-       `([\\p{L}${base.sentencePunctuation}${base.ellipsis}])` +
+       `([${endsQuotedText}])` +
        `(${base.doubleQuoteAdepts})`,
        "gu"
     ),
@@ -251,140 +239,6 @@ export function removeUnidentifiedDoubleQuote(string) {
 //
 
 /**
-  Replace a double qoute & a double prime with a double quote pair
-
-  Assumptions and Limitations
-  This function follows previous functions that identify double primes or unpaired double quotes.
-  So it may happen that previous functions falsely identify a double quote pair around situations such as:
-  - It’s called “Localhost 3000” and it’s pretty fast.
-
-
-  Algorithm 
-  Find unpaired double quote and double prime in pair and change them to a double quote pair
-
-
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} output with a double quote pair
-*/
-export function replaceDoublePrimeWDoubleQuote(string) {
-  // prettier-ignore
-  return string
-    .replace(
-      new RegExp(
-        `(${m.odqUnpaired})` +
-        `(.*?)` +
-        `(${m.doublePrime})`,
-        "g"
-      ),
-      `${m.odq}` +
-      `$2` +
-      `${m.cdq}`
-    )
-    .replace(
-      new RegExp(
-        `(${m.doublePrime})` +
-        `(.*?)` +
-        `(${m.cdqUnpaired})`,
-        "g"
-      ),
-      `${m.odq}` +
-      `$2` +
-      `${m.cdq}`
-    );
-}
-
-//
-
-/**
-  Fix punctuation placement for single-word quoted content
-
-  Single word = no spaces inside quotes (includes contractions, hyphenated words, numbers)
-
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, colons `:` outside the quoted word
-  - keep the position of `!`, `?`, and `…` as is (ambiguous context)
-
-  Examples:
-  “word.” → “word”.
-  “it’s,” → “it’s”,
-  “well-known;” → “well-known”;
-  “2020:” → “2020”:
-  “Wow!” → “Wow!” (unchanged—ambiguous)
-
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} output with corrected punctuation placement
-*/
-export function fixQuotedWordPunctuation(string, locale) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `(${locale.openingDoubleQuote})` +                          
-      `([^${base.spaces}${locale.closingDoubleQuote}]+?)` +      
-      `([^${base.romanNumerals}${base.sentencePunctuation}])` +                  
-      `([${base.sentencePunctuation}]{1,})` +                                   
-      `(${locale.closingDoubleQuote})`,   
-      "g"
-    ),
-    (match, leftQuote, content, notRoman, punct, rightQuote) => {
-      if (punct.length === 1 && /[.,;:]/.test(punct)) {
-        return leftQuote + content + notRoman + rightQuote + punct;
-      }
-      return match; // Return unchanged for everything else
-    }
-  );
-}
-
-//
-
-/**
-  Fix punctuation placement for quoted sentence or fragment of words
-
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, ellipses `…`exclamation `!` and question marks `?` inside the quoted part
-  - move colons `:` and semicolons `;` outside the quoted part
- 
-  @param {string} string: input text for identification
-  @param {object} locale: locale option
-  @returns {string} output with corrected punctuation placement
- */
-export function fixQuotedSentencePunctuation(string, locale) {
-  // move everything inside
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${locale.openingDoubleQuote})` + 
-      `(.+)` + 
-      `([${base.spaces}])(?!${locale.openingDoubleQuote})` + 
-      `([^${base.romanNumerals}]{2,})` + 
-      `(${locale.closingDoubleQuote})` + 
-      `([${base.sentencePunctuation}${base.ellipsis}])`,
-      "g"
-    ),
-    `$1` +
-    `$2` +
-    `$3` +
-    `$4` +
-    `$6` +
-    `$5`
-  )
-
-  // move colons and semicolons outside
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `([:;])` +
-      `(${locale.closingDoubleQuote})`,
-      "g"
-    ),
-    `$2$1` 
-  )
-
-  return string;
-}
-
-/**
   Replace all identified punctuation with appropriate punctuation in given language
 
   Context
@@ -397,16 +251,11 @@ export function fixQuotedSentencePunctuation(string, locale) {
   @returns {string} an output with locale-specific double quotes and double primes
 */
 export function placeLocaleDoubleQuotes(string, locale) {
-  const replacements = [
+  return placeLocaleQuotes(string, [
     { pattern: m.doublePrime, replacement: base.doublePrime },
     { pattern: `[${m.odq}${m.odqUnpaired}]`, replacement: locale.openingDoubleQuote },
     { pattern: `[${m.cdq}${m.cdqUnpaired}]`, replacement: locale.closingDoubleQuote },
-  ];
-
-  return replacements.reduce(
-    (text, { pattern, replacement }) => text.replace(new RegExp(pattern, "gu"), replacement),
-    string
-  );
+  ]);
 }
 
 //
@@ -430,32 +279,9 @@ export function placeLocaleDoubleQuotes(string, locale) {
   @returns {string} output with adjusted spacing around double quotes and double primes
 */
 export function removeExtraSpacesAroundQuotes(string, locale) {
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `(${locale.openingDoubleQuote})` +
-      `([${base.spaces}])`,
-    "g"),
-    `$1`
-  );
-
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `([${base.spaces}])` +
-      `(${locale.closingDoubleQuote})`,
-    "g"),
-    `$2`
-  );
-
-  // prettier-ignore
-  string = string.replace(
-    new RegExp(
-      `([${base.spaces}])` +
-      `(${base.doublePrime})`,
-    "g"),
-    `$2`
-  );
+  string = removeExtraSpaceAfter(string, locale.openingDoubleQuote);
+  string = removeExtraSpaceBefore(string, locale.closingDoubleQuote);
+  string = removeExtraSpaceBefore(string, base.doublePrime);
 
   return string;
 }
@@ -525,7 +351,8 @@ export function addSpaceAfterclosingDoubleQuote(string, locale) {
   1. Consolidate the use of dashes (hyphen, en dash, em dash) and direct speech introduction
   2. Fix extra spacing between direct speech intro and opening double quotes
   3. Remove trailing dashes after closing quotes
-  4. Remove dashes starting before opening double quotes 
+  4. Remove dashes before opening double quotes at the start of a paragraph
+     (any line, the "m" flag), not just at the start of the text
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
@@ -585,7 +412,7 @@ export function fixDirectSpeechIntro(string, locale) {
       `[${dashes}]` +
       `[${base.spaces}]*` +
       `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
-      "g"
+      "gm"
     ),
     `$1`
   );
@@ -604,65 +431,6 @@ export function fixDirectSpeechIntro(string, locale) {
     ),
     `$1 $2`
   );
-
-  return string;
-}
-
-/**
-  Correct improper use of double quotes and double primes
-
-  Assumptions and Limitations
-  This function assumes that double quotes are always used in pair,
-  i.e. authors did not forget to close double quotes in their text.
-
-  Algorithm
-  [1] Remove extra terminal punctuation around double quotes
-  [2] Identify inches, arcseconds, seconds
-  [3] Identify double quote pairs
-  [4] Identify unpaired double quotes
-  [5] Replace a double qoute & a double prime with a double quote pair
-  [6] Replace all identified punctuation with appropriate punctuation in given language
-  [7] Consolidate spaces around double quotes and primes
-  [8] Fix direct speech introduction
-  [9] Fix punctuation placement for quoted content
-
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} output with properly replaces double qoutes and double primes
-*/
-export function fixDoubleQuotesAndPrimes(string, locale) {
-  /* [1] Remove extra terminal punctuation around double quotes */
-  string = removeExtraPunctuationBeforeQuotes(string);
-  string = removeExtraPunctuationAfterQuotes(string);
-
-  /* [2] Identify inches, arcseconds, seconds */
-  string = identifyDoublePrimes(string);
-
-  /* [3] Identify double quote pairs */
-  string = identifyDoubleQuotePairs(string);
-
-  /* [4] Identify unpaired double quotes */
-  string = identifyUnpairedOpeningDoubleQuote(string);
-  string = identifyUnpairedClosingDoubleQuote(string);
-  string = removeUnidentifiedDoubleQuote(string);
-
-  /* [5] Replace a double qoute & a double prime with a double quote pair */
-  string = replaceDoublePrimeWDoubleQuote(string);
-
-  /* [6] Replace all identified punctuation with appropriate punctuation in given language */
-  string = placeLocaleDoubleQuotes(string, locale);
-
-  /* [7] Consolidate spaces around double quotes and primes */
-  string = removeExtraSpacesAroundQuotes(string, locale);
-  string = addSpaceBeforeopeningDoubleQuote(string, locale);
-  string = addSpaceAfterclosingDoubleQuote(string, locale);
-
-  /* [8] Fix direct speech introduction */
-  string = fixDirectSpeechIntro(string, locale);
-
-  /* [9] Fix punctuation placement for quoted content */
-  string = fixQuotedWordPunctuation(string, locale);
-  string = fixQuotedSentencePunctuation(string, locale);
 
   return string;
 }

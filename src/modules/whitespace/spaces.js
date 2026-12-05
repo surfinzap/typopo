@@ -235,7 +235,12 @@ export function addSpaceAfterSentencePause(string) {
   Add a space after closing brackets
 
   Example:
-  Enclosed (in)the brackets. → Enclosed (in) the brackets.
+  Enclosed (in brackets)the end. → Enclosed (in brackets) the end.
+
+  Exclusion: a one-word bracket at the start of a word is part of that word
+  (ne)bezpečí → (ne)bezpečí
+  [ne]úspěch → [ne]úspěch
+  The one-word typo looks the same and stays too: (in)the → (in)the
 
   @param {string} string — input text for identification
   @returns {string} — output with a space after closing brackets
@@ -244,9 +249,10 @@ export function addSpaceAfterClosingBrackets(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
+      `(?<!(?:^|[^\\p{L}\\p{N}])[${base.openingBrackets}][\\p{L}]+)` +
       `([${base.closingBrackets}])` +
       `([\\p{L}])`,
-      "gu"
+      "gmu"
     ),
     `$1 $2`
   );

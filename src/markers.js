@@ -17,8 +17,7 @@ export const m = {
   doublePrime: "\uE102",
   osq:         "\uE103",
   csq:         "\uE104",
-  osqUnpaired: "\uE105",
-  csqUnpaired: "\uE106",
+  /* U+E105, U+E106: free (were m.osqUnpaired and m.csqUnpaired; a leftover single mark is an apostrophe) */
   odq:         "\uE107",
   cdq:         "\uE108",
   odqUnpaired: "\uE109",
@@ -27,8 +26,10 @@ export const m = {
   /* Punctuation */
   enDash: "\uE10B",
 
-  /* Markdown markers */
-  tick: "\uE10C",
+  /* U+E10C: free (was m.tick, the Markdown code marker, unused since v3.0.0) */
+
+  /* Letters that must not be mistaken for punctuation */
+  mla: "\uE10D", // U+02BC modifier letter apostrophe
 };
 
 /**

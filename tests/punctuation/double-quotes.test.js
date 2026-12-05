@@ -1,24 +1,20 @@
 import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
-  fixQuotedWordPunctuation,
-  fixQuotedSentencePunctuation,
   identifyDoublePrimes,
-  identifyDoubleQuotePairs,
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  replaceDoublePrimeWDoubleQuote,
   placeLocaleDoubleQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeopeningDoubleQuote,
   addSpaceAfterclosingDoubleQuote,
-  fixDoubleQuotesAndPrimes,
   fixDirectSpeechIntro,
 } from "../../src/modules/punctuation/double-quotes.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
+import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
 
 const doubleQuotesFalsePositives = {
   "č., s., fol., str.,":                       "č., s., fol., str.,",
@@ -26,6 +22,7 @@ const doubleQuotesFalsePositives = {
   [`Hey.${t.cdq}`]:                            `Hey.${t.cdq}`,
 };
 
+/* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationBeforeQuotesUnitSet = {
   /* extra comma after terminal punctuation, 
      as it it happens in direct speech */
@@ -70,66 +67,25 @@ const removePunctuationBeforeQuotesUnitSet = {
   [`${t.odq}Hey:.${t.cdq} she said`]: `${t.odq}Hey:.${t.cdq} she said`,
   [`${t.odq}Hey;.${t.cdq} she said`]: `${t.odq}Hey;.${t.cdq} she said`,
   [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
-};
 
-const removePunctuationBeforeQuotesModuleSet = {
-  /* extra comma after terminal punctuation, 
-     as it it happens in direct speech */
-  /* Module set considers the effect of fixQuotedWordPunctuation function */
-  [`${t.odq}Hey!,${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?,${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,,${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!:${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?:${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey::${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,:${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!;${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?;${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,;${t.cdq} she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  // false positive
-  [`${t.odq}Hey!!${t.cdq} she said`]: `${t.odq}Hey!!${t.cdq} she said`,
-  [`${t.odq}Hey?!${t.cdq} she said`]: `${t.odq}Hey?!${t.cdq} she said`,
-  [`${t.odq}Hey.!${t.cdq} she said`]: `${t.odq}Hey.!${t.cdq} she said`,
-  [`${t.odq}Hey:!${t.cdq} she said`]: `${t.odq}Hey:!${t.cdq} she said`,
-  [`${t.odq}Hey;!${t.cdq} she said`]: `${t.odq}Hey;!${t.cdq} she said`,
-  [`${t.odq}Hey,!${t.cdq} she said`]: `${t.odq}Hey,!${t.cdq} she said`,
-
-  [`${t.odq}Hey!?${t.cdq} she said`]: `${t.odq}Hey!?${t.cdq} she said`,
-  [`${t.odq}Hey??${t.cdq} she said`]: `${t.odq}Hey??${t.cdq} she said`,
-  [`${t.odq}Hey.?${t.cdq} she said`]: `${t.odq}Hey.?${t.cdq} she said`,
-  [`${t.odq}Hey:?${t.cdq} she said`]: `${t.odq}Hey:?${t.cdq} she said`,
-  [`${t.odq}Hey;?${t.cdq} she said`]: `${t.odq}Hey;?${t.cdq} she said`,
-  [`${t.odq}Hey,?${t.cdq} she said`]: `${t.odq}Hey,?${t.cdq} she said`,
-
-  [`${t.odq}Hey!.${t.cdq} she said`]: `${t.odq}Hey!.${t.cdq} she said`,
-  [`${t.odq}Hey?.${t.cdq} she said`]: `${t.odq}Hey?.${t.cdq} she said`,
-  [`${t.odq}Hey:.${t.cdq} she said`]: `${t.odq}Hey:.${t.cdq} she said`,
-  [`${t.odq}Hey;.${t.cdq} she said`]: `${t.odq}Hey;.${t.cdq} she said`,
-  [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
+  // single quotes, typed or in locale glyphs
+  "'Hey!,' she said":                                 "'Hey!' she said",
+  "'Hey,,' she said":                                 "'Hey,' she said",
+  [`${t.odq}${t.osq}Hey!,${t.csq} she said${t.cdq}`]: `${t.odq}${t.osq}Hey!${t.csq} she said${t.cdq}`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Remove an extra punctuation before double quotes",
+    "Remove an extra punctuation before a closing quote",
     transformDoubleQuoteSet(removePunctuationBeforeQuotesUnitSet, localeName),
     removeExtraPunctuationBeforeQuotes,
-    transformDoubleQuoteSet(removePunctuationBeforeQuotesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    {},
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationAfterQuotesUnitSet = {
   [`${t.odq}Hey!${t.cdq}, she said`]: `${t.odq}Hey!${t.cdq} she said`,
   [`${t.odq}Hey?${t.cdq}, she said`]: `${t.odq}Hey?${t.cdq} she said`,
@@ -173,53 +129,18 @@ const removePunctuationAfterQuotesUnitSet = {
   [`${t.odq}Hey;${t.cdq}! she said`]: `${t.odq}Hey;${t.cdq} she said`,
   [`${t.odq}Hey,${t.cdq}! she said`]: `${t.odq}Hey,${t.cdq} she said`,
 
-  // false positive
-  [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
-};
+  // single quotes, typed or in locale glyphs
+  "'Hey!', she said":                                           "'Hey!' she said",
+  "'Hey.'. she said":                                           "'Hey.' she said",
+  [`${t.odq}She said ${t.osq}Hey!${t.csq}, and left.${t.cdq}`]: `${t.odq}She said ${t.osq}Hey!${t.csq} and left.${t.cdq}`,
 
-const removePunctuationAfterQuotesModuleSet = {
-  /* Module set considers the effect of fixQuotedWordPunctuation function */
-  [`${t.odq}Hey!${t.cdq}, she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}, she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}, she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}: she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}: she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}: she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}; she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}; she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}; she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}. she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}. she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}. she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}? she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}? she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}? she said`]: `${t.odq}Hey${t.cdq}, she said`,
-
-  [`${t.odq}Hey!${t.cdq}! she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}! she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}. she said`,
-  [`${t.odq}Hey:${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}: she said`,
-  [`${t.odq}Hey;${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}; she said`,
-  [`${t.odq}Hey,${t.cdq}! she said`]: `${t.odq}Hey${t.cdq}, she said`,
+  // a fragment's own ! or ? stays when the punctuation after it ends the outer quote
+  [`${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`,
+  [`${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`,
+  [`"She said 'Stop!'."`]:                                           `"She said 'Stop!'."`,
+  [`'He said "Stop!".'`]:                                            `'He said "Stop!".'`,
+  // but a doubled period goes
+  [`"She said 'Stop.'."`]:                                           `"She said 'Stop.'"`,
 
   // false positive
   [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
@@ -227,11 +148,11 @@ const removePunctuationAfterQuotesModuleSet = {
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Remove an punctuation after double quotes",
+    "Remove extra punctuation after a closing quote",
     transformDoubleQuoteSet(removePunctuationAfterQuotesUnitSet, localeName),
     removeExtraPunctuationAfterQuotes,
-    transformDoubleQuoteSet(removePunctuationAfterQuotesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    {},
+    null,
     localeName
   );
 });
@@ -253,6 +174,30 @@ const identifyDoublePrimesUnitSet = {
 
   // identify swapped inches with terminal punctuation
   '"He was 12".': '"He was 12."',
+
+  // false positive, punctuation is not swapped across another quote
+  '"2", not "3".': '"2″, not "3″.',
+
+  // a closing mark is not an opening, so inches after a quote stay inches
+  'Je to "velký" monitor 27".': 'Je to "velký" monitor 27″.',
+  'Je to "aha", má 12".':       'Je to "aha", má 12″.',
+
+  // a single quoted word keeps its punctuation outside
+  'Je to "2020"!':      'Je to "2020"!',
+  'Je to "Windows11"?': 'Je to "Windows11"?',
+
+  // a space before the mark and an opening bracket after it: it opens a quote, not inches
+  'Strana 5 "(viz níže)" chybí': 'Strana 5 "(viz níže)" chybí',
+  'Bod 3 "[sic]" platí':         'Bod 3 "[sic]" platí',
+  'Délka 12 "(asi)':             'Délka 12 "(asi)',
+  'Délka 12"(asi)':              "Délka 12″(asi)",
+
+  // an opening mark after a bracket
+  '("He was 12".)': '("He was 12.")',
+
+  // an opening mark at the start of a later line, or after a dash
+  'Intro\n"(Je to) monitor 27".': 'Intro\n"(Je to) monitor 27."',
+  'Pak –"(Je to) monitor 27".':   'Pak –"(Je to) monitor 27."',
 
   // false positive, not a double prime
   // tbd better identification of spaces
@@ -286,11 +231,37 @@ const identifyDoublePrimesModuleSet = {
   [`It${t.apos}s 12" × 12".`]:                                   `It${t.apos}s 12″ × 12″.`,
 
   // identify swapped inches with terminal punctuation
-  '"He was 12".': `${t.odq}He was 12.${t.cdq}`,
-  'He was 12".':  "He was 12″.", // failing on singleQuotes
+  '"He was 12".':   `${t.odq}He was 12.${t.cdq}`,
+  'He was 12".':    "He was 12″.", // failing on singleQuotes
+  '("He was 12".)': `(${t.odq}He was 12.${t.cdq})`,
+
+  // an opening mark at the start of a later line, or after a dash
+  'Intro\n"(Je to) monitor 27".': `Intro\n${t.odq}(Je to) monitor 27.${t.cdq}`,
+  'Pak –"(Je to) monitor 27".':   `Pak${t.directSpeechIntro} ${t.odq}(Je to) monitor 27.${t.cdq}`,
+
+  // a closing mark is not an opening, so inches after a quote stay inches
+  'Je to "velký" monitor 27".': `Je to ${t.odq}velký${t.cdq} monitor 27″.`,
+  'Je to "aha", má 12".':       `Je to ${t.odq}aha${t.cdq}, má 12″.`,
+
+  // a space before the mark and an opening bracket after it: it opens a quote, not inches
+  'Strana 5 "(viz níže)" chybí':          `Strana 5 ${t.odq}(viz níže)${t.cdq} chybí`,
+  'Bod 3 "[sic]" platí':                  `Bod 3 ${t.odq}[sic]${t.cdq} platí`,
+  'Sada 2 "{a, b}" stačí':                `Sada 2 ${t.odq}{a, b}${t.cdq} stačí`,
+  [`Tady je 30 ${t.odq}(korun)${t.cdq}`]: `Tady je 30 ${t.odq}(korun)${t.cdq}`,
+  'Délka 12"(asi)':                       "Délka 12″(asi)",
+  'Monitor 27" (velký)':                  "Monitor 27″ (velký)",
+
+  // a single quoted word keeps its punctuation outside
+  'Je to "2020"!':      `Je to ${t.odq}2020${t.cdq}!`,
+  'Je to "Windows11"?': `Je to ${t.odq}Windows11${t.cdq}?`,
 
   //false positive
   'Level 3 "with" multiple': `Level 3 ${t.odq}with${t.cdq} multiple`,
+
+  // a sign or a range between inches is not a quoted number
+  'Rozsah 12"-15" je dost': "Rozsah 12″-15″ je dost",
+  'Rám 5"+3" navíc':        "Rám 5″+3″ navíc",
+  'Posun -5" vlevo':        "Posun -5″ vlevo",
 };
 
 supportedLocales.forEach((localeName) => {
@@ -299,19 +270,33 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(identifyDoublePrimesUnitSet, localeName),
     (text) => placeLocaleDoubleQuotes(identifyDoublePrimes(text), new Locale(localeName)),
     transformDoubleQuoteSet(identifyDoublePrimesModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
 
-const identifyDoubleQuotePairsUnitSet = {
+const doubleQuotePairsUnitSet = {
   '" quoted material "': `${t.odq} quoted material ${t.cdq}`,
   '"quoted material "':  `${t.odq}quoted material ${t.cdq}`,
   '" quoted material"':  `${t.odq} quoted material${t.cdq}`,
+
+  // the pipeline runs these for every kind and nesting, see quotes/shared.test.js
+  '"quoted material"':                       `${t.odq}quoted material${t.cdq}`,
+  'unquoted "quoted material" material':     `unquoted ${t.odq}quoted material${t.cdq} material`,
+  '"quoted material" and "quoted material"': `${t.odq}quoted material${t.cdq} and ${t.odq}quoted material${t.cdq}`,
+
+  // a number before a double prime marker, with a sign or a decimal part
+  [`"5${m.doublePrime}`]:                       `${t.odq}5${t.cdq}`,
+  [`"-5${m.doublePrime}`]:                      `${t.odq}-5${t.cdq}`,
+  [`"+5${m.doublePrime}`]:                      `${t.odq}+5${t.cdq}`,
+  [`"−5${m.doublePrime}`]:                      `${t.odq}−5${t.cdq}`,
+  [`"±5${m.doublePrime}`]:                      `${t.odq}±5${t.cdq}`,
+  [`"5,5${m.doublePrime}`]:                     `${t.odq}5,5${t.cdq}`,
+  [`"-5.5${m.doublePrime}`]:                    `${t.odq}-5.5${t.cdq}`,
+  [`"-5${m.doublePrime}, "+3${m.doublePrime}`]: `${t.odq}-5${t.cdq}, ${t.odq}+3${t.cdq}`,
 };
 
-const identifyDoubleQuotePairsModuleSet = {
-  '"quoted material"':     `${t.odq}quoted material${t.cdq}`,
+const doubleQuotePairsModuleSet = {
   '„quoted material"':     `${t.odq}quoted material${t.cdq}`,
   "«quoted material«":     `${t.odq}quoted material${t.cdq}`,
   "’’quoted material''":   `${t.odq}quoted material${t.cdq}`,
@@ -325,15 +310,27 @@ const identifyDoubleQuotePairsModuleSet = {
   "„quoted material“":     `${t.odq}quoted material${t.cdq}`,
   "«quoted material»":     `${t.odq}quoted material${t.cdq}`,
 
-  'unquoted "quoted material" material':     `unquoted ${t.odq}quoted material${t.cdq} material`,
-  '"quoted material" and "quoted material"': `${t.odq}quoted material${t.cdq} and ${t.odq}quoted material${t.cdq}`,
-
   // primes × double quotes
   '"Conference 2020" and "something in quotes."': `${t.odq}Conference 2020${t.cdq} and ${t.odq}something in quotes.${t.cdq}`,
   [`"Gone in 60${m.doublePrime}"`]:               `${t.odq}Gone in 60″${t.cdq}`,
 
   '"2020"': `${t.odq}2020${t.cdq}`,
   '"202"':  `${t.odq}202${t.cdq}`,
+
+  // a number with a sign or a decimal part
+  'Teplota "-5" stupňů':               `Teplota ${t.odq}-5${t.cdq} stupňů`,
+  'Teplota "+5" stupňů':               `Teplota ${t.odq}+5${t.cdq} stupňů`,
+  'Teplota "−5" stupňů':               `Teplota ${t.odq}−5${t.cdq} stupňů`,
+  'Teplota "±5" stupňů':               `Teplota ${t.odq}±5${t.cdq} stupňů`,
+  'Teplota "-5,5" stupňů':             `Teplota ${t.odq}-5,5${t.cdq} stupňů`,
+  'Teplota "-5.5" stupňů':             `Teplota ${t.odq}-5.5${t.cdq} stupňů`,
+  '"-5" stupňů':                       `${t.odq}-5${t.cdq} stupňů`,
+  'Nejdřív "-5", potom "+3" stupňů':   `Nejdřív ${t.odq}-5${t.cdq}, potom ${t.odq}+3${t.cdq} stupňů`,
+  'Nejdřív "5,5", potom "6,5" stupňů': `Nejdřív ${t.odq}5,5${t.cdq}, potom ${t.odq}6,5${t.cdq} stupňů`,
+
+  // a word with a bracketed part stays one word, its punctuation outside
+  'Roku 2020 "(ne)bezpečí" rostlo': `Roku 2020 ${t.odq}(ne)bezpečí${t.cdq} rostlo`,
+  'Bylo to "(ne)bezpečí".':         `Bylo to ${t.odq}(ne)bezpečí${t.cdq}.`,
 
   // false positive
   [`"starting quotes, primes 90${m.doublePrime}, ending quotes"`]: `${t.odq}starting quotes, primes 90″, ending quotes${t.cdq}`,
@@ -346,12 +343,61 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify double quote pairs",
     transformDoubleQuoteSet(
-      { ...identifyDoubleQuotePairsUnitSet, ...identifyDoubleQuotePairsModuleSet },
+      { ...doubleQuotePairsUnitSet, ...doubleQuotePairsModuleSet },
       localeName
     ),
-    (text) => placeLocaleDoubleQuotes(identifyDoubleQuotePairs(text), new Locale(localeName)),
-    transformDoubleQuoteSet(identifyDoubleQuotePairsModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => placeLocaleDoubleQuotes(identifyQuotePairs(text), new Locale(localeName)),
+    transformDoubleQuoteSet(doubleQuotePairsModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
+// a quoted number takes its glyphs from the depth, as any other pair
+const quotedNumberDepthUnitSet = {
+  [`"a "202${m.doublePrime} b"`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
+  [`'a "202${m.doublePrime} b'`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
+  [`"a "-5,5${m.doublePrime} b"`]: `${m.odq}a ${m.osq}-5,5${m.csq} b${m.cdq}`,
+  [`"a "202${m.doublePrime} b`]:   `"a ${m.osq}202${m.csq} b`,
+  [`"202${m.doublePrime} a "b`]:   `${m.odq}202${m.cdq} a "b`,
+};
+
+const quotedNumberDepthModuleSet = {
+  'Řekl "slovo "202" tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  'Řekl "slovo "202″ tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  "Řekl 'slovo \"202\" tady' konec":  `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
+  'Řekl "cena "-5,5" tady" konec':    `Řekl ${t.odq}cena ${t.osq}-5,5${t.csq} tady${t.cdq} konec`,
+  '"Vyhrál "5" potom "6" bodů" řekl': `${t.odq}Vyhrál ${t.osq}5${t.csq} potom ${t.osq}6${t.csq} bodů${t.cdq} řekl`,
+  '"Řekl "202" potom odešel':         `${t.odq}Řekl ${t.osq}202${t.csq} potom odešel`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Nest a quoted number",
+    transformTestSet(quotedNumberDepthUnitSet, localeName),
+    (text) => identifyQuotePairs(text),
+    transformDoubleQuoteSet(quotedNumberDepthModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
+// backticks are typed quotes, not code: code spans are the caller’s job (typopo-vscode skips them)
+const backtickQuotesModuleSet = {
+  "Použij `kód` tady":       `Použij ${t.odq}kód${t.cdq} tady`,
+  "Použij `kód' tady":       `Použij ${t.odq}kód${t.cdq} tady`,
+  "`kód` nebo `test`":       `${t.odq}kód${t.cdq} nebo ${t.odq}test${t.cdq}`,
+  'Řekl "slovo `kód` tady"': `Řekl ${t.odq}slovo ${t.osq}kód${t.csq} tady${t.cdq}`,
+  "Použij ``kód'' tady":     `Použij ${t.odq}kód${t.cdq} tady`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Backticks become quotes",
+    transformDoubleQuoteSet(backtickQuotesModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    {},
+    null,
     localeName
   );
 });
@@ -380,7 +426,7 @@ supportedLocales.forEach((localeName) => {
     (text) =>
       placeLocaleDoubleQuotes(identifyUnpairedOpeningDoubleQuote(text), new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -406,7 +452,7 @@ supportedLocales.forEach((localeName) => {
     (text) =>
       placeLocaleDoubleQuotes(identifyUnpairedClosingDoubleQuote(text), new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -436,15 +482,19 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(removeUnidentifiedDoubleQuoteSet, localeName),
     removeUnidentifiedDoubleQuote,
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
 
+// raw marks around a prime marker, as identifyQuotePairs sees them
 const replaceDoublePrimeWDoubleQuoteUnitSet = {
-  [`${m.odqUnpaired}word${m.doublePrime}`]: `${m.odq}word${m.cdq}`,
+  [`"word${m.doublePrime}`]: `${m.odq}word${m.cdq}`,
+  [`${m.doublePrime}word"`]: `${m.odq}word${m.cdq}`,
 
-  [`${m.doublePrime}word${m.cdqUnpaired}`]: `${m.odq}word${m.cdq}`,
+  // the rebuilt pair takes its glyphs from the depth, as any other pair
+  [`'a "word${m.doublePrime} b'`]: `${m.odq}a ${m.osq}word${m.csq} b${m.cdq}`,
+  [`"a 'b' 2020${m.doublePrime}`]: `${m.odq}a ${m.osq}b${m.csq} 2020${m.cdq}`,
 };
 
 const replaceDoublePrimeWDoubleQuoteModuleSet = {
@@ -454,176 +504,28 @@ const replaceDoublePrimeWDoubleQuoteModuleSet = {
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Replace a double quote & a double prime with a double quote pair",
-    transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
-    (text) => replaceDoublePrimeWDoubleQuote(text, new Locale(localeName)),
+    "Pair a misread double prime with a double quote",
+    transformTestSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
+    (text) => identifyQuotePairs(text),
     transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
 
-const fixQuotedWordPunctuationModuleSet = {
-  /*
-  Related source: https://cmosshoptalk.com/2020/10/20/commas-and-periods-with-quotation-marks/
-
-  Fix the punctuation around a quoted word accordingly:
-  - move periods `.`, commas `,`, semicolons `;`, colons `:` outside the quoted word (e.g., “word.” → “word”.)
-  - keep the position of `!`, `?`, and `…` as is (ambiguous context; we would need contextual information for proper placement: “Wow!” vs. Have you heard about the “bird”?)
-  */
-
-  // Single word with period
-  [`${t.odq}word.${t.cdq}`]:                       `${t.odq}word${t.cdq}.`,
-  [`Look for ${t.odq}word.${t.cdq} In the text.`]: `Look for ${t.odq}word${t.cdq}. In the text.`,
-  [`Look for ${t.odq}Ian.${t.cdq} In the text.`]:  `Look for ${t.odq}Ian${t.cdq}. In the text.`,
-
-  // Single word with comma
-  [`${t.odq}word,${t.cdq}`]:                     `${t.odq}word${t.cdq},`,
-  [`He said ${t.odq}hello,${t.cdq} then left.`]: `He said ${t.odq}hello${t.cdq}, then left.`,
-
-  // Single word with semicolon
-  [`${t.odq}word;${t.cdq}`]:                    `${t.odq}word${t.cdq};`,
-  [`He used ${t.odq}code;${t.cdq} it worked.`]: `He used ${t.odq}code${t.cdq}; it worked.`,
-
-  // Single word with colon
-  [`${t.odq}word:${t.cdq}`]:                           `${t.odq}word${t.cdq}:`,
-  [`Consider ${t.odq}refactoring:${t.cdq} it helps.`]: `Consider ${t.odq}refactoring${t.cdq}: it helps.`,
-
-  // Contracted words
-  [`Say ${t.odq}don${t.apos}t;${t.cdq} be firm.`]: `Say ${t.odq}don${t.apos}t${t.cdq}; be firm.`,
-
-  // Numbers
-  [`Version ${t.odq}2.0.${t.cdq} is out.`]:     `Version ${t.odq}2.0${t.cdq}. is out.`,
-  [`In ${t.odq}2020,${t.cdq} things changed.`]: `In ${t.odq}2020${t.cdq}, things changed.`,
-  [`Number ${t.odq}42;${t.cdq} the answer.`]:   `Number ${t.odq}42${t.cdq}; the answer.`,
-
-  // Combinations with numbers and contractions (e.g., 69'ers)
-  [`The ${t.odq}69${t.apos}ers.${t.cdq} were famous.`]: `The ${t.odq}69${t.apos}ers${t.cdq}. were famous.`,
-  [`Those ${t.odq}90${t.apos}s,${t.cdq} good times.`]:  `Those ${t.odq}90${t.apos}s${t.cdq}, good times.`,
-
-  // Hyphenated words
-  [`Use ${t.odq}well-known.${t.cdq} for clarity.`]:        `Use ${t.odq}well-known${t.cdq}. for clarity.`,
-  [`The ${t.odq}state-of-the-art,${t.cdq} approach.`]:     `The ${t.odq}state-of-the-art${t.cdq}, approach.`,
-  [`Try ${t.odq}open-source;${t.cdq} it${t.apos}s free.`]: `Try ${t.odq}open-source${t.cdq}; it${t.apos}s free.`,
+const removeExtraSpacesAroundDoublePrimesSet = {
+  "12′ 45 ″":       "12′ 45″",
+  "3° 5′ 30 ″":     "3° 5′ 30″",
+  "3° 5′ 30 ″ and": "3° 5′ 30″ and",
 };
 
-const fixQuotedWordPunctuationUnitSet = {
-  // False positives - multiple words (should NOT be fixed in this function)
-  [`She said ${t.odq}hello world.${t.cdq} and left.`]:  `She said ${t.odq}hello world.${t.cdq} and left.`,
-  [`I heard ${t.odq}good morning,${t.cdq} from her.`]:  `I heard ${t.odq}good morning,${t.cdq} from her.`,
-  [`The ${t.odq}quick brown fox;${t.cdq} jumps.`]:      `The ${t.odq}quick brown fox;${t.cdq} jumps.`,
-  [`The ${t.odq}quick brown fox${t.cdq}; jumps.`]:      `The ${t.odq}quick brown fox${t.cdq}; jumps.`,
-  [`Note ${t.odq}some important thing:${t.cdq} here.`]: `Note ${t.odq}some important thing:${t.cdq} here.`,
-
-  // False positives - exclamation and question marks (should NOT be fixed)
-  [`The ${t.odq}Wow!${t.cdq} was loud.`]:         `The ${t.odq}Wow!${t.cdq} was loud.`,
-  [`The ${t.odq}Wow${t.cdq}! was loud.`]:         `The ${t.odq}Wow${t.cdq}! was loud.`,
-  [`She asked ${t.odq}Why?${t.cdq} repeatedly.`]: `She asked ${t.odq}Why?${t.cdq} repeatedly.`,
-  [`She asked ${t.odq}Why${t.cdq}? repeatedly.`]: `She asked ${t.odq}Why${t.cdq}? repeatedly.`,
-
-  // False positives - regnal numbers
-  [`Byl to Karel ${t.odq}IV.${t.cdq}, ktery`]: `Byl to Karel ${t.odq}IV.${t.cdq}, ktery`,
-
-  // False positives - already correct
-  [`The ${t.odq}word${t.cdq}. is correct.`]:     `The ${t.odq}word${t.cdq}. is correct.`,
-  [`He said ${t.odq}hello${t.cdq}, then left.`]: `He said ${t.odq}hello${t.cdq}, then left.`,
-};
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Fix punctuation placement for single-word quoted content",
-    transformDoubleQuoteSet(
-      { ...fixQuotedWordPunctuationUnitSet, ...fixQuotedWordPunctuationModuleSet },
-      localeName
-    ),
-    (text) => fixQuotedWordPunctuation(text, new Locale(localeName)),
-    transformDoubleQuoteSet(fixQuotedWordPunctuationModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
-    localeName
-  );
-});
-
-const fixQuotedSentencePunctuationModuleSet = {
-  /*
-  Related source: https://cmosshoptalk.com/2020/10/20/commas-and-periods-with-quotation-marks/
-
-  Fix the punctuation around a quoted word accordingly:
-  - move periods `.`, commas `,`, semicolons `;`, ellipses `…`exclamation `!` and question marks `?` inside the quoted part
-  - move colons `:` and semicolons `;` outside the quoted part
-  */
-
-  // Quoted fragment at the end of sentence
-  [`It can be a ${t.odq}quoted fragment${t.cdq}.`]: `It can be a ${t.odq}quoted fragment.${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment${t.cdq},`]: `It can be a ${t.odq}quoted fragment,${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment${t.cdq}!`]: `It can be a ${t.odq}quoted fragment!${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment${t.cdq}?`]: `It can be a ${t.odq}quoted fragment?${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment${t.cdq}…`]: `It can be a ${t.odq}quoted fragment…${t.cdq}`,
-
-  // nbsp
-  [`It can be ${t.odq}a banana${t.cdq}.`]: `It can be ${t.odq}a banana.${t.cdq}`,
-
-  // Quoted sentence
-  [`${t.odq}Fully quoted sentence${t.cdq}.`]: `${t.odq}Fully quoted sentence.${t.cdq}`,
-  [`${t.odq}Fully quoted sentence${t.cdq},`]: `${t.odq}Fully quoted sentence,${t.cdq}`,
-  [`${t.odq}Fully quoted sentence${t.cdq}!`]: `${t.odq}Fully quoted sentence!${t.cdq}`,
-  [`${t.odq}Fully quoted sentence${t.cdq}?`]: `${t.odq}Fully quoted sentence?${t.cdq}`,
-  [`${t.odq}Fully quoted sentence${t.cdq}…`]: `${t.odq}Fully quoted sentence…${t.cdq}`,
-
-  // Less common boundaries
-  [`${t.odq}(Fully) quoted sentence${t.cdq}.`]: `${t.odq}(Fully) quoted sentence.${t.cdq}`,
-  [`${t.odq}Fully quoted (sentence)${t.cdq}.`]: `${t.odq}Fully quoted (sentence).${t.cdq}`,
-
-  // false positive, consecutive double quotes
-  [`${t.odq}word${t.cdq} ${t.odq}word${t.cdq},`]: `${t.odq}word${t.cdq} ${t.odq}word${t.cdq},`,
-
-  // Colon / semicolon should be placed outside the quotes
-  [`${t.odq}quoted fragment:${t.cdq} sentence continues`]:   `${t.odq}quoted fragment${t.cdq}: sentence continues`,
-  [`${t.odq}quoted fragment;${t.cdq} sentence continues`]:   `${t.odq}quoted fragment${t.cdq}; sentence continues`,
-  [`${t.odq}(quoted) fragment:${t.cdq} sentence continues`]: `${t.odq}(quoted) fragment${t.cdq}: sentence continues`,
-  [`${t.odq}quoted (fragment);${t.cdq} sentence continues`]: `${t.odq}quoted (fragment)${t.cdq}; sentence continues`,
-
-  // Single quotes + double quotes
-  [`${t.odq}Sentence ${t.osq}quoted fragment${t.csq}${t.cdq}.`]: `${t.odq}Sentence ${t.osq}quoted fragment${t.csq}.${t.cdq}`,
-
-  // Correct placement
-  [`It can be a ${t.odq}quoted fragment.${t.cdq}`]: `It can be a ${t.odq}quoted fragment.${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment,${t.cdq}`]: `It can be a ${t.odq}quoted fragment,${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment!${t.cdq}`]: `It can be a ${t.odq}quoted fragment!${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment?${t.cdq}`]: `It can be a ${t.odq}quoted fragment?${t.cdq}`,
-  [`It can be a ${t.odq}quoted fragment…${t.cdq}`]: `It can be a ${t.odq}quoted fragment…${t.cdq}`,
-};
-
-const fixQuotedSentencePunctuationUnitSet = {
-  // Exception. skip fixing name with regnal number
-  [`It was ${t.odq}Charles IV${t.cdq},`]: `It was ${t.odq}Charles IV${t.cdq},`,
-
-  // False positives - single word (should NOT be fixed in this function)
-  [`Look for ${t.odq}word.${t.cdq} In the text.`]: `Look for ${t.odq}word.${t.cdq} In the text.`,
-  [`${t.odq}word.${t.cdq}`]:                       `${t.odq}word.${t.cdq}`,
-};
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Fix punctuation placement for quoted sentence",
-    transformDoubleQuoteSet(
-      { ...fixQuotedSentencePunctuationUnitSet, ...fixQuotedSentencePunctuationModuleSet },
-      localeName
-    ),
-    (text) => fixQuotedSentencePunctuation(text, new Locale(localeName)),
-    transformDoubleQuoteSet(fixQuotedSentencePunctuationModuleSet, localeName),
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
-    localeName
-  );
-});
-
+/* The quote cases run in the pipeline for every kind, see quotes/shared.test.js */
 const removeExtraSpacesAroundQuotesSet = {
   [`${t.odq} extra space at the beginning${t.cdq}`]: `${t.odq}extra space at the beginning${t.cdq}`,
   [`${t.odq}extra space at the end ${t.cdq}`]:       `${t.odq}extra space at the end${t.cdq}`,
   [`${t.odq}Sentence and… ${t.cdq}`]:                `${t.odq}Sentence and…${t.cdq}`,
 
-  "12′ 45 ″":       "12′ 45″",
-  "3° 5′ 30 ″":     "3° 5′ 30″",
-  "3° 5′ 30 ″ and": "3° 5′ 30″ and",
+  ...removeExtraSpacesAroundDoublePrimesSet,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -631,12 +533,13 @@ supportedLocales.forEach((localeName) => {
     "Remove extra spaces around quotes and primes",
     transformDoubleQuoteSet(removeExtraSpacesAroundQuotesSet, localeName),
     (text) => removeExtraSpacesAroundQuotes(text, new Locale(localeName)),
-    {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    transformDoubleQuoteSet(removeExtraSpacesAroundDoublePrimesSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const addSpaceBeforeopeningDoubleQuoteSet = {
   [`It’s a very ${t.odq}nice${t.cdq} saying.`]:               `It’s a very ${t.odq}nice${t.cdq} saying.`,
   [`It’s a${t.odq}nice${t.cdq} saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`, //add nbsp;
@@ -649,11 +552,12 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(addSpaceBeforeopeningDoubleQuoteSet, localeName),
     (text) => addSpaceBeforeopeningDoubleQuote(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const addSpaceAfterclosingDoubleQuoteSet = {
   [`It’s a ${t.odq}nice${t.cdq}saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`,
   [`${t.odq}A quoted sentence.${t.cdq}And an unquoted one.`]: `${t.odq}A quoted sentence.${t.cdq} And an unquoted one.`,
@@ -666,11 +570,12 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(addSpaceAfterclosingDoubleQuoteSet, localeName),
     (text) => addSpaceAfterclosingDoubleQuote(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
+/* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
 const fixDirectSpeechIntroSet = {
   // Problem Type 1: Using hyphen, en dash, or em dash instead of proper introduction
 
@@ -783,6 +688,11 @@ const fixDirectSpeechIntroSet = {
   [`ends… – ${t.odq}Hello${t.cdq} – she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
   [`ends… — ${t.odq}Hello${t.cdq} — she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
 
+  // Problem Type 4: the dash before a quote at the start of a paragraph is
+  // removed on any line, as at the start of the text (see Edge cases above)
+  [`Intro\n- ${t.odq}Hello${t.cdq} - she said.`]:   `Intro\n${t.odq}Hello${t.cdq} she said.`,
+  [`Intro\r\n– ${t.odq}Hello${t.cdq} – she said.`]: `Intro\r\n${t.odq}Hello${t.cdq} she said.`,
+
   // False positives: Already correct (should not change)
   [`She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
 };
@@ -793,26 +703,21 @@ supportedLocales.forEach((localeName) => {
     transformDoubleQuoteSet(fixDirectSpeechIntroSet, localeName),
     (text) => fixDirectSpeechIntro(text, new Locale(localeName)),
     {},
-    (text) => fixDoubleQuotesAndPrimes(text, new Locale(localeName)),
+    null,
     localeName
   );
 });
 
 export const doubleQuotesSet = {
-  ...removePunctuationBeforeQuotesModuleSet,
-  ...removePunctuationAfterQuotesModuleSet,
   ...identifyDoublePrimesModuleSet,
-  ...identifyDoubleQuotePairsModuleSet,
+  ...doubleQuotePairsModuleSet,
+  ...quotedNumberDepthModuleSet,
+  ...backtickQuotesModuleSet,
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,
   ...replaceDoublePrimeWDoubleQuoteModuleSet,
-  ...removeExtraSpacesAroundQuotesSet,
-  ...addSpaceBeforeopeningDoubleQuoteSet,
-  ...addSpaceAfterclosingDoubleQuoteSet,
-  ...fixDirectSpeechIntroSet,
-  ...fixQuotedWordPunctuationModuleSet,
-  ...fixQuotedSentencePunctuationModuleSet,
+  ...removeExtraSpacesAroundDoublePrimesSet,
 };
 
 export function transformDoubleQuoteSet(testSet, localeName) {

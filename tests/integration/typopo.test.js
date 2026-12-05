@@ -9,6 +9,7 @@ import { dashSet } from "../punctuation/dash.test.js";
 import { doubleQuotesSet, transformDoubleQuoteSet } from "../punctuation/double-quotes.test.js";
 import { ellipsisSet } from "../punctuation/ellipsis.test.js";
 import { periodSet } from "../punctuation/period.test.js";
+import { quotesSet } from "../punctuation/quotes/shared.test.js";
 import { singleQuotesSet } from "../punctuation/single-quotes.test.js";
 import { exponentSet } from "../symbols/exponents.test.js";
 import { marksSet } from "../symbols/marks.test.js";
@@ -134,13 +135,20 @@ const falsePositives = {
   "Softwareentwicklung, -verkauf und -wartung": "Softwareentwicklung, -verkauf und -wartung",
 };
 
+export function getQuoteTestModules(localeName) {
+  return {
+    ...transformDoubleQuoteSet(doubleQuotesSet, localeName),
+    ...transformTestSet(singleQuotesSet, localeName),
+    ...transformTestSet(quotesSet, localeName),
+  };
+}
+
 export function getTestModules(localeName) {
   return {
     // punctuation
     ...periodSet,
     ...ellipsisSet,
-    ...transformDoubleQuoteSet(doubleQuotesSet, localeName),
-    ...transformTestSet(singleQuotesSet, localeName),
+    ...getQuoteTestModules(localeName),
     ...transformTestSet(dashSet, localeName),
 
     // symbols
@@ -204,6 +212,36 @@ supportedLocales.forEach((locale) => {
       };
 
       runAllVersions(testCaseKeepLines, locale, configKeepLines);
+    });
+  });
+});
+
+/*
+  A line is a paragraph: quotes are paired within it, and its start counts as
+  the start of the text (see Line boundaries in
+  src/modules/punctuation/quotes/pairing.js). So every quote case must give
+  the same result on a later line as on the first one.
+
+  Each single-line quote case runs again after a preceding paragraph. The
+  module tests begin at the start of the text, so a rule that knows only that
+  start (a `^` without the "m" flag, or a "space" that leaves out line breaks)
+  passes them and fails here.
+*/
+const PRECEDING_PARAGRAPH = "Intro";
+const LINE_BREAK = /[\n\r\u2028\u2029]/u;
+
+supportedLocales.forEach((locale) => {
+  describe(`Quotes at the start of a later paragraph for ${locale}`, () => {
+    const preceding = fixTypos(PRECEDING_PARAGRAPH, locale, configKeepLines);
+
+    Object.entries(getQuoteTestModules(locale)).forEach(([input, expected]) => {
+      if (LINE_BREAK.test(input) || LINE_BREAK.test(expected)) return;
+
+      it(`later paragraph: ${input.substring(0, 30)}${input.length > 30 ? "..." : ""}`, () => {
+        expect(fixTypos(`${PRECEDING_PARAGRAPH}\n${input}`, locale, configKeepLines)).toBe(
+          `${preceding}\n${expected}`
+        );
+      });
     });
   });
 });

@@ -1,6 +1,48 @@
 # Changelog for Typopo
 
 
+## 3.x.x // 2026 
+
+TBD 
+- write docs 
+- remove test\tools from the production code
+- revisit jsdocs for new files
+- architecture review? 
+- skills/rules 
+- readme.md update? 
+
+### ✨ New features
+- Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
+
+### 🐛 Fixes
+- Add missing `de-ch` to types
+- Fix a period or comma pulled into a quoted word when another quote precedes it, e.g. `Je to "a", ne "b".` → `Je to „a“, ne „b.“` (cs). Now it is `Je to „a“, ne „b“.` This also stops some texts from changing again on a second run, e.g. `"Byl tam". Pak "b".`
+- Fix single-quoted text that starts with a word such as “Email” or “Middle”: it was mistaken for a contraction (’em, ’mid, ’til…), so the quotes turned into apostrophes, e.g. `'Email me' she said` → `’Email me’ she said`. Now it is `„Email me“ she said` (cs).
+- Fix single-quoted text that ends with a word ending in “-in” (again, within, Berlin…): the closing quote was mistaken for a dropped g (nothin’), so the quotes turned into apostrophes, e.g. `'Do it again' she said` → `’Do it again’ she said`. Now it is `„Do it again“ she said` (cs), while dropped-g words such as `nothin’` or `sittin’` keep their apostrophe.
+- Remove extra punctuation at single and nested quotes, as it was already done for double quotes, e.g. `'Hey!,' she said` → `„Hey!“ she said` and `"She said 'Hey!', and left."` → `„She said ‚Hey!‘ and left.“` (cs). A quoted fragment keeps its own `!` or `?` when the sentence’s period follows it: `„It can be a ‚quoted fragment!‘.“` stays as it is.
+- Fix double quotes nested inside double quotes: when the marks show the nesting, the inner pair now gets the inner quotes, e.g. `"He said "hello" to me"` → `„He said ‚hello‘ to me“` (cs). Before, the marks were paired side by side: `„He said“ hello „to me“`. Badly spaced quotes such as `" quoted material "` are still repaired as before.
+- Remove a stray double quote inside a quoted text, e.g. `'He said "hello' and left` → `„He said hello“ and left` (cs). Before, it became a second opening quote, `„He said „hello“ and left`, which changed again on the next run. Two commas inside a quoted text are taken for a doubled comma, not a low double quote: `'Well,, we think so'` → `„Well, we think so“`.
+- Fix quotes after an opening double quote that is never closed: they now take the inner quotes, e.g. `"He said "hello" and left` → `„He said ‚hello‘ and left` (cs). Before, both became outer quotes: `„He said „hello“ and left`. An unclosed single quote is left as before, as it may be an apostrophe.
+- Fix a number in single quotes: the closing quote was mistaken for a prime (feet, minutes), so the quotes turned into an apostrophe and a prime, e.g. `Press '2' to continue` → `Press ’2′ to continue`. Now it is `Press „2“ to continue`, and `"Press '2' to continue"` → `„Press ‚2‘ to continue“` (cs). This also works for numbers such as `'2.0'`, `'3,14'` or `'1/2'`. A nested quoted number such as `„Version ‚2.0.‘ is out.“` no longer changes on a second run. A prime that ends a quote of more than one word is left as before: `In '89, he was 6' tall` → `In ’89, he was 6′ tall`.
+- Fix single-quoted text that ends with a number or follows one, e.g. `He sold 'Konference 2020' today` or `Here are 30 'bucks'`: the quote got the inner quotes even outside any other quote, `He sold ‚Konference 2020‘ today`, and some changed again on the next run. Now it is `He sold „Konference 2020“ today` and `Here are 30 „bucks“` (cs), and inside a double quote still `„I sold ‚Konference 2020‘ today“`. A quote inside such text now goes one level deeper: `He sold 'Konference "Praha" 2020' today` → `He sold „Konference ‚Praha‘ 2020“ today`.
+- Fix quotes at the start of a paragraph other than the first: they were not treated as the start of a paragraph, e.g. on a second line `'Konference 2020' je dnes` → `’Konference 2020′ je dnes`, and the dash in `- "Ahoj" - řekla.` was kept, `- „Ahoj“ řekla.` Now they come out as on the first line: `„Konference 2020“ je dnes` and `„Ahoj“ řekla.` (cs).
+- Fix a quoted number with a sign, e.g. `Teplota "-5" stupňů` → `Teplota "-5″ stupňů`: the closing quote was mistaken for an inch mark. Now it is `Teplota „-5“ stupňů` (cs), and the same for `+5`, `−5` and `±5`. `Teplota '-5' stupňů` no longer changes on a second run. Two quoted decimal numbers in one sentence are fixed too: `"5,5", potom "6,5"` → `„5,5“, potom „6,5“` instead of `„5,5″, potom“6,5″`. Inch marks stay inch marks: `12"-15"` → `12″-15″`.
+- Fix a quote that opens right after a number and a space, e.g. `He said 'here are 30 'bucks'`: the quote was mistaken for a prime (feet, minutes) and glued to the number, `He said „here are 30′bucks“`, which changed again on the next run. Now it is `He said ’here are 30 „bucks“` (cs). A prime that follows a number keeps its space after it: `30' bucks` → `30′ bucks`.
+- Fix a quoted number inside another quote: it got the outer quotes, e.g. `Řekl "slovo "202" tady" konec` → `Řekl „slovo „202“ tady“ konec`. Now it is `Řekl „slovo ‚202‘ tady“ konec` (cs), and the same inside a single-quoted text or after an opening quote that is never closed: `"Řekl "202" potom odešel` → `„Řekl ‚202‘ potom odešel`.
+- Fix single-quoted text that ends with a number and starts right after a double quote or a bracket: the marks turned into an apostrophe and a prime, e.g. `"'Konference 2020' je dnes"` → `„’Konference 2020′ je dnes“`. Now it is `„‚Konference 2020‘ je dnes“`, and `('Léto 2020')` → `(„Léto 2020“)` (cs).
+- Fix inches after a quoted word, e.g. `Je to "velký" monitor 27".` → `Je to „velký“ monitor 27.“`: the closing quote of `"velký"` was taken for an opening one. Now it is `Je to „velký“ monitor 27″.` (cs). A quoted single word that ends with a number also keeps its punctuation outside, as other single words do: `Je to "2020"!` → `Je to „2020“!`, before `Je to „2020!“`.
+- Fix a quote that starts with a bracket right after a number, e.g. `Strana 5 "(viz níže)" chybí` → `Strana 5″(viz níže)" chybí`: the opening quote was mistaken for an inch mark. Now it is `Strana 5 „(viz níže)“ chybí` (cs), and the same for `[` and `{`. `Tady je 30 '(korun)'` → `Tady je 30 „(korun)“` no longer changes on a second run. Inches glued to the number stay inches: `12"(asi)` → `12″(asi)`.
+- Fix a space added inside a word with a bracketed part, e.g. `Bylo to (ne)bezpečí.` → `Bylo to (ne) bezpečí.` Now the word stays as it is, also `[ne]úspěch`, and in quotes the punctuation stays outside: `Bylo to "(ne)bezpečí".` → `Bylo to „(ne)bezpečí“.` (cs), before `„(ne) bezpečí.“`. A space is still added after a bracket with more than one word, e.g. `Sie (die Firma)ist gross.` → `Sie (die Firma) ist gross.` (de-ch). The one-word typo looks the same and is no longer fixed: `(in)the` stays.
+- Fix a quote glued to the word before it by a hyphen or a comma: it depended on what was inside, e.g. `Řekl-'89' včera` → `Řekl: „89“ včera`, but `Řekl-'ahoj 2020' včera` → `Řekl-’ahoj 2020′ včera`, and the other way round after a comma. Now both come out as quotes: `Řekl: „ahoj 2020“ včera`, `Řekl: „89“ včera` (cs).
+- Fix inches in a quote that starts on a later line or after a dash and starts with a bracket or an ellipsis, e.g. `Pak –"(Je to) monitor 27".` → `Pak –"(Je to) monitor 27″.`, with a straight quote left. Now it is `Pak: „(Je to) monitor 27.“` (cs), as after a space.
+
+### 🔨 Maintenance
+- Remove the unused internal marker for Markdown code (`m.tick`), left over from v3.0.0. Backticks are still treated as typed quotes, e.g. ``Použij `kód` tady`` → `Použij „kód“ tady` (cs); code in Markdown is kept as it is by the typopo-vscode extension.
+- Remove the internal rules that told an unpaired opening single quote from an unpaired closing one, and their markers (`m.osqUnpaired`, `m.csqUnpaired`). Both became an apostrophe anyway, as every other leftover single mark does, so the output is unchanged.
+- Read leftover double quotes the same way in the pairing step and in the unpaired double quote rules, from one shared definition instead of two copies. The output is unchanged.
+- Decide whether a quote mark looks like an opening or a closing quote in one place (`quotes/shapes.js`) for every quote rule, instead of a separate list of characters in each. The few rules that need a different reading are listed there with the reason.
+
+
 ## 3.1.0 // 2026-05-25
 
 ### ✨ New features
