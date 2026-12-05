@@ -370,6 +370,9 @@ const identifySinglePrimesModuleSet = {
   "Teplota '+5' stupňů":                     `Teplota ${t.odq}+5${t.cdq} stupňů`,
   "Measure '12' and '14'":                   `Measure ${t.odq}12${t.cdq} and ${t.odq}14${t.cdq}`,
   "(Press '2')":                             `(Press ${t.odq}2${t.cdq})`,
+  // glued to the word before by a hyphen or a comma, as after a space
+  "Řekl-'89' včera":                         `Řekl${t.directSpeechIntro} ${t.odq}89${t.cdq} včera`,
+  "Řekl,'89' včera":                         `Řekl${t.directSpeechIntro} ${t.odq}89${t.cdq} včera`,
   [`${t.odq}Press '2' to continue${t.cdq}`]: `${t.odq}Press ${t.osq}2${t.csq} to continue${t.cdq}`,
   [`${t.odq}Measure '12' and '14'${t.cdq}`]: `${t.odq}Measure ${t.osq}12${t.csq} and ${t.osq}14${t.csq}${t.cdq}`,
   // the quoted part has more than one word, so these stay primes
@@ -404,6 +407,8 @@ const identifySinglePrimesUnitSet = {
   "x '3,14'":       "x '3,14'",
   "x ‚12‘":         "x ‚12‘",
   "x (‘12’)":       "x (‘12’)",
+  "x-'12'":         "x-'12'",
+  "x,'12'":         "x,'12'",
   "x „‚12‘“":       "x „‚12‘“",
   // not one word, or glued to a word: still a prime
   "'1 and 2'":      "'1 and 2′",
@@ -528,6 +533,12 @@ const replaceSinglePrimeWSingleQuoteModuleSet = {
   "['Konference 2020']":                                      `[${t.odq}Konference 2020${t.cdq}]`,
   "{'Konference 2020'}":                                      `{${t.odq}Konference 2020${t.cdq}}`,
   "\"('Konference 2020')\"":                                  `${t.odq}(${t.osq}Konference 2020${t.csq})${t.cdq}`,
+  // glued to the word before by a hyphen or a comma, as after a space
+  "Řekl-'ahoj 2020' včera":                                   `Řekl${t.directSpeechIntro} ${t.odq}ahoj 2020${t.cdq} včera`,
+  "Řekl,'ahoj 2020' včera":                                   `Řekl${t.directSpeechIntro} ${t.odq}ahoj 2020${t.cdq} včera`,
+  // a comma or a dash before a mark that is followed by punctuation ends the quote
+  "Řekl 'ano,') včera":                                       `Řekl ${t.odq}ano${t.cdq},) včera`,
+  "Řekl 'slovo –'. včera":                                    `Řekl ${t.odq}slovo –${t.cdq}. včera`,
 };
 
 // raw marks around a prime marker, as identifyQuotePairs sees them

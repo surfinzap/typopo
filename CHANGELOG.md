@@ -33,11 +33,14 @@ TBD
 - Fix inches after a quoted word, e.g. `Je to "velký" monitor 27".` → `Je to „velký“ monitor 27.“`: the closing quote of `"velký"` was taken for an opening one. Now it is `Je to „velký“ monitor 27″.` (cs). A quoted single word that ends with a number also keeps its punctuation outside, as other single words do: `Je to "2020"!` → `Je to „2020“!`, before `Je to „2020!“`.
 - Fix a quote that starts with a bracket right after a number, e.g. `Strana 5 "(viz níže)" chybí` → `Strana 5″(viz níže)" chybí`: the opening quote was mistaken for an inch mark. Now it is `Strana 5 „(viz níže)“ chybí` (cs), and the same for `[` and `{`. `Tady je 30 '(korun)'` → `Tady je 30 „(korun)“` no longer changes on a second run. Inches glued to the number stay inches: `12"(asi)` → `12″(asi)`.
 - Fix a space added inside a word with a bracketed part, e.g. `Bylo to (ne)bezpečí.` → `Bylo to (ne) bezpečí.` Now the word stays as it is, also `[ne]úspěch`, and in quotes the punctuation stays outside: `Bylo to "(ne)bezpečí".` → `Bylo to „(ne)bezpečí“.` (cs), before `„(ne) bezpečí.“`. A space is still added after a bracket with more than one word, e.g. `Sie (die Firma)ist gross.` → `Sie (die Firma) ist gross.` (de-ch). The one-word typo looks the same and is no longer fixed: `(in)the` stays.
+- Fix a quote glued to the word before it by a hyphen or a comma: it depended on what was inside, e.g. `Řekl-'89' včera` → `Řekl: „89“ včera`, but `Řekl-'ahoj 2020' včera` → `Řekl-’ahoj 2020′ včera`, and the other way round after a comma. Now both come out as quotes: `Řekl: „ahoj 2020“ včera`, `Řekl: „89“ včera` (cs).
+- Fix inches in a quote that starts on a later line or after a dash and starts with a bracket or an ellipsis, e.g. `Pak –"(Je to) monitor 27".` → `Pak –"(Je to) monitor 27″.`, with a straight quote left. Now it is `Pak: „(Je to) monitor 27.“` (cs), as after a space.
 
 ### 🔨 Maintenance
 - Remove the unused internal marker for Markdown code (`m.tick`), left over from v3.0.0. Backticks are still treated as typed quotes, e.g. ``Použij `kód` tady`` → `Použij „kód“ tady` (cs); code in Markdown is kept as it is by the typopo-vscode extension.
 - Remove the internal rules that told an unpaired opening single quote from an unpaired closing one, and their markers (`m.osqUnpaired`, `m.csqUnpaired`). Both became an apostrophe anyway, as every other leftover single mark does, so the output is unchanged.
 - Read leftover double quotes the same way in the pairing step and in the unpaired double quote rules, from one shared definition instead of two copies. The output is unchanged.
+- Decide whether a quote mark looks like an opening or a closing quote in one place (`quotes/shapes.js`) for every quote rule, instead of a separate list of characters in each. The few rules that need a different reading are listed there with the reason.
 
 
 ## 3.1.0 // 2026-05-25

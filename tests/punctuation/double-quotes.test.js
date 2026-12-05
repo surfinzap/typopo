@@ -195,6 +195,10 @@ const identifyDoublePrimesUnitSet = {
   // an opening mark after a bracket
   '("He was 12".)': '("He was 12.")',
 
+  // an opening mark at the start of a later line, or after a dash
+  'Intro\n"(Je to) monitor 27".': 'Intro\n"(Je to) monitor 27."',
+  'Pak –"(Je to) monitor 27".':   'Pak –"(Je to) monitor 27."',
+
   // false positive, not a double prime
   // tbd better identification of spaces
   'Level 3 "with" word': 'Level 3 "with" word',
@@ -230,6 +234,10 @@ const identifyDoublePrimesModuleSet = {
   '"He was 12".':   `${t.odq}He was 12.${t.cdq}`,
   'He was 12".':    "He was 12″.", // failing on singleQuotes
   '("He was 12".)': `(${t.odq}He was 12.${t.cdq})`,
+
+  // an opening mark at the start of a later line, or after a dash
+  'Intro\n"(Je to) monitor 27".': `Intro\n${t.odq}(Je to) monitor 27.${t.cdq}`,
+  'Pak –"(Je to) monitor 27".':   `Pak${t.directSpeechIntro} ${t.odq}(Je to) monitor 27.${t.cdq}`,
 
   // a closing mark is not an opening, so inches after a quote stay inches
   'Je to "velký" monitor 27".': `Je to ${t.odq}velký${t.cdq} monitor 27″.`,

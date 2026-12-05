@@ -1,6 +1,7 @@
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
 import { placeLocaleQuotes, removeExtraSpaceBefore } from "./quotes/shared.js";
+import { looksClosing, looksOpening, openingBefore } from "./quotes/shapes.js";
 
 /**
   Identify ’n’ contractions as apostrophes
@@ -103,9 +104,8 @@ export function identifyContractedBeginnings(string) {
 
   Implementation note
   Each paragraph is scanned on its own. A mark's role is read from its
-  neighbours: opening after a space, bracket, quote or dash (or at the start)
-  and before a non-space; closing after a non-space and before anything but
-  a letter or digit. In-word marks (It's) are neither.
+  neighbours, see opening and closing in ./quotes/shapes.js. In-word marks
+  (It's) are neither.
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -116,24 +116,12 @@ export function identifyContractedEnds(string) {
 
 const singleQuoteMarks = base.singleQuoteAdepts.split("|");
 
-const precedesOpeningMark = new RegExp(
-  `[\\s${base.openingBrackets}"„“”«»‹›\\${base.hyphen}${base.enDash}${base.emDash}]`,
-  "u"
-);
-
 function classifySingleMark(paragraph, index) {
   const before = paragraph[index - 1];
   const after = paragraph[index + 1];
 
-  const opening =
-    (before === undefined || precedesOpeningMark.test(before)) &&
-    after !== undefined &&
-    !/\s/u.test(after);
-  const closing =
-    !opening &&
-    before !== undefined &&
-    !/\s/u.test(before) &&
-    (after === undefined || !/[\p{L}\d]/u.test(after));
+  const opening = looksOpening(before, after);
+  const closing = looksClosing(before, after);
   const afterIn = closing && /\p{L}in$/iu.test(paragraph.slice(0, index));
 
   return { index, opening, closing, afterIn };
@@ -386,7 +374,7 @@ const singleQuoteMarkClass = singleQuoteMarks.join("");
 
 // prettier-ignore
 const closesOneWordQuote =
-  `(?<!(?:^|${precedesOpeningMark.source})` +
+  `(?<!${openingBefore(`${base.singleQuoteAdepts}|,`)}` +
   `(?:${base.singleQuoteAdepts}|,)` +
   `[^${base.spaces}${singleQuoteMarkClass}]*)`;
 

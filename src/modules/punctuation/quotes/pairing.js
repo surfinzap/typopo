@@ -3,29 +3,24 @@
   each pair is.
 */
 
-import { base } from "../../../const.js";
-import { followsOpeningDoubleQuote, precedesClosingDoubleQuote } from "../double-quotes.js";
-import { DOUBLE, SINGLE } from "./scanner.js";
+import { SINGLE } from "./scanner.js";
+import {
+  doubleClosesByText,
+  doubleOpensByText,
+  engineLooksClosing,
+  engineLooksOpening,
+  isWordChar,
+  looksClosing as looksClosingMark,
+  singleOpensBesidePrime,
+} from "./shapes.js";
 
 export const OPEN = "open";
 export const CLOSE = "close";
 export const UNPAIRED = "unpaired";
 
-/* What an opening mark is followed by, as identifyUnpairedOpeningDoubleQuote reads it. */
-const OPENS_CONTENT = new RegExp(followsOpeningDoubleQuote, "u");
-
-/* What a word-final mark is preceded by. A single mark there is an apostrophe or a closing quote. */
-const ENDS_WORD = /[0-9\p{L}]/u;
-
-/* What a word-initial mark is preceded by. A single mark there is an opening quote or an apostrophe. */
-const STARTS_WORD = /\s/u;
-
-/* A mark after a space and before a letter or a digit faces forward, as an opening does. */
-const looksOpening = (token) => STARTS_WORD.test(token.before) && OPENS_CONTENT.test(token.after);
-
-/* A mark after a non-space and before anything but a letter or a digit faces back, as a closing does. */
-const looksClosing = (token) =>
-  token.before !== "" && !STARTS_WORD.test(token.before) && !OPENS_CONTENT.test(token.after);
+/* Which way a mark faces, see ./shapes.js. */
+const looksOpening = (token) => engineLooksOpening(token.before, token.after);
+const looksClosing = (token) => engineLooksClosing(token.before, token.after);
 
 /*
   Whether an unpaired token opens a level for the rest of its line: a double
@@ -34,7 +29,7 @@ const looksClosing = (token) =>
   See Depth counts pairs, and unclosed double openings.
 */
 const opensUnclosedLevel = (token) =>
-  token.kind !== SINGLE && OPENS_CONTENT.test(token.after) && !ENDS_WORD.test(token.before);
+  token.kind !== SINGLE && isWordChar(token.after) && !isWordChar(token.before);
 
 /*
   For each token, whether a double mark that looks like a closing follows it
@@ -78,9 +73,9 @@ function findClosingDoubleAhead(tokens) {
 
   Position alone cannot separate the two, so the tie is broken on what follows
   the mark: a letter or a digit reads as an opening and nests, anything else
-  closes the outer pair and abandons the candidates it crossed. The class is
-  the one identifyUnpairedOpeningDoubleQuote already uses for the same
-  judgement.
+  closes the outer pair and abandons the candidates it crossed. This is the
+  wordChar test identifyUnpairedOpeningDoubleQuote uses for the same
+  judgement, see ./shapes.js.
 
   Pairing never refuses to pair on context alone — the Iteration 2 review
   established that, or ` " quoted material " ` would not be repaired. What it
@@ -106,9 +101,9 @@ function findClosingDoubleAhead(tokens) {
   before the scan.
 
   Single marks need evidence to close
-  The mirror image: a single mark after a space and before a letter or a digit
-  never closes. It reads as an opening, or as a word-initial apostrophe such as
-  a contracted year that no rule caught:
+  The mirror image: a single mark that looks like an opening (see opening in
+  ./shapes.js) never closes. It reads as an opening, or as a word-initial
+  apostrophe such as a contracted year that no rule caught:
 
     In '89 and '90 we moved
     INCHEBA '89 was a 'year'
@@ -119,10 +114,10 @@ function findClosingDoubleAhead(tokens) {
   are held to this only when the line shows it, see the next section.
 
   Double marks nest when the line shows it
-  A double mark that looks like an opening (after a space, before a letter or
-  a digit) does not close while a double mark that looks like a closing
-  (after a non-space, before anything but a letter or a digit) follows later
-  on the same line. It opens a nested pair instead, as a single mark would:
+  A double mark that looks like an opening does not close while a double mark
+  that looks like a closing follows later on the same line (opening and
+  closing in ./shapes.js). It opens a nested pair instead, as a single mark
+  would:
 
     "He said "hello" to me"   → “He said ‘hello’ to me”, not “He said” hello “to me”
 
@@ -241,7 +236,7 @@ function pairMarks(tokens) {
       See Single marks need evidence to open and to close, and Double marks
       nest when the line shows it, above.
     */
-    const canOpen = token.kind !== SINGLE || !ENDS_WORD.test(token.before);
+    const canOpen = token.kind !== SINGLE || !isWordChar(token.before);
     const canClose =
       token.kind === SINGLE
         ? !looksOpening(token)
@@ -254,7 +249,7 @@ function pairMarks(tokens) {
       opening starts a deeper level instead — see Crossing above.
     */
     const wouldCross = matchedAt >= 0 && matchedAt < openCandidates.length - 1;
-    if (wouldCross && canOpen && OPENS_CONTENT.test(token.after)) matchedAt = -1;
+    if (wouldCross && canOpen && isWordChar(token.after)) matchedAt = -1;
 
     if (matchedAt >= 0) {
       /*
@@ -287,47 +282,28 @@ function pairMarks(tokens) {
 }
 
 /*
-  What a leftover mark must look like to pair with a misread prime.
+  What a leftover mark must look like to pair with a misread prime, read by
+  the groups in ./shapes.js.
 
   A double mark is read as the unpaired double quote rules read it later
   (identifyUnpairedOpeningDoubleQuote, identifyUnpairedClosingDoubleQuote),
   so it pairs with a prime when it would have become an unpaired opening or
-  closing quote. Both use the same classes from ../double-quotes.js.
+  closing quote, see Exception [3] there.
 
   A single mark has no later rule to agree with: a leftover single mark
-  becomes an apostrophe whichever way it faces. Its tests here are the ones
-  the unpaired single quote rules used before they were removed, widened by
-  a few openings:
-  A line terminator before a mark is the start of a paragraph, which counts as
-  the start of the text, see Line boundaries.
-  A single mark may also open right after a bracket or after a double mark, as
-  in a nested quote typed as `"'`. The comma is the second half of a `,,` mark.
+  becomes an apostrophe whichever way it faces. It opens as any mark does,
+  but only before a letter, an ellipsis or a bracket, see Exception [2]; it
+  closes as any mark does.
   One shortcut: a token knows only the character before it, so a single mark
   after sentence punctuation counts as closing whatever precedes the
   punctuation.
 */
-const AFTER_OPENING = {
-  [SINGLE]: new RegExp(`[\\p{L}${base.ellipsis}${base.openingBrackets}]`, "u"),
-  [DOUBLE]: new RegExp(followsOpeningDoubleQuote, "u"),
-};
-const BEFORE_OPENING = {
-  [SINGLE]: new RegExp(
-    `^$|[\\n\\r\\u2028\\u2029${base.spaces}${base.emDash}${base.enDash}„“”"«»,${base.openingBrackets}]`,
-    "u"
-  ),
-  [DOUBLE]: /(?:)/u,
-};
-const BEFORE_CLOSING = {
-  [SINGLE]: new RegExp(
-    `[\\p{L}\\d${base.closingBrackets}${base.sentencePunctuation}${base.ellipsis}]`,
-    "u"
-  ),
-  [DOUBLE]: new RegExp(precedesClosingDoubleQuote, "u"),
-};
-
-const leftOpen = (token) =>
-  BEFORE_OPENING[token.kind].test(token.before) && AFTER_OPENING[token.kind].test(token.after);
-const leftClosing = (token) => !leftOpen(token) && BEFORE_CLOSING[token.kind].test(token.before);
+const leftOpen = ({ kind, before, after }) =>
+  kind === SINGLE ? singleOpensBesidePrime(before, after) : doubleOpensByText(after);
+const leftClosing = ({ kind, before, after }) =>
+  kind === SINGLE
+    ? looksClosingMark(before, after)
+    : !leftOpen({ kind, after }) && doubleClosesByText(before);
 
 /**
   Pair a misread prime with a leftover mark of its kind on the same line.

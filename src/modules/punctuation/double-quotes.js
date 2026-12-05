@@ -6,6 +6,7 @@ import {
   removeExtraSpaceAfter,
   removeExtraSpaceBefore,
 } from "./quotes/shared.js";
+import { endsQuotedText, openingAfter, openingBefore, wordChar } from "./quotes/shapes.js";
 
 /**
   Remove extra punctuation before a closing quote, double or single
@@ -91,8 +92,8 @@ export function removeExtraPunctuationAfterQuotes(string) {
   {quote adept} sentence 12{quote adept}. 
   {quote adept} sentence 12.{quote adept}
   The sentence holds no quote adept, so it cannot run from one quote into the next.
-  The opening adept follows a line start, a space or a bracket and is followed
-  by a non-space, so a closing mark is not taken for one:
+  The opening adept looks like an opening (see ./quotes/shapes.js), so a
+  closing mark is not taken for one:
   "velký" monitor 27". keeps its inches.
   The sentence holds a space: a single quoted word ("2020"!) keeps its
   punctuation outside, as fixQuotedWordPunctuation places it.
@@ -122,13 +123,13 @@ export function identifyDoublePrimes(string) {
   // prettier-ignore
   string = string.replace(
     new RegExp(
-      `([${base.spaces}${base.openingBrackets}]|^)` +
+      `(${openingBefore(base.doubleQuoteAdepts)})` +
       `(${base.doubleQuoteAdepts})` +
-      `((?![${base.spaces}])(?:(?!${base.doubleQuoteAdepts}).)*?[${base.spaces}](?:(?!${base.doubleQuoteAdepts}).)*?)` +
+      `(${openingAfter}(?:(?!${base.doubleQuoteAdepts}).)*?[${base.spaces}](?:(?!${base.doubleQuoteAdepts}).)*?)` +
       `(\\d+)` +
       `(${base.doubleQuoteAdepts})` +
       `([${base.terminalPunctuation}${base.ellipsis}])`,
-      "g"
+      "gu"
     ),
       `$1` +
       `$2` +
@@ -159,15 +160,6 @@ export function identifyDoublePrimes(string) {
 
 //
 
-/*
-  What an unpaired double mark is read by, as regex character classes: an
-  opening is followed by a letter or a digit, a closing is preceded by a
-  letter, sentence punctuation or an ellipsis. Pairing reads leftover marks
-  and the direction a mark faces the same way, see ./quotes/pairing.js.
-*/
-export const followsOpeningDoubleQuote = "[0-9\\p{L}]";
-export const precedesClosingDoubleQuote = `[\\p{L}${base.sentencePunctuation}${base.ellipsis}]`;
-
 /**
   After identifying double quote pairs, identify unpaired left double quotes.
 
@@ -186,7 +178,7 @@ export function identifyUnpairedOpeningDoubleQuote(string) {
   return string.replace(
     new RegExp(
        `(${base.doubleQuoteAdepts})` +
-       `(${followsOpeningDoubleQuote})`,
+       `([${wordChar}])`,
        "gu"
     ),
     `${m.odqUnpaired}$2`
@@ -212,7 +204,7 @@ export function identifyUnpairedClosingDoubleQuote(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
-       `(${precedesClosingDoubleQuote})` +
+       `([${endsQuotedText}])` +
        `(${base.doubleQuoteAdepts})`,
        "gu"
     ),
