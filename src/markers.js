@@ -27,8 +27,7 @@ export const m = {
   /* Punctuation */
   enDash: "\uE10B",
 
-  /* Markdown markers */
-  tick: "\uE10C",
+  /* U+E10C: free (was m.tick, the Markdown code marker, unused since v3.0.0) */
 
   /* Letters that must not be mistaken for punctuation */
   mla: "\uE10D", // U+02BC modifier letter apostrophe

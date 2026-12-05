@@ -7,7 +7,6 @@ TBD
 - write docs 
 - remove test\tools from the production code
 - revisit jsdocs for new files
-- prettier writes to lf by default? change to crlf? 
 
 ### ✨ New features
 - Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
@@ -27,6 +26,9 @@ TBD
 - Fix a quoted number with a sign, e.g. `Teplota "-5" stupňů` → `Teplota "-5″ stupňů`: the closing quote was mistaken for an inch mark. Now it is `Teplota „-5“ stupňů` (cs), and the same for `+5`, `−5` and `±5`. `Teplota '-5' stupňů` no longer changes on a second run. Two quoted decimal numbers in one sentence are fixed too: `"5,5", potom "6,5"` → `„5,5“, potom „6,5“` instead of `„5,5″, potom“6,5″`. Inch marks stay inch marks: `12"-15"` → `12″-15″`.
 - Fix a quote that opens right after a number and a space, e.g. `He said 'here are 30 'bucks'`: the quote was mistaken for a prime (feet, minutes) and glued to the number, `He said „here are 30′bucks“`, which changed again on the next run. Now it is `He said ’here are 30 „bucks“` (cs). A prime that follows a number keeps its space after it: `30' bucks` → `30′ bucks`.
 - Fix a quoted number inside another quote: it got the outer quotes, e.g. `Řekl "slovo "202" tady" konec` → `Řekl „slovo „202“ tady“ konec`. Now it is `Řekl „slovo ‚202‘ tady“ konec` (cs), and the same inside a single-quoted text or after an opening quote that is never closed: `"Řekl "202" potom odešel` → `„Řekl ‚202‘ potom odešel`.
+
+### 🔨 Maintenance
+- Remove the unused internal marker for Markdown code (`m.tick`), left over from v3.0.0. Backticks are still treated as typed quotes, e.g. ``Použij `kód` tady`` → `Použij „kód“ tady` (cs); code in Markdown is kept as it is by the typopo-vscode extension.
 
 
 ## 3.1.0 // 2026-05-25

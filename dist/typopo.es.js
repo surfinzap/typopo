@@ -556,7 +556,6 @@ var x = {
 	odqUnpaired: "",
 	cdqUnpaired: "",
 	enDash: "",
-	tick: "",
 	mla: ""
 }, S = 57856, C = 63743, w = 5888;
 function T(e) {

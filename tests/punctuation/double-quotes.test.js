@@ -336,6 +336,26 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
+// backticks are typed quotes, not code: code spans are the caller’s job (typopo-vscode skips them)
+const backtickQuotesModuleSet = {
+  "Použij `kód` tady":       `Použij ${t.odq}kód${t.cdq} tady`,
+  "Použij `kód' tady":       `Použij ${t.odq}kód${t.cdq} tady`,
+  "`kód` nebo `test`":       `${t.odq}kód${t.cdq} nebo ${t.odq}test${t.cdq}`,
+  'Řekl "slovo `kód` tady"': `Řekl ${t.odq}slovo ${t.osq}kód${t.csq} tady${t.cdq}`,
+  "Použij ``kód'' tady":     `Použij ${t.odq}kód${t.cdq} tady`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Backticks become quotes",
+    transformDoubleQuoteSet(backtickQuotesModuleSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    {},
+    null,
+    localeName
+  );
+});
+
 const identifyUnpairedOpeningDoubleQuoteSet = {
   '"unpaired left quote.':    `${t.odq}unpaired left quote.`,
   "«unpaired left quote.":    `${t.odq}unpaired left quote.`,
@@ -646,6 +666,7 @@ export const doubleQuotesSet = {
   ...identifyDoublePrimesModuleSet,
   ...doubleQuotePairsModuleSet,
   ...quotedNumberDepthModuleSet,
+  ...backtickQuotesModuleSet,
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,
