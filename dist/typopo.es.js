@@ -691,7 +691,7 @@ var ze = {
 	[j]: RegExp(`[\\p{L}${e.ellipsis}${e.openingBrackets}]`, "u"),
 	[A]: /[0-9\p{L}]/u
 }, Be = {
-	[j]: RegExp(`^$|[\\n\\r\\u2028\\u2029${e.spaces}${e.emDash}${e.enDash}]`, "u"),
+	[j]: RegExp(`^$|[\\n\\r\\u2028\\u2029${e.spaces}${e.emDash}${e.enDash}„“”"«»,${e.openingBrackets}]`, "u"),
 	[A]: /(?:)/u
 }, Ve = {
 	[j]: RegExp(`[\\p{L}\\d${e.closingBrackets}${e.sentencePunctuation}${e.ellipsis}]`, "u"),

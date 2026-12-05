@@ -305,6 +305,13 @@ describe("pairQuoteTokens: matching quotes with a stack", () => {
 });
 
 describe("pairQuoteTokens: misread primes", () => {
+  it("pairs a prime with a mark after a bracket, a double mark or a comma", () => {
+    ["(", "[", "{", '"', "„", "“", "”", "«", "»", ","].forEach((before) => {
+      const roles = rolesWithPrimes(`${before}'Konference 2020${P}`);
+      expect(roles.slice(-2)).toMatchObject([{ role: "open" }, { role: "close" }]);
+    });
+  });
+
   it("pairs a leftover opening mark with the prime after it", () => {
     expect(rolesWithPrimes(`He sold 'Konference 2020${P} today`)).toEqual([open(0), close(0)]);
   });

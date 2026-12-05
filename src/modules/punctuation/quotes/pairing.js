@@ -296,13 +296,18 @@ function pairMarks(tokens) {
   a digit or a closing bracket there.
   A line terminator before a mark is the start of a paragraph, which counts as
   the start of the text, see Line boundaries.
+  A single mark may also open right after a bracket or after a double mark, as
+  in a nested quote typed as `"'`. The comma is the second half of a `,,` mark.
 */
 const AFTER_OPENING = {
   [SINGLE]: new RegExp(`[\\p{L}${base.ellipsis}${base.openingBrackets}]`, "u"),
   [DOUBLE]: /[0-9\p{L}]/u,
 };
 const BEFORE_OPENING = {
-  [SINGLE]: new RegExp(`^$|[\\n\\r\\u2028\\u2029${base.spaces}${base.emDash}${base.enDash}]`, "u"),
+  [SINGLE]: new RegExp(
+    `^$|[\\n\\r\\u2028\\u2029${base.spaces}${base.emDash}${base.enDash}„“”"«»,${base.openingBrackets}]`,
+    "u"
+  ),
   [DOUBLE]: /(?:)/u,
 };
 const BEFORE_CLOSING = {

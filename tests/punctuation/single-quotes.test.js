@@ -538,6 +538,12 @@ const replaceSinglePrimeWSingleQuoteModuleSet = {
   "Intro\n'Konference 2020' is today":                        `Intro\n${t.odq}Konference 2020${t.cdq} is today`,
   "Intro\n'Konference 2020'":                                 `Intro\n${t.odq}Konference 2020${t.cdq}`,
   "Intro\n\"I sold 'Konference 2020' today\"":                `Intro\n${t.odq}I sold ${t.osq}Konference 2020${t.csq} today${t.cdq}`,
+  // right after an opening double quote or a bracket
+  "\"'Konference 2020' is today\"":                           `${t.odq}${t.osq}Konference 2020${t.csq} is today${t.cdq}`,
+  "('Konference 2020')":                                      `(${t.odq}Konference 2020${t.cdq})`,
+  "['Konference 2020']":                                      `[${t.odq}Konference 2020${t.cdq}]`,
+  "{'Konference 2020'}":                                      `{${t.odq}Konference 2020${t.cdq}}`,
+  "\"('Konference 2020')\"":                                  `${t.odq}(${t.osq}Konference 2020${t.csq})${t.cdq}`,
 };
 
 // raw marks around a prime marker, as identifyQuotePairs sees them
