@@ -4,6 +4,7 @@
 */
 
 import { base } from "../../../const.js";
+import { followsOpeningDoubleQuote, precedesClosingDoubleQuote } from "../double-quotes.js";
 import { DOUBLE, SINGLE } from "./scanner.js";
 
 export const OPEN = "open";
@@ -11,7 +12,7 @@ export const CLOSE = "close";
 export const UNPAIRED = "unpaired";
 
 /* What an opening mark is followed by, as identifyUnpairedOpeningDoubleQuote reads it. */
-const OPENS_CONTENT = /[0-9\p{L}]/u;
+const OPENS_CONTENT = new RegExp(followsOpeningDoubleQuote, "u");
 
 /* What a word-final mark is preceded by. A single mark there is an apostrophe or a closing quote. */
 const ENDS_WORD = /[0-9\p{L}]/u;
@@ -286,22 +287,28 @@ function pairMarks(tokens) {
 }
 
 /*
-  What a leftover mark must look like to pair with a misread prime. These are
-  the tests the unpaired-quote rules apply to the same marks later
-  (identifyUnpairedOpeningSingleQuote, identifyUnpairedClosingSingleQuote and
-  their double twins), so a mark pairs with a prime when it would have become
-  an unpaired opening or closing quote. One shortcut: a token knows only the
-  character before it, so a single mark after sentence punctuation counts as
-  closing whatever precedes the punctuation; the rule itself wants a letter,
-  a digit or a closing bracket there.
+  What a leftover mark must look like to pair with a misread prime.
+
+  A double mark is read as the unpaired double quote rules read it later
+  (identifyUnpairedOpeningDoubleQuote, identifyUnpairedClosingDoubleQuote),
+  so it pairs with a prime when it would have become an unpaired opening or
+  closing quote. Both use the same classes from ../double-quotes.js.
+
+  A single mark has no later rule to agree with: a leftover single mark
+  becomes an apostrophe whichever way it faces. Its tests here are the ones
+  the unpaired single quote rules used before they were removed, widened by
+  a few openings:
   A line terminator before a mark is the start of a paragraph, which counts as
   the start of the text, see Line boundaries.
   A single mark may also open right after a bracket or after a double mark, as
   in a nested quote typed as `"'`. The comma is the second half of a `,,` mark.
+  One shortcut: a token knows only the character before it, so a single mark
+  after sentence punctuation counts as closing whatever precedes the
+  punctuation.
 */
 const AFTER_OPENING = {
   [SINGLE]: new RegExp(`[\\p{L}${base.ellipsis}${base.openingBrackets}]`, "u"),
-  [DOUBLE]: /[0-9\p{L}]/u,
+  [DOUBLE]: new RegExp(followsOpeningDoubleQuote, "u"),
 };
 const BEFORE_OPENING = {
   [SINGLE]: new RegExp(
@@ -315,7 +322,7 @@ const BEFORE_CLOSING = {
     `[\\p{L}\\d${base.closingBrackets}${base.sentencePunctuation}${base.ellipsis}]`,
     "u"
   ),
-  [DOUBLE]: new RegExp(`[\\p{L}${base.sentencePunctuation}${base.ellipsis}]`, "u"),
+  [DOUBLE]: new RegExp(precedesClosingDoubleQuote, "u"),
 };
 
 const leftOpen = (token) =>

@@ -60,12 +60,13 @@ import { flattenCorpus } from "./quote-corpus.js";
 const MODIFIER_LETTER_APOSTROPHE = "\u02BC";
 
 /*
-  What counts as plausible context, taken from the module's own unpaired-quote
-  rules rather than invented here: identifyUnpairedOpeningSingleQuote accepts a
-  letter, an ellipsis or an opening bracket after the mark, and
-  identifyUnpairedClosingSingleQuote accepts a letter, a digit, a closing
-  bracket or sentence punctuation before it. Mirroring them keeps this tool
-  measuring pairing, not re-litigating what an opening looks like.
+  What counts as plausible context, taken from the module's former unpaired
+  single quote rules rather than invented here (removed 2026-12-05, as a
+  leftover single mark becomes an apostrophe either way): an opening accepted
+  a letter, an ellipsis or an opening bracket after the mark, and a closing
+  accepted a letter, a digit, a closing bracket or sentence punctuation before
+  it. Mirroring them keeps this tool measuring pairing, not re-litigating what
+  an opening looks like.
 */
 const PLAUSIBLE_AFTER_OPEN = new RegExp(`[\\p{L}\\d${base.ellipsis}${base.openingBrackets}]`, "u");
 const PLAUSIBLE_BEFORE_CLOSE = new RegExp(

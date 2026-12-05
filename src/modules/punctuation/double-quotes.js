@@ -159,7 +159,16 @@ export function identifyDoublePrimes(string) {
 
 //
 
-/** 
+/*
+  What an unpaired double mark is read by, as regex character classes: an
+  opening is followed by a letter or a digit, a closing is preceded by a
+  letter, sentence punctuation or an ellipsis. Pairing reads leftover marks
+  and the direction a mark faces the same way, see ./quotes/pairing.js.
+*/
+export const followsOpeningDoubleQuote = "[0-9\\p{L}]";
+export const precedesClosingDoubleQuote = `[\\p{L}${base.sentencePunctuation}${base.ellipsis}]`;
+
+/**
   After identifying double quote pairs, identify unpaired left double quotes.
 
   Example
@@ -177,7 +186,7 @@ export function identifyUnpairedOpeningDoubleQuote(string) {
   return string.replace(
     new RegExp(
        `(${base.doubleQuoteAdepts})` +
-       `([0-9\\p{L}])`,
+       `(${followsOpeningDoubleQuote})`,
        "gu"
     ),
     `${m.odqUnpaired}$2`
@@ -203,7 +212,7 @@ export function identifyUnpairedClosingDoubleQuote(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
-       `([\\p{L}${base.sentencePunctuation}${base.ellipsis}])` +
+       `(${precedesClosingDoubleQuote})` +
        `(${base.doubleQuoteAdepts})`,
        "gu"
     ),

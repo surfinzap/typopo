@@ -405,65 +405,13 @@ export function identifySinglePrimes(string) {
 //
 
 /**
-  Identify unpaired left single quote
-
-  Algorithm
-  Find left single quotes:
-  - at the start of a line, or following a space, en dash or em dash
-  - preceding a word
-
-  A line is a paragraph, so its start counts as the start of the text (the
-  "m" flag): see Line boundaries in ./quotes/pairing.js.
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired left single quote
-*/
-export function identifyUnpairedOpeningSingleQuote(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-        `(^|[${base.spaces}${base.emDash}${base.enDash}])` +
-        `(${base.singleQuoteAdepts}|,)` +
-        `([\\p{L}${base.ellipsis}${base.openingBrackets}\\{])`,
-      "gmu"
-    ),
-      `$1${m.osqUnpaired}$3`
-  );
-}
-
-//
-
-/**
-  Identify unpaired right single quote
-
-  Algorithm
-  Find right single quotes:
-  - following a word
-  - optionally, following a sentence punctuation
-  - optionally, preceding a space or a sentence punctuation
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired right single quote
-*/
-export function identifyUnpairedClosingSingleQuote(string) {
-  // prettier-ignore
-  return string.replace(
-    new RegExp(
-      `([\\p{L}\\d${base.closingBrackets}])` +
-      `([${base.sentencePunctuation}${base.ellipsis}])?` +
-      `(${base.singleQuoteAdepts})` +
-      `([ ${base.sentencePunctuation}])?`,
-      "gu"
-    ),
-      `$1$2${m.csqUnpaired}$4`
-  );
-}
-
-/**
-  Identify residual apostrophes 
+  Identify residual apostrophes
 
   Finds remaining single quote adepts and changes them to apostrophes.
 
+  A single mark that pairing left unpaired ends up here, whichever way it
+  faces: an unpaired opening (’word) and an unpaired closing (word’) both
+  become an apostrophe, so they need not be told apart.
 
   Limitation
   This function runs as last in the row identification function as it catches what’s left.
@@ -520,10 +468,7 @@ export function removeExtraSpaceAroundSinglePrime(string) {
 export function placeLocaleSingleQuotes(string, locale) {
   return placeLocaleQuotes(string, [
     { pattern: m.singlePrime, replacement: base.singlePrime },
-    {
-      pattern:     `[${m.apos}${m.osqUnpaired}${m.csqUnpaired}]`,
-      replacement: base.apostrophe,
-    },
+    { pattern: m.apos, replacement: base.apostrophe },
     { pattern: m.mla, replacement: base.modifierLetterApostrophe },
     { pattern: m.osq, replacement: locale.openingSingleQuote },
     { pattern: m.csq, replacement: locale.closingSingleQuote },

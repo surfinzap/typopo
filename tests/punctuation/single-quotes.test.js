@@ -7,8 +7,6 @@ import {
   identifyContractedYears,
   identifyModifierApostrophe,
   identifySinglePrimes,
-  identifyUnpairedOpeningSingleQuote,
-  identifyUnpairedClosingSingleQuote,
   identifyResidualApostrophes,
   placeLocaleSingleQuotes,
   removeExtraSpaceAroundSinglePrime,
@@ -433,7 +431,7 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
-const identifyUnpairedOpeningSingleQuoteModuleSet = {
+const unpairedOpeningSingleQuoteModuleSet = {
   // heads up! since it’s a unpaired quote it’s fixed as apostrophe within a module
   [`${t.odq}‘word${t.cdq}`]:  `${t.odq}’word${t.cdq}`,
   [`${t.odq}–‘word${t.cdq}`]: `${t.odq}–’word${t.cdq}`,
@@ -447,37 +445,27 @@ const identifyUnpairedOpeningSingleQuoteModuleSet = {
   [`${t.odq}›word${t.cdq}`]:  `${t.odq}’word${t.cdq}`,
 };
 
-const identifyUnpairedOpeningSingleQuoteUnitSet = {
-  '" \'word"': `" ${m.osqUnpaired}word"`,
-  '" ‚word"':  `" ${m.osqUnpaired}word"`,
-  " ‘word":    ` ${m.osqUnpaired}word`,
-  "–‘word":    `–${m.osqUnpaired}word`,
-  "—‘word":    `—${m.osqUnpaired}word`,
-  " ʼword":    ` ${m.osqUnpaired}word`,
-  " ‛word":    ` ${m.osqUnpaired}word`,
-  " ´word":    ` ${m.osqUnpaired}word`,
-  " `word":    ` ${m.osqUnpaired}word`,
-  " ′word":    ` ${m.osqUnpaired}word`,
-  " ‹word":    ` ${m.osqUnpaired}word`,
-  " ›word":    ` ${m.osqUnpaired}word`,
+const unpairedOpeningSingleQuoteUnitSet = {
+  '" \'word"': `" ’word"`,
+  '" ‚word"':  `" ’word"`,
+  " ‘word":    ` ’word`,
+  "–‘word":    `–’word`,
+  "—‘word":    `—’word`,
+  " ʼword":    ` ’word`,
+  " ‛word":    ` ’word`,
+  " ´word":    ` ’word`,
+  " `word":    ` ’word`,
+  " ′word":    ` ’word`,
+  " ‹word":    ` ’word`,
+  " ›word":    ` ’word`,
 
   // the start of a later line counts as the start of the text: a line is a paragraph
-  "‘word":      `${m.osqUnpaired}word`,
-  "a\n‘word":   `a\n${m.osqUnpaired}word`,
-  "a\r\n‘word": `a\r\n${m.osqUnpaired}word`,
+  "‘word":      `’word`,
+  "a\n‘word":   `a\n’word`,
+  "a\r\n‘word": `a\r\n’word`,
 };
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Identify unpaired left single quote",
-    transformTestSet(identifyUnpairedOpeningSingleQuoteUnitSet, localeName),
-    (text) => identifyUnpairedOpeningSingleQuote(text),
-    transformTestSet(identifyUnpairedOpeningSingleQuoteModuleSet, localeName),
-    (text) => fixQuotes(text, new Locale(localeName)),
-    localeName
-  );
-});
 
-const identifyUnpairedClosingSingleQuoteModuleSet = {
+const unpairedClosingSingleQuoteModuleSet = {
   // heads up! since it’s a unpaired quote it’s fixed as apostrophe within a module
   // except a word-final U+02BC: a modifier letter is kept as itself, see identifyModifierApostrophe
   [`${t.odq}word'${t.cdq}`]:  `${t.odq}word’${t.cdq}`,
@@ -492,39 +480,28 @@ const identifyUnpairedClosingSingleQuoteModuleSet = {
   [`${t.odq}word›${t.cdq}`]:  `${t.odq}word’${t.cdq}`,
 };
 
-const identifyUnpairedClosingSingleQuoteUnitSet = {
-  [`${t.odq}word!'${t.cdq}`]: `${t.odq}word!${m.csqUnpaired}${t.cdq}`,
-  [`${t.odq}word.'${t.cdq}`]: `${t.odq}word.${m.csqUnpaired}${t.cdq}`,
-  [`${t.odq}word':${t.cdq}`]: `${t.odq}word${m.csqUnpaired}:${t.cdq}`,
-  [`${t.odq}word',${t.cdq}`]: `${t.odq}word${m.csqUnpaired},${t.cdq}`,
-  '"word\'"':                 `"word${m.csqUnpaired}"`,
-  '"word‚"':                  `"word${m.csqUnpaired}"`,
-  "word‘":                    `word${m.csqUnpaired}`,
-  "wordʼ":                    `word${m.csqUnpaired}`,
-  "word‛":                    `word${m.csqUnpaired}`,
-  "word´":                    `word${m.csqUnpaired}`,
-  "word`":                    `word${m.csqUnpaired}`,
-  "word′":                    `word${m.csqUnpaired}`,
-  "word‹":                    `word${m.csqUnpaired}`,
-  "word›":                    `word${m.csqUnpaired}`,
-  "word.'":                   `word.${m.csqUnpaired}`,
-  "word!'":                   `word!${m.csqUnpaired}`,
-  "word':":                   `word${m.csqUnpaired}:`,
-  "word',":                   `word${m.csqUnpaired},`,
-  "word' ":                   `word${m.csqUnpaired} `,
-  "3000› ":                   `3000${m.csqUnpaired} `,
+const unpairedClosingSingleQuoteUnitSet = {
+  [`${t.odq}word!'${t.cdq}`]: `${t.odq}word!’${t.cdq}`,
+  [`${t.odq}word.'${t.cdq}`]: `${t.odq}word.’${t.cdq}`,
+  [`${t.odq}word':${t.cdq}`]: `${t.odq}word’:${t.cdq}`,
+  [`${t.odq}word',${t.cdq}`]: `${t.odq}word’,${t.cdq}`,
+  '"word\'"':                 `"word’"`,
+  '"word‚"':                  `"word’"`,
+  "word‘":                    `word’`,
+  "wordʼ":                    `word’`,
+  "word‛":                    `word’`,
+  "word´":                    `word’`,
+  "word`":                    `word’`,
+  "word′":                    `word’`,
+  "word‹":                    `word’`,
+  "word›":                    `word’`,
+  "word.'":                   `word.’`,
+  "word!'":                   `word!’`,
+  "word':":                   `word’:`,
+  "word',":                   `word’,`,
+  "word' ":                   `word’ `,
+  "3000› ":                   `3000’ `,
 };
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Identify unpaired right single quote",
-    transformTestSet(identifyUnpairedClosingSingleQuoteUnitSet, localeName),
-    (text) => identifyUnpairedClosingSingleQuote(text),
-    transformTestSet(identifyUnpairedClosingSingleQuoteModuleSet, localeName),
-    (text) => fixQuotes(text, new Locale(localeName)),
-    localeName
-  );
-});
 
 const replaceSinglePrimeWSingleQuoteModuleSet = {
   [`He said${t.directSpeechIntro} ${t.odq}What about 'Localhost 3000', is that good?${t.cdq}`]: `He said${t.directSpeechIntro} ${t.odq}What about ${t.osq}Localhost 3000,${t.csq} is that good?${t.cdq}`,
@@ -589,12 +566,27 @@ const identifyResidualApostrophesSet = {
   "Hers'": "Hers’",
 };
 
+// a single mark left unpaired is an apostrophe too, whichever way it faces
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify residual apostrophes",
-    transformTestSet(identifyResidualApostrophesSet, localeName),
+    transformTestSet(
+      {
+        ...identifyResidualApostrophesSet,
+        ...unpairedOpeningSingleQuoteUnitSet,
+        ...unpairedClosingSingleQuoteUnitSet,
+      },
+      localeName
+    ),
     (text) => placeLocaleSingleQuotes(identifyResidualApostrophes(text), localeName),
-    {},
+    transformTestSet(
+      {
+        ...identifyResidualApostrophesSet,
+        ...unpairedOpeningSingleQuoteModuleSet,
+        ...unpairedClosingSingleQuoteModuleSet,
+      },
+      localeName
+    ),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
@@ -626,8 +618,8 @@ export const singleQuotesSet = {
   ...identifyContractedYearsModuleSet,
   ...identifyModifierApostropheModuleSet,
   ...identifySinglePrimesModuleSet,
-  ...identifyUnpairedOpeningSingleQuoteModuleSet,
-  ...identifyUnpairedClosingSingleQuoteModuleSet,
+  ...unpairedOpeningSingleQuoteModuleSet,
+  ...unpairedClosingSingleQuoteModuleSet,
   ...replaceSinglePrimeWSingleQuoteModuleSet,
   ...identifyResidualApostrophesSet,
   ...removeExtraSpaceAroundSinglePrimeSet,

@@ -17,8 +17,6 @@ import {
   identifyModifierApostrophe,
   identifyResidualApostrophes,
   identifySinglePrimes,
-  identifyUnpairedClosingSingleQuote,
-  identifyUnpairedOpeningSingleQuote,
   placeLocaleSingleQuotes,
   removeExtraSpaceAroundSinglePrime,
 } from "./single-quotes.js";
@@ -68,9 +66,9 @@ import {
       both sides, one space goes with it. Two commas are the exception: typed
       inside a pair, `,,` is a doubled comma rather than a low double quote,
       so it becomes one comma: 'Well,, I think so' → “Well, I think so”.
-      Single marks left unpaired are untouched, as they may be apostrophes;
-      so are double marks outside any pair. The unpaired-quote rules deal
-      with both next.
+      Single marks left unpaired are untouched; they become apostrophes
+      later (identifyResidualApostrophes). So are double marks outside any
+      pair; the unpaired double quote rules deal with them next.
 
   @param {string} string: input text for identification
   @returns {string} output with identified quote pairs
@@ -162,8 +160,9 @@ function findQuotedNumbers(string, tokens) {
       after a letter, primes
   [3] Identify quote pairs, both kinds in one pass, taking back a prime that
       was a quote
-  [4] Identify unpaired quotes
-  [5] Identify residual apostrophes
+  [4] Identify unpaired double quotes
+  [5] Identify residual apostrophes: every single mark still left, an
+      unpaired single quote too, becomes an apostrophe
   [6] Replace all identified punctuation with appropriate punctuation in given language
   [7] Fix punctuation placement for the inner pair, consolidate spaces around
       single primes
@@ -210,10 +209,8 @@ export function fixQuotes(string, locale) {
   string = identifyUnpairedOpeningDoubleQuote(string);
   string = identifyUnpairedClosingDoubleQuote(string);
   string = removeUnidentifiedDoubleQuote(string);
-  string = identifyUnpairedOpeningSingleQuote(string);
-  string = identifyUnpairedClosingSingleQuote(string);
 
-  /* [5] Identify residual apostrophes */
+  /* [5] Identify residual apostrophes, unpaired single quotes included */
   string = identifyResidualApostrophes(string);
 
   /* [6] Replace all identified punctuation with appropriate punctuation in given language */

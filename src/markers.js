@@ -17,8 +17,7 @@ export const m = {
   doublePrime: "\uE102",
   osq:         "\uE103",
   csq:         "\uE104",
-  osqUnpaired: "\uE105",
-  csqUnpaired: "\uE106",
+  /* U+E105, U+E106: free (were m.osqUnpaired and m.csqUnpaired; a leftover single mark is an apostrophe) */
   odq:         "\uE107",
   cdq:         "\uE108",
   odqUnpaired: "\uE109",

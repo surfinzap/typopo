@@ -36,6 +36,8 @@ TBD
 
 ### 🔨 Maintenance
 - Remove the unused internal marker for Markdown code (`m.tick`), left over from v3.0.0. Backticks are still treated as typed quotes, e.g. ``Použij `kód` tady`` → `Použij „kód“ tady` (cs); code in Markdown is kept as it is by the typopo-vscode extension.
+- Remove the internal rules that told an unpaired opening single quote from an unpaired closing one, and their markers (`m.osqUnpaired`, `m.csqUnpaired`). Both became an apostrophe anyway, as every other leftover single mark does, so the output is unchanged.
+- Read leftover double quotes the same way in the pairing step and in the unpaired double quote rules, from one shared definition instead of two copies. The output is unchanged.
 
 
 ## 3.1.0 // 2026-05-25
