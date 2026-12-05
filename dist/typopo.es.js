@@ -818,8 +818,8 @@ function tt(e) {
 	return e.replace(/* @__PURE__ */ RegExp("(?<!ʼ)(?<=\\p{L})ʼ(?!ʼ)", "gu"), x.mla);
 }
 var nt = W.join(""), rt = `(?<!(?:^|${G.source})(?:${e.singleQuoteAdepts}|,)[^${e.spaces}${nt}]*)`, J = "['‘’‛′]";
-function it(e) {
-	return e.replace(RegExp(`${rt}(\\d)(?:( )(?!${J}\\p{L})|())${J}`, "gu"), `$1$2${x.singlePrime}`);
+function it(t) {
+	return t.replace(RegExp(`${rt}(\\d)(?:( )(?!${J}[\\p{L}${e.openingBrackets}])|())${J}`, "gu"), `$1$2${x.singlePrime}`);
 }
 function at(t) {
 	return t.replace(RegExp(`(^|[${e.spaces}${e.emDash}${e.enDash}])(${e.singleQuoteAdepts}|,)([\\p{L}${e.ellipsis}${e.openingBrackets}\\{])`, "gmu"), `$1${x.osqUnpaired}$3`);
@@ -870,7 +870,7 @@ function dt(t) {
 	});
 }
 function ft(t) {
-	return t = t.replace(RegExp(`([${e.spaces}${e.openingBrackets}]|^)(${e.doubleQuoteAdepts})((?![${e.spaces}])(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])`, "g"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})([${e.spaces}]?)(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2${x.doublePrime}$4`), t;
+	return t = t.replace(RegExp(`([${e.spaces}${e.openingBrackets}]|^)(${e.doubleQuoteAdepts})((?![${e.spaces}])(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])`, "g"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})(?:([${e.spaces}])(?!(?:${e.doubleQuoteAdepts})[${e.openingBrackets}])|())(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2\$3${x.doublePrime}$5`), t;
 }
 function pt(t) {
 	return t.replace(RegExp(`(${e.doubleQuoteAdepts})([0-9\\p{L}])`, "gu"), `${x.odqUnpaired}$2`);

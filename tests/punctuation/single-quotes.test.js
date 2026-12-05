@@ -382,6 +382,9 @@ const identifySinglePrimesModuleSet = {
   "He said 'here are 30 'bucks'":            `He said ${t.apos}here are 30 ${t.odq}bucks${t.cdq}`,
   "\"He said 'here are 30 'bucks'":          `${t.odq}He said ${t.apos}here are 30 ${t.osq}bucks${t.csq}`,
   "\"He said 'here are 30 'bucks":           `${t.odq}He said ${t.apos}here are 30 ${t.apos}bucks`,
+  "Tady je 30 '(korun)'":                    `Tady je 30 ${t.odq}(korun)${t.cdq}`,
+  "Tady je 30 '[korun]'":                    `Tady je 30 ${t.odq}[korun]${t.cdq}`,
+  "\"Tady je 30 '(korun)' navíc\"":          `${t.odq}Tady je 30 ${t.osq}(korun)${t.csq} navíc${t.cdq}`,
   // a prime with the space after it stays a prime
   "\"He said 'here are 30' bucks'":          `${t.odq}He said ${t.osq}here are 30′ bucks${t.csq}`,
 };
@@ -397,22 +400,26 @@ const identifySinglePrimesUnitSet = {
   "12 '45″":  "12 ′45″",
 
   // a mark closing a one-word quote is left for pairing
-  "'2'":          "'2'",
-  "x '12'":       "x '12'",
-  "x '2.0'":      "x '2.0'",
-  "x '3,14'":     "x '3,14'",
-  "x ‚12‘":       "x ‚12‘",
-  "x (‘12’)":     "x (‘12’)",
-  "x „‚12‘“":     "x „‚12‘“",
+  "'2'":            "'2'",
+  "x '12'":         "x '12'",
+  "x '2.0'":        "x '2.0'",
+  "x '3,14'":       "x '3,14'",
+  "x ‚12‘":         "x ‚12‘",
+  "x (‘12’)":       "x (‘12’)",
+  "x „‚12‘“":       "x „‚12‘“",
   // not one word, or glued to a word: still a prime
-  "'1 and 2'":    "'1 and 2′",
-  "'89 or 6'":    "'89 or 6′",
-  "a'2'":         "a'2′",
-  "x 6'":         "x 6′",
+  "'1 and 2'":      "'1 and 2′",
+  "'89 or 6'":      "'89 or 6′",
+  "a'2'":           "a'2′",
+  "x 6'":           "x 6′",
   // a space before the mark and a letter after it: left for pairing
-  "x 30 'bucks'": "x 30 'bucks'",
-  "x 6 ‘tall":    "x 6 ‘tall",
-  "x 6 ′tall":    "x 6 ′tall",
+  "x 30 'bucks'":   "x 30 'bucks'",
+  "x 6 ‘tall":      "x 6 ‘tall",
+  "x 6 ′tall":      "x 6 ′tall",
+  // or an opening bracket after it
+  "x 30 '(bucks)'": "x 30 '(bucks)'",
+  "x 30 '[bucks]'": "x 30 '[bucks]'",
+  "x 6'(tall)":     "x 6′(tall)",
 };
 
 supportedLocales.forEach((localeName) => {

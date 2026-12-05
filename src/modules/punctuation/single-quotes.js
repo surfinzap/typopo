@@ -365,9 +365,10 @@ export function identifyModifierApostrophe(string) {
   and runs to the mark without a space or another quote mark. It is left for
   pairing, which picks the glyphs by depth.
 
-  A mark with a space before it and a letter right after it is not a prime
-  either, e.g. 30 'bucks: a prime goes with the number before it, never glued
-  to the next word, so the mark opens a quote. It is left for pairing too.
+  A mark with a space before it and a letter or an opening bracket right after
+  it is not a prime either, e.g. 30 'bucks or 30 '(bucks): a prime goes with
+  the number before it, never glued to the next word, so the mark opens a
+  quote. It is left for pairing too.
 
   Single-quotes module impact
   Function falsely identifies feet, where we are expecting quotes, e.g.
@@ -393,7 +394,10 @@ const primeMark = "['‘’‛′]";
 
 export function identifySinglePrimes(string) {
   return string.replace(
-    new RegExp(`${closesOneWordQuote}(\\d)(?:( )(?!${primeMark}\\p{L})|())${primeMark}`, "gu"),
+    new RegExp(
+      `${closesOneWordQuote}(\\d)(?:( )(?!${primeMark}[\\p{L}${base.openingBrackets}])|())${primeMark}`,
+      "gu"
+    ),
     `$1$2${m.singlePrime}`
   );
 }

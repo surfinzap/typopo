@@ -100,6 +100,9 @@ export function removeExtraPunctuationAfterQuotes(string) {
   [2] // identify inches following a number
   12′ 45" → 
   12′ 45″
+  A mark with a space before it and an opening bracket right after it opens a
+  quote, e.g. Strana 5 "(viz níže)": inches go with the number before them,
+  never glued to the next word. Glued to the number, 12"(asi) stays inches.
 
   Double-quotes module impact
   Function falsely identifies inches, where we are expecting quotes, e.g.	
@@ -140,15 +143,15 @@ export function identifyDoublePrimes(string) {
   string = string.replace(
     new RegExp(
       `(\\b\\d{1,3})` +
-      `([${base.spaces}]?)` +
+      `(?:([${base.spaces}])(?!(?:${base.doubleQuoteAdepts})[${base.openingBrackets}])|())` +
       `(${base.doubleQuoteAdepts})` +
       `([^\\p{L}]|\\B)`,
       "gu"
     ),
       `$1` +
-      `$2` +
+      `$2$3` +
       `${m.doublePrime}` +
-      `$4`
+      `$5`
   )
 
   return string;

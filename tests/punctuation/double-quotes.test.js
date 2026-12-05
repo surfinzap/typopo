@@ -186,6 +186,12 @@ const identifyDoublePrimesUnitSet = {
   'Je to "2020"!':      'Je to "2020"!',
   'Je to "Windows11"?': 'Je to "Windows11"?',
 
+  // a space before the mark and an opening bracket after it: it opens a quote, not inches
+  'Strana 5 "(viz níže)" chybí': 'Strana 5 "(viz níže)" chybí',
+  'Bod 3 "[sic]" platí':         'Bod 3 "[sic]" platí',
+  'Délka 12 "(asi)':             'Délka 12 "(asi)',
+  'Délka 12"(asi)':              "Délka 12″(asi)",
+
   // an opening mark after a bracket
   '("He was 12".)': '("He was 12.")',
 
@@ -228,6 +234,14 @@ const identifyDoublePrimesModuleSet = {
   // a closing mark is not an opening, so inches after a quote stay inches
   'Je to "velký" monitor 27".': `Je to ${t.odq}velký${t.cdq} monitor 27″.`,
   'Je to "aha", má 12".':       `Je to ${t.odq}aha${t.cdq}, má 12″.`,
+
+  // a space before the mark and an opening bracket after it: it opens a quote, not inches
+  'Strana 5 "(viz níže)" chybí':          `Strana 5 ${t.odq}(viz níže)${t.cdq} chybí`,
+  'Bod 3 "[sic]" platí':                  `Bod 3 ${t.odq}[sic]${t.cdq} platí`,
+  'Sada 2 "{a, b}" stačí':                `Sada 2 ${t.odq}{a, b}${t.cdq} stačí`,
+  [`Tady je 30 ${t.odq}(korun)${t.cdq}`]: `Tady je 30 ${t.odq}(korun)${t.cdq}`,
+  'Délka 12"(asi)':                       "Délka 12″(asi)",
+  'Monitor 27" (velký)':                  "Monitor 27″ (velký)",
 
   // a single quoted word keeps its punctuation outside
   'Je to "2020"!':      `Je to ${t.odq}2020${t.cdq}!`,
