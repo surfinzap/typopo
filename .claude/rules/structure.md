@@ -42,7 +42,7 @@ gets input it does not expect.
 | `tests/` | mirrors `src/modules/`; `tests/test-utils.js` holds `createTestSuite()` and the test tokens |
 | `tests/integration/typopo.test.js` | every module's set through `fixTypos()`, for every locale, against source, CJS and UMD |
 | `tests/idempotency.test.js` | the same sets, run twice |
-| `tests/debug/` | `npm run debug`, `debug:dq`, `debug:regex`: harnesses for one input |
+| `tests/debug/` | `npm run debug`, `debug:quotes`, `debug:regex`: harnesses for one input |
 | `dist/` | build output, **committed**. Never edit; change `src/` and rebuild. The pre-commit hook rebuilds and stages it |
 | `index.d.ts` | public types, hand-written |
 | `CHANGELOG.md` | one line per fix or feature, under the current version |

@@ -20,7 +20,7 @@
 		"lint:fix": "eslint src/ --fix",
 		"format": "prettier --write src/ tests/",
 		"debug": "node tests/debug/debug-typopo.js",
-		"debug:dq": "node tests/debug/debug-double-quotes.js",
+		"debug:quotes": "node tests/debug/debug-quotes.js",
 		"debug:regex": "node tests/debug/debug-regex.js",
 		"prepare": "husky"
 	},

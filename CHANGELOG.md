@@ -5,7 +5,6 @@
 
 TBD 
 - write docs 
-- remove test\tools from the production code
 - revisit jsdocs for new files
 - skills/rules 
 
