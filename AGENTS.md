@@ -23,6 +23,7 @@ what you are about to do, not all of them.
 | --- | --- |
 | `typopo-implement` | fixing a bug or adding a feature. Reads the rules above, stops for the owner's pick before implementing, and stops before committing |
 | `typopo-update-dependencies` | bumping npm packages. On the current branch: a green baseline, minor and patch bumps, the full verification, a review of the rebuilt `dist/`, then majors one at a time. Stops before committing |
+| `typopo-release-notes` | shaping the current version's CHANGELOG section before a release: drops edge cases, groups the fixes, an en-us and a cs example per item, then a summary. Stops for the owner's pick on the triage and before committing |
 
 ## Gotchas
 

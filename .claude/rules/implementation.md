@@ -17,7 +17,10 @@
 5. **Tests:** a unit case and a pipeline case. See *Writing tests* below.
 6. **CHANGELOG:** a line in the current version under 🐛 Fixes, ✨ New features
    or 🔨 Maintenance. Show the input, the old output and the new output with a
-   cs or de-ch example, as the existing lines do.
+   cs or de-ch example, and the limits of the fix. This is raw material:
+   before a release, `typopo-release-notes` reshapes the whole section into
+   short items with en-us and cs examples, so a released section looks
+   different from these lines.
 7. **README:** check whether the change makes `README.md` untrue or
    incomplete. See *When the README changes* below. Most fixes do not touch it.
 8. **Verify** per `verification.md`. That includes checking the agent
