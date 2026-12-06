@@ -6,15 +6,18 @@ import {
   identifyInWordContractions,
   identifyContractedYears,
   identifyModifierApostrophe,
-  identifySinglePrimes,
   identifyResidualApostrophes,
-  placeLocaleInnerQuotes,
+} from "../../src/modules/punctuation/quotes/apostrophes.js";
+import {
+  identifySinglePrimes,
   removeExtraSpaceAroundSinglePrime,
-} from "../../src/modules/punctuation/single-quotes.js";
+} from "../../src/modules/punctuation/quotes/primes.js";
+import { placeLocaleInnerQuotes } from "../../src/modules/punctuation/quotes/placement.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
-import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
+import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
 
 const identifyContractedAndModuleSet = {
   "rock 'n' roll":   "rock ’n’ roll",

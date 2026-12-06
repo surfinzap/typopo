@@ -1,7 +1,14 @@
-import { base } from "../../const.js";
-import { m } from "../../markers.js";
-import { placeLocaleQuotes, removeExtraSpaceBefore } from "./quotes/shared.js";
-import { looksClosing, looksOpening, openingBefore } from "./quotes/shapes.js";
+import { base } from "../../../const.js";
+import { m } from "../../../markers.js";
+import { looksClosing, looksOpening } from "./shapes.js";
+
+/*
+  Single marks that are not quotes: apostrophes.
+
+  Before pairing (step [2] of fixQuotes), contractions and the modifier letter
+  apostrophe are identified, so pairing never sees them. After pairing
+  (step [5]), every single mark still left becomes an apostrophe.
+*/
 
 /**
   Identify ’n’ contractions as apostrophes
@@ -104,7 +111,7 @@ export function identifyContractedBeginnings(string) {
 
   Implementation note
   Each paragraph is scanned on its own. A mark's role is read from its
-  neighbours, see opening and closing in ./quotes/shapes.js. In-word marks
+  neighbours, see opening and closing in ./shapes.js. In-word marks
   (It's) are neither.
 
   @param {string} string: input text for identification
@@ -270,7 +277,7 @@ export function identifyInWordContractions(string) {
   Any other contracted year, INCHEBA '89, is left to pairing: if a mark later
   on the line closes it, it is a quote ('90 bottles' → ‘90 bottles’); if not,
   it is unpaired and degrades to an apostrophe (INCHEBA ’89).
-  See Single marks need evidence to close in ./quotes/pairing.js.
+  See Single marks need evidence to close in ./pairing.js.
 
   Exceptions
   12 '45″ // when there is a wrongly spaced feet
@@ -342,57 +349,6 @@ export function identifyModifierApostrophe(string) {
 //
 
 /**
-  Identify feet and arcminutes following a 1–3 numbers
-
-  Example
-  12' 45″ → 
-  12′ 45″
-
-  A mark that closes a one-word quote is not a prime, e.g. '2', '12', '2.0'
-  or '3,14': the word starts with an opening mark, where a quote may open,
-  and runs to the mark without a space or another quote mark. It is left for
-  pairing, which picks the glyphs by depth.
-
-  A mark with a space before it and a letter or an opening bracket right after
-  it is not a prime either, e.g. 30 'bucks or 30 '(bucks): a prime goes with
-  the number before it, never glued to the next word, so the mark opens a
-  quote. It is left for pairing too.
-
-  Single-quotes module impact
-  Function falsely identifies feet, where we are expecting quotes, e.g.
-  'Konference 2020' in quotes →
-  ‘Konference 2020’ in quotes
-  → pairing takes it back, see Misread primes in ./quotes/pairing.js
-
-  Implementation note
-  We’re not using base.singleQuoteAdepts variable as commas and low-positioned quotes are ommited
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified single primes as a temporary variable string, e.g. ${m.singlePrime}
-*/
-const singleQuoteMarkClass = singleQuoteMarks.join("");
-
-// prettier-ignore
-const closesOneWordQuote =
-  `(?<!${openingBefore(`${base.singleQuoteAdepts}|,`)}` +
-  `(?:${base.singleQuoteAdepts}|,)` +
-  `[^${base.spaces}${singleQuoteMarkClass}]*)`;
-
-const primeMark = "['‘’‛′]";
-
-export function identifySinglePrimes(string) {
-  return string.replace(
-    new RegExp(
-      `${closesOneWordQuote}(\\d)(?:( )(?!${primeMark}[\\p{L}${base.openingBrackets}])|())${primeMark}`,
-      "gu"
-    ),
-    `$1$2${m.singlePrime}`
-  );
-}
-
-//
-
-/**
   Identify residual apostrophes
 
   Finds remaining single quote adepts and changes them to apostrophes.
@@ -416,49 +372,4 @@ export function identifyResidualApostrophes(string) {
     ),
       `${m.apos}`
   );
-}
-
-//
-
-/**
-  Remove extra space around a single prime
-
-  Example
-  12 ′ 45″ →
-  12′ 45″
-
-
-  Assumptions and Limitations
-  The functions runs after all single quotes and single primes have been identified. 
-
-
-  @param {string} string: input text for identification
-  @returns {string} output with adjusted spacing around single quotes and single primes
-*/
-export function removeExtraSpaceAroundSinglePrime(string) {
-  return removeExtraSpaceBefore(string, base.singlePrime);
-}
-
-//
-
-/**
-  Replace all identified punctuation with appropriate punctuation in given language
-
-  Context
-  In single-quotes module, we first identify single quote and single prime adepts, and then we  replace them temporarily with labels as “${m.singlePrime}”. 
-  This is the function in the sequence to swap temporary labels to desired quotes.
-  
-
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} an output with locale-specific inner quotes and single primes
-*/
-export function placeLocaleInnerQuotes(string, locale) {
-  return placeLocaleQuotes(string, [
-    { pattern: m.singlePrime, replacement: base.singlePrime },
-    { pattern: m.apos, replacement: base.apostrophe },
-    { pattern: m.mla, replacement: base.modifierLetterApostrophe },
-    { pattern: m.oiq, replacement: locale.openingInnerQuote },
-    { pattern: m.ciq, replacement: locale.closingInnerQuote },
-  ]);
 }

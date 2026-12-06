@@ -8,7 +8,7 @@
     identifyDoublePrimes)
   - inside pairing, only to break ties: pairMarks in ./pairing.js
   - after pairing, to sort the leftovers: pairMisreadPrimes in ./pairing.js,
-    the unpaired double quote rules in ../double-quotes.js
+    the unpaired double quote rules in ./leftovers.js
   They all read the neighbours with the groups below. Where a rule needs a
   different reading, it is listed under Exceptions, with the reason.
 

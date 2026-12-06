@@ -1,20 +1,23 @@
 import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
-  identifyDoublePrimes,
-  identifyUnpairedOpeningDoubleQuote,
-  identifyUnpairedClosingDoubleQuote,
-  removeUnidentifiedDoubleQuote,
-  placeLocaleOuterQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeOpeningOuterQuote,
   addSpaceAfterClosingOuterQuote,
   fixDirectSpeechIntro,
-} from "../../src/modules/punctuation/double-quotes.js";
+} from "../../src/modules/punctuation/quotes/surroundings.js";
+import { identifyDoublePrimes } from "../../src/modules/punctuation/quotes/primes.js";
+import {
+  identifyUnpairedOpeningDoubleQuote,
+  identifyUnpairedClosingDoubleQuote,
+  removeUnidentifiedDoubleQuote,
+} from "../../src/modules/punctuation/quotes/leftovers.js";
+import { placeLocaleOuterQuotes } from "../../src/modules/punctuation/quotes/placement.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { m } from "../../src/markers.js";
-import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
+import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
 
 const doubleQuotesFalsePositives = {
   "č., s., fol., str.,":                       "č., s., fol., str.,",

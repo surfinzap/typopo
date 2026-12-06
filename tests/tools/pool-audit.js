@@ -49,10 +49,12 @@ import {
   identifyContractedEnds,
   identifyContractedYears,
   identifyInWordContractions,
-  identifySinglePrimes,
   identifyModifierApostrophe,
-} from "../../src/modules/punctuation/single-quotes.js";
-import { identifyDoublePrimes } from "../../src/modules/punctuation/double-quotes.js";
+} from "../../src/modules/punctuation/quotes/apostrophes.js";
+import {
+  identifyDoublePrimes,
+  identifySinglePrimes,
+} from "../../src/modules/punctuation/quotes/primes.js";
 import { pairQuoteTokens, OPEN, CLOSE } from "../../src/modules/punctuation/quotes/pairing.js";
 import { quoteAdepts, scanQuoteTokens } from "../../src/modules/punctuation/quotes/scanner.js";
 import { flattenCorpus } from "./quote-corpus.js";

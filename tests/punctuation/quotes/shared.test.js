@@ -1,7 +1,7 @@
 import {
   fixQuotedSentencePunctuation,
   fixQuotedWordPunctuation,
-} from "../../../src/modules/punctuation/quotes/shared.js";
+} from "../../../src/modules/punctuation/quotes/surroundings.js";
 import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 import { createTestSuite, expandPairVariants, transformTestSet, t, q } from "../../test-utils.js";

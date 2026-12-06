@@ -4,21 +4,21 @@ import Locale from "../../src/locale/locale.js";
 import {
   removeExtraPunctuationBeforeQuotes,
   removeExtraPunctuationAfterQuotes,
-  identifyDoublePrimes,
-  identifyUnpairedOpeningDoubleQuote,
-  identifyUnpairedClosingDoubleQuote,
-  removeUnidentifiedDoubleQuote,
-  placeLocaleOuterQuotes,
   removeExtraSpacesAroundQuotes,
   addSpaceBeforeOpeningOuterQuote,
   addSpaceAfterClosingOuterQuote,
   fixDirectSpeechIntro,
-} from "../../src/modules/punctuation/double-quotes.js";
-import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
-import {
   fixQuotedWordPunctuation,
   fixQuotedSentencePunctuation,
-} from "../../src/modules/punctuation/quotes/shared.js";
+} from "../../src/modules/punctuation/quotes/surroundings.js";
+import { identifyDoublePrimes } from "../../src/modules/punctuation/quotes/primes.js";
+import {
+  identifyUnpairedOpeningDoubleQuote,
+  identifyUnpairedClosingDoubleQuote,
+  removeUnidentifiedDoubleQuote,
+} from "../../src/modules/punctuation/quotes/leftovers.js";
+import { placeLocaleOuterQuotes } from "../../src/modules/punctuation/quotes/placement.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
 
 function doubleQuotePair(locale) {
   return { open: locale.openingOuterQuote, close: locale.closingOuterQuote };
