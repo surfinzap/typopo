@@ -78,6 +78,13 @@ export function removeSpaceBeforeSentencePausePunctuation(string) {
   Something (… ) something else → Something (…) something else
   5 ° → 5°
 
+  Exclusion: a period that starts a name or a dotfile keeps its space, when
+  the word after it is all lowercase or all caps (2+ letters):
+  a .NET project → a .NET project
+  This is .htaccess. → This is .htaccess.
+  A capitalised word is taken for a misplaced space and fixed:
+  Konec .Začátek → Konec.Začátek (a space is added after it later)
+
   @param {string} string — input text for identification
   @returns {string} — output with removed spaces before terminal punctuation
 */
@@ -87,8 +94,13 @@ export function removeSpaceBeforeTerminalPunctuation(string) {
     new RegExp(
       `([^${base.openingBrackets}])` +
       `([${base.spaces}])` +
-      `([${base.terminalPunctuation}${base.closingBrackets}${base.degree}])`,
-      "g"
+      `([${base.terminalPunctuation}${base.closingBrackets}${base.degree}])` +
+      `(?!` +
+        `(?<=\\.)` +
+        `(?:[\\p{Ll}]+|[\\p{Lu}]{2,})` +
+        `(?![\\p{L}])` +
+      `)`,
+      "gu"
     ),
     `$1$3`
   );

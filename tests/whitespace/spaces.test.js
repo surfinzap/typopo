@@ -139,6 +139,9 @@ const spacesBeforeTerminalPunctuationSet = {
   "5 °":                                 "5°",
   // false positives
   "Sentence ended. …and we were there.": "Sentence ended. …and we were there.",
+  "Build it in .NET today":              "Build it in .NET today",
+  "Edit the .gitignore file":            "Edit the .gitignore file",
+  "Edit the .htaccess.":                 "Edit the .htaccess.",
 
   // false positives, keep space in empty bracket set
   "[ ]": "[ ]",
@@ -152,6 +155,20 @@ createTestSuite(
   spacesBeforeTerminalPunctuationSet,
   removeSpaceBeforeTerminalPunctuation,
   {},
+  fixSpaces,
+  supportedLocales
+);
+
+// a misplaced space before a period, fixed by removing it and adding one after
+const spaceOnWrongSideOfPeriodSet = {
+  "One sentence ended .Another started.": "One sentence ended. Another started.",
+};
+
+createTestSuite(
+  "Move a space from before a period to after it",
+  {},
+  null,
+  spaceOnWrongSideOfPeriodSet,
   fixSpaces,
   supportedLocales
 );
@@ -374,6 +391,7 @@ export const spacesSet = {
   ...removeSpacesAtParagraphBeginningSet,
   ...spacesBeforeSentencePauseSet,
   ...spacesBeforeTerminalPunctuationSet,
+  ...spaceOnWrongSideOfPeriodSet,
   // ...ordinalIndicator has unit tests only
   ...spacesAfterOpeningBracketsSet,
   ...spacesAfterTerminalPunctuationSet,

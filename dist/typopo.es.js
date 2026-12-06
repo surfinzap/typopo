@@ -484,7 +484,7 @@ function he(t) {
 	return t.replace(RegExp(`([${e.spaces}])([${e.sentencePausePunctuation}])([^\\-\\)]|$)`, "g"), "$2$3");
 }
 function ge(t) {
-	return t.replace(RegExp(`([^${e.openingBrackets}])([${e.spaces}])([${e.terminalPunctuation}${e.closingBrackets}${e.degree}])`, "g"), "$1$3");
+	return t.replace(RegExp(`([^${e.openingBrackets}])([${e.spaces}])([${e.terminalPunctuation}${e.closingBrackets}${e.degree}])(?!(?<=\\.)(?:[\\p{Ll}]+|[\\p{Lu}]{2,})(?![\\p{L}]))`, "gu"), "$1$3");
 }
 function _e(t, n) {
 	return t.replace(RegExp(`(\\d)([${e.spaces}]?)(${n.ordinalIndicator})([${e.spaces}]|\\b)`, "g"), "$1$3$4");
