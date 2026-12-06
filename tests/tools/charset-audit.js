@@ -50,9 +50,12 @@ export const EXPECTED_PATH = resolve(here, "charset-expected.json");
 */
 export const AUDITED_FILES = [
   "src/const.js",
-  "tests/punctuation/double-quotes.test.js",
-  "tests/punctuation/single-quotes.test.js",
-  "tests/punctuation/quotes/shared.test.js",
+  "tests/punctuation/quotes/apostrophes.test.js",
+  "tests/punctuation/quotes/helpers.js",
+  "tests/punctuation/quotes/leftovers.test.js",
+  "tests/punctuation/quotes/pairs.test.js",
+  "tests/punctuation/quotes/primes.test.js",
+  "tests/punctuation/quotes/surroundings.test.js",
   "tests/integration/typopo.test.js",
 ];
 

@@ -6,11 +6,14 @@ import { describe, expect, it } from "vitest";
 import { supportedLocales } from "../../src/locale/locale.js";
 import { fixTypos } from "../../src/typopo.js";
 import { dashSet } from "../punctuation/dash.test.js";
-import { doubleQuotesSet, transformDoubleQuoteSet } from "../punctuation/double-quotes.test.js";
 import { ellipsisSet } from "../punctuation/ellipsis.test.js";
 import { periodSet } from "../punctuation/period.test.js";
-import { quotesSet } from "../punctuation/quotes/shared.test.js";
-import { singleQuotesSet } from "../punctuation/single-quotes.test.js";
+import { apostrophesSet } from "../punctuation/quotes/apostrophes.test.js";
+import { transformDoubleQuoteSet } from "../punctuation/quotes/helpers.js";
+import { leftoversSet } from "../punctuation/quotes/leftovers.test.js";
+import { pairsSet } from "../punctuation/quotes/pairs.test.js";
+import { primesSet } from "../punctuation/quotes/primes.test.js";
+import { surroundingsSet } from "../punctuation/quotes/surroundings.test.js";
 import { exponentSet } from "../symbols/exponents.test.js";
 import { marksSet } from "../symbols/marks.test.js";
 import { multiplicationSignSet } from "../symbols/multiplication-sign.test.js";
@@ -137,9 +140,10 @@ const falsePositives = {
 
 export function getQuoteTestModules(localeName) {
   return {
-    ...transformDoubleQuoteSet(doubleQuotesSet, localeName),
-    ...transformTestSet(singleQuotesSet, localeName),
-    ...transformTestSet(quotesSet, localeName),
+    ...transformDoubleQuoteSet(
+      { ...apostrophesSet, ...primesSet, ...pairsSet, ...leftoversSet, ...surroundingsSet },
+      localeName
+    ),
   };
 }
 

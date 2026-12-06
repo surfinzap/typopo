@@ -1,10 +1,17 @@
 import {
-  fixQuotedSentencePunctuation,
+  removeExtraPunctuationBeforeQuotes,
+  removeExtraPunctuationAfterQuotes,
+  removeExtraSpacesAroundQuotes,
+  addSpaceBeforeOpeningOuterQuote,
+  addSpaceAfterClosingOuterQuote,
+  fixDirectSpeechIntro,
   fixQuotedWordPunctuation,
+  fixQuotedSentencePunctuation,
 } from "../../../src/modules/punctuation/quotes/surroundings.js";
 import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
-import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 import { createTestSuite, expandPairVariants, transformTestSet, t, q } from "../../test-utils.js";
+import { transformDoubleQuoteSet, expandGroups } from "./helpers.js";
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 
 /*
   Cases here are written once, with q.o / q.c for the quote pair under test, and
@@ -15,7 +22,7 @@ import { createTestSuite, expandPairVariants, transformTestSet, t, q } from "../
   See pairVariants in ../../test-utils.js for the full list.
 */
 
-/* The quote pairs for a locale, as ./quotes/shared.js expects them */
+/* The quote pairs for a locale, as ../../../src/modules/punctuation/quotes/surroundings.js expects them */
 function outerPair(localeName) {
   const locale = new Locale(localeName);
   return { open: locale.openingOuterQuote, close: locale.closingOuterQuote };
@@ -328,26 +335,6 @@ const fixQuotedSentencePunctuationCombinationSet = {
   [`${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}${t.coq}.`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
 };
 
-/*
-  Expand each group into the given variants, with the group's own options for each;
-  a group leaves a variant out with `variantName: null`
-*/
-function expandGroups(groups, variantNames) {
-  return Object.assign(
-    {},
-    ...groups.map((group) =>
-      expandPairVariants(
-        group.cases,
-        Object.fromEntries(
-          variantNames
-            .filter((name) => group[name] !== null)
-            .map((name) => [name, group[name] ?? {}])
-        )
-      )
-    )
-  );
-}
-
 const sentenceGroups = Object.values(fixQuotedSentencePunctuationGroups);
 
 const fixQuotedSentencePunctuationModuleSet = {
@@ -407,154 +394,135 @@ supportedLocales.forEach((localeName) => {
 
 //
 
-/*
-  Identify quote pairs
+/* Unit tests only; the pipeline runs these for every kind, see the pipeline cases below */
+const fixDirectSpeechIntroSet = {
+  // Problem Type 1: Using hyphen, en dash, or em dash instead of proper introduction
 
-  Which marks pair up does not depend on the kind typed: a pair typed with
-  double or single marks renders with the outer glyphs at the top level, and
-  with the inner glyphs one level down. So 'a "b" c' gives the same as "a 'b' c"
-  (the typedSwapped variant).
-*/
+  // Hyphen with spaces
+  [`She said - ${t.ooq}Hello${t.coq} - and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said - ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said -${t.ooq}Hello${t.coq} - and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said-${t.ooq}Hello${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-const directSpeech = [`He said${t.directSpeechIntro} ${t.ooq}`, t.coq];
+  // En dash with spaces
+  [`She said – ${t.ooq}Hello${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said – ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said –${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said–${t.ooq}Hello${t.coq} – and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-/* The same frame typed with single marks, for the swapped kinds */
-const directSpeechTyped = {
-  input:    [`He said${t.directSpeechIntro} '`, "'"],
-  expected: directSpeech,
-};
+  // Em dash with spaces
+  [`She said — ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said — ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said —${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said—${t.ooq}Hello${t.coq} — and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-/* Ending the outer quote, the question mark stays outside the inner pair */
-const endsTheOuterQuote = {
-  [`What about ${q.o}name${q.c} and ${q.o}other name${q.c}?`]: `He said${t.directSpeechIntro} ${t.ooq}What about ${t.oiq}name${t.ciq} and ${t.oiq}other name${t.ciq}?${t.coq}`,
-};
+  // Problem Type 2: Combination of proper and wrong direct speech introduction
 
-const identifyQuotePairsGroups = {
-  standalone: {
-    cases: {
-      [`${q.o}quoted material${q.c}`]:                                 `${q.o}quoted material${q.c}`,
-      [`unquoted ${q.o}quoted material${q.c} material`]:               `unquoted ${q.o}quoted material${q.c} material`,
-      [`${q.o}quoted material${q.c} and ${q.o}quoted material${q.c}`]: `${q.o}quoted material${q.c} and ${q.o}quoted material${q.c}`,
-      [`double quotes ${q.o}and single quotes${q.c} within`]:          `double quotes ${q.o}and single quotes${q.c} within`,
+  // Colon/comma + hyphen
+  [`She said: - ${t.ooq}Hello${t.coq} - and left.`]:                      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: -${t.ooq}Hello${t.coq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:- ${t.ooq}Hello${t.coq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:-${t.ooq}Hello${t.coq} - and left.`]:                        `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said${t.directSpeechIntro} - ${t.ooq}Hello${t.coq} - and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-      // single word
-      [`${q.o}word${q.c}`]:                   `${q.o}word${q.c}`,
-      [`${q.o}word${q.c} ${q.o}word${q.c}`]:  `${q.o}word${q.c} ${q.o}word${q.c}`,
-      [`Press ${q.o}N${q.c} to get started`]: `Press ${q.o}N${q.c} to get started`,
-    },
-    typedSwapped: {},
-  },
+  // Colon/comma + en dash
+  [`She said: – ${t.ooq}Hello${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: –${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:– ${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:–${t.ooq}Hello${t.coq} – and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-  inDirectSpeech: {
-    cases: {
-      [`What about ${q.o}word${q.c}, is that good?`]:                            `What about ${q.o}word${q.c}, is that good?`,
-      [`What about ${q.o}word${q.c} ${q.o}word${q.c}, is that good?`]:           `What about ${q.o}word${q.c} ${q.o}word${q.c}, is that good?`,
-      [`What about ${q.o}word word${q.c}, is that good?`]:                       `What about ${q.o}word word,${q.c} is that good?`,
-      [`What about ${q.o}word word${q.c} ${q.o}word word${q.c}, is that good?`]: `What about ${q.o}word word${q.c} ${q.o}word word,${q.c} is that good?`,
-      [`What about ${q.o}name${q.c} and ${q.o}other name${q.c}?`]:               `What about ${q.o}name${q.c} and ${q.o}other name?${q.c}`,
-    },
-    nested:       { frame: directSpeech, overrides: endsTheOuterQuote },
-    nestedTyped:  { frame: directSpeech, overrides: endsTheOuterQuote },
-    typedSwapped: { frame: directSpeechTyped, overrides: endsTheOuterQuote },
-  },
+  // Colon/comma + em dash
+  [`She said: — ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: —${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:— ${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:—${t.ooq}Hello${t.coq} — and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-  inASentence: {
-    cases: {
-      [`there are single ${q.o}quotes with mix’d punctuation,${q.c} you see.`]: `there are single ${q.o}quotes with mix’d punctuation,${q.c} you see.`,
-    },
-    nested:       { frame: [`Within double quotes ${t.ooq}`, t.coq] },
-    nestedTyped:  { frame: [`Within double quotes ${t.ooq}`, t.coq] },
-    typedSwapped: {
-      frame: {
-        input:    ["Within single quotes '", "'"],
-        expected: [`Within single quotes ${t.ooq}`, t.coq],
-      },
-    },
-  },
-};
+  // Problem Type 3: Extra spaces between introduction and quote
 
-/* Nested only: mixed marks, and a frame that is itself corrected */
-const identifyQuotePairsNestedSet = {
-  [`${t.ooq}double quotes 'and single quotes’ within${t.coq}`]: `${t.ooq}double quotes ${t.oiq}and single quotes${t.ciq} within${t.coq}`,
-  [`${t.ooq}double quotes ‚and single quotes' within${t.coq}`]: `${t.ooq}double quotes ${t.oiq}and single quotes${t.ciq} within${t.coq}`,
+  [`She said:${t.ooq}Hello${t.coq} and left.`]:      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said,${t.ooq}Hello${t.coq} and left.`]:      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:  ${t.ooq}Hello${t.coq} and left.`]:    `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:   ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:    ${t.ooq}Hello${t.coq} and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:     ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said,     ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-  [`Let's test this${t.directSpeechIntro} ${t.ooq}however, 'quote this or nottin' rock 'n' roll this will be corrected for 69'ers,' he said${t.coq}`]: `Let’s test this${t.directSpeechIntro} ${t.ooq}however, ${t.oiq}quote this or nottin’ rock ’n’ roll this will be corrected for 69’ers,${t.ciq} he said${t.coq}`,
-};
+  // Combination: wrong intro + extra spaces
+  [`She said: -  ${t.ooq}Hello${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: –   ${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: —    ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-/* Both kinds typed on purpose: depth, not kind, picks the glyphs */
-const identifyQuotePairsCombinationSet = {
-  // each kind outside in turn, in one text
-  [`'one "two" three' and "four 'five' six"`]: `${t.ooq}one ${t.oiq}two${t.ciq} three${t.coq} and ${t.ooq}four ${t.oiq}five${t.ciq} six${t.coq}`,
+  // Multiple spaces around dashes
+  [`She said  -  ${t.ooq}Hello${t.coq}  -  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said  –  ${t.ooq}Hello${t.coq}  –  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said  —  ${t.ooq}Hello${t.coq}  —  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
-  // three levels: the third takes the outer glyphs again, whichever kind starts
-  [`'one "two 'three' four" five'`]: `${t.ooq}one ${t.oiq}two ${t.ooq}three${t.coq} four${t.ciq} five${t.coq}`,
-  [`"one 'two "three" four' five"`]: `${t.ooq}one ${t.oiq}two ${t.ooq}three${t.coq} four${t.ciq} five${t.coq}`,
+  // Edge cases: No ending sentence (quote at end)
+  [`She said - ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
+  [`She said – ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
+  [`She said — ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
 
-  // the same kind nested, typed by someone who doesn't alternate the kinds
-  [`"He said "hello" to me"`]:        `${t.ooq}He said ${t.oiq}hello${t.ciq} to me${t.coq}`,
-  [`'He said 'hello' to me'`]:        `${t.ooq}He said ${t.oiq}hello${t.ciq} to me${t.coq}`,
-  [`"Read "Dune" and "Emma" today"`]: `${t.ooq}Read ${t.oiq}Dune${t.ciq} and ${t.oiq}Emma${t.ciq} today${t.coq}`,
-};
+  // // Varied content between quotes: punctuation, numbers, special chars, etc.
+  [`She said - ${t.ooq}Hello, world!${t.coq} - and left.`]:         `She said${t.directSpeechIntro} ${t.ooq}Hello, world!${t.coq} and left.`,
+  [`She said - ${t.ooq}Hello! How are you?${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello! How are you?${t.coq} and left.`,
+  // [`She said – ${t.ooq}It${t.apos}s 12″ × 12″.${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}It${t.apos}s 12″ × 12″.${t.coq} and left.`,
+  [`She said — ${t.ooq}Numbers: 123, 456.78…${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Numbers: 123, 456.78…${t.coq} and left.`,
 
-/*
-  A double mark left unpaired inside a pair is a stray: it is removed, and two
-  commas become one. A stray single mark stays, as it may be an apostrophe.
-*/
-const identifyQuotePairsStraySet = {
-  [`'He said "hello' and left`]:       `${t.ooq}He said hello${t.coq} and left`,
-  [`'He said hello" and left'`]:       `${t.ooq}He said hello and left${t.coq}`,
-  [`'He said " hello' and left`]:      `${t.ooq}He said hello${t.coq} and left`,
-  [`"She said 'Stop "now' and left"`]: `${t.ooq}She said ${t.oiq}Stop now${t.ciq} and left${t.coq}`,
-  [`'He said "hello' and 'bye' then`]: `${t.ooq}He said hello${t.coq} and ${t.ooq}bye${t.coq} then`,
-  [`'The "best' "one"`]:               `${t.ooq}The best${t.coq} ${t.ooq}one${t.coq}`,
-  [`'Well,, we think so' she said`]:   `${t.ooq}Well, we think so${t.coq} she said`,
+  [`She said — ${t.ooq}URL: http://example.com/path${t.coq} — and left.`]:                                                                              `She said${t.directSpeechIntro} ${t.ooq}URL: http://example.com/path${t.coq} and left.`,
+  [`She said - ${t.ooq}Email: test@example.com${t.coq} - and left.`]:                                                                                   `She said${t.directSpeechIntro} ${t.ooq}Email: test@example.com${t.coq} and left.`,
+  [`She said – ${t.ooq}Quote with: colon, semicolon; comma, dot.${t.coq} – and left.`]:                                                                 `She said${t.directSpeechIntro} ${t.ooq}Quote with: colon, semicolon; comma, dot.${t.coq} and left.`,
+  [`She said — ${t.ooq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.coq} and left.`,
 
-  // not a stray: a double prime, a single mark, a mark outside any pair
-  [`'It is 5" long' she said`]:  `${t.ooq}It is 5″ long${t.coq} she said`,
-  [`"He said 'hello" and left`]: `${t.ooq}He said ’hello${t.coq} and left`,
-  [`He said "hello and left`]:   `He said ${t.ooq}hello and left`,
-};
+  // Edge cases: Paragraph starts with a quote introduced with a dash
+  [`- ${t.ooq}Hello${t.coq} - she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
+  [`-${t.ooq}Hello${t.coq} - she said.`]:    `${t.ooq}Hello${t.coq} she said.`,
+  [` - ${t.ooq}Hello${t.coq} - she said.`]:  `${t.ooq}Hello${t.coq} she said.`,
+  [`-   ${t.ooq}Hello${t.coq} - she said.`]: `${t.ooq}Hello${t.coq} she said.`,
+  [`– ${t.ooq}Hello${t.coq} – she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
+  [`— ${t.ooq}Hello${t.coq} — she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
 
-/*
-  A double opening that is never closed encloses the rest of its line, so a
-  pair after it takes the inner glyphs. An unclosed single mark does not: it
-  may be an apostrophe.
-*/
-const identifyQuotePairsUnclosedSet = {
-  [`"He said "hello" and left`]:              `${t.ooq}He said ${t.oiq}hello${t.ciq} and left`,
-  [`"He said 'hello' and left`]:              `${t.ooq}He said ${t.oiq}hello${t.ciq} and left`,
-  [`He said "hello "world" bye`]:             `He said ${t.ooq}hello ${t.oiq}world${t.ciq} bye`,
-  [`He said "look at 'this' and 'that' now`]: `He said ${t.ooq}look at ${t.oiq}this${t.ciq} and ${t.oiq}that${t.ciq} now`,
-  [`"Unclosed, then "one" and "two" here`]:   `${t.ooq}Unclosed, then ${t.oiq}one${t.ciq} and ${t.oiq}two${t.ciq} here`,
-  [`"Hey" he said "stop and 'go'`]:           `${t.ooq}Hey${t.coq} he said ${t.ooq}stop and ${t.oiq}go${t.ciq}`,
+  // Edge cases: The following quoted sentence is introduced with a dash
+  [`ends. - ${t.ooq}Hello${t.coq} - she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. -${t.ooq}Hello${t.coq} - she said.`]:    `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends.  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. -   ${t.ooq}Hello${t.coq} - she said.`]: `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. – ${t.ooq}Hello${t.coq} – she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. — ${t.ooq}Hello${t.coq} — she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? - ${t.ooq}Hello${t.coq} - she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? -${t.ooq}Hello${t.coq} - she said.`]:    `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends?  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? -   ${t.ooq}Hello${t.coq} - she said.`]: `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? – ${t.ooq}Hello${t.coq} – she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? — ${t.ooq}Hello${t.coq} — she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! - ${t.ooq}Hello${t.coq} - she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! -${t.ooq}Hello${t.coq} - she said.`]:    `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends!  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! -   ${t.ooq}Hello${t.coq} - she said.`]: `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! – ${t.ooq}Hello${t.coq} – she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! — ${t.ooq}Hello${t.coq} — she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… - ${t.ooq}Hello${t.coq} - she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… -${t.ooq}Hello${t.coq} - she said.`]:    `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends…  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… -   ${t.ooq}Hello${t.coq} - she said.`]: `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… – ${t.ooq}Hello${t.coq} – she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… — ${t.ooq}Hello${t.coq} — she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
 
-  // no level: a stray closing mark, an unclosed single mark
-  [`He said hello" and "world" here`]: `He said hello${t.coq} and ${t.ooq}world${t.coq} here`,
-  [`'He said "hello" and left`]:       `’He said ${t.ooq}hello${t.coq} and left`,
-};
+  // Problem Type 4: the dash before a quote at the start of a paragraph is
+  // removed on any line, as at the start of the text (see Edge cases above)
+  [`Intro\n- ${t.ooq}Hello${t.coq} - she said.`]:   `Intro\n${t.ooq}Hello${t.coq} she said.`,
+  [`Intro\r\n– ${t.ooq}Hello${t.coq} – she said.`]: `Intro\r\n${t.ooq}Hello${t.coq} she said.`,
 
-const identifyQuotePairsModuleSet = {
-  ...expandGroups(Object.values(identifyQuotePairsGroups), [
-    "outer",
-    "typedDouble",
-    "typedSingle",
-    "nested",
-    "nestedTyped",
-    "typedSwapped",
-  ]),
-  ...identifyQuotePairsNestedSet,
-  ...identifyQuotePairsCombinationSet,
-  ...identifyQuotePairsStraySet,
-  ...identifyQuotePairsUnclosedSet,
+  // False positives: Already correct (should not change)
+  [`She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
-    "Identify quote pairs, in the pipeline",
+    "Fix direct speech introduction",
+    transformDoubleQuoteSet(fixDirectSpeechIntroSet, localeName),
+    (text) => fixDirectSpeechIntro(text, new Locale(localeName)),
     {},
     null,
-    transformTestSet(identifyQuotePairsModuleSet, localeName),
-    (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
 });
@@ -566,7 +534,7 @@ supportedLocales.forEach((localeName) => {
 
   Direct speech is a top-level quote, so these run for the outer pair and for
   both kinds typed with plain marks, not nested. The unit tests for
-  fixDirectSpeechIntro stay in ../double-quotes.test.js.
+  fixDirectSpeechIntro are above.
 */
 
 const fixDirectSpeechIntroCases = {
@@ -712,12 +680,76 @@ supportedLocales.forEach((localeName) => {
 
 //
 
+const removeExtraSpacesAroundDoublePrimesSet = {
+  "12′ 45 ″":       "12′ 45″",
+  "3° 5′ 30 ″":     "3° 5′ 30″",
+  "3° 5′ 30 ″ and": "3° 5′ 30″ and",
+};
+
+/* The quote cases run in the pipeline for every kind, see Spacing around quotes below */
+const removeExtraSpacesAroundQuotesSet = {
+  [`${t.ooq} extra space at the beginning${t.coq}`]: `${t.ooq}extra space at the beginning${t.coq}`,
+  [`${t.ooq}extra space at the end ${t.coq}`]:       `${t.ooq}extra space at the end${t.coq}`,
+  [`${t.ooq}Sentence and… ${t.coq}`]:                `${t.ooq}Sentence and…${t.coq}`,
+
+  ...removeExtraSpacesAroundDoublePrimesSet,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Remove extra spaces around quotes and primes",
+    transformDoubleQuoteSet(removeExtraSpacesAroundQuotesSet, localeName),
+    (text) => removeExtraSpacesAroundQuotes(text, new Locale(localeName)),
+    transformDoubleQuoteSet(removeExtraSpacesAroundDoublePrimesSet, localeName),
+    (text) => fixQuotes(text, new Locale(localeName)),
+    localeName
+  );
+});
+
+/* Unit tests only; the pipeline runs these for every kind, see Spacing around quotes below */
+const addSpaceBeforeOpeningOuterQuoteSet = {
+  [`It’s a very ${t.ooq}nice${t.coq} saying.`]:               `It’s a very ${t.ooq}nice${t.coq} saying.`,
+  [`It’s a${t.ooq}nice${t.coq} saying.`]:                     `It’s a ${t.ooq}nice${t.coq} saying.`, //add nbsp;
+  [`An unquoted sentence.${t.ooq}And a quoted one.${t.coq}`]: `An unquoted sentence. ${t.ooq}And a quoted one.${t.coq}`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Add a missing space before a left double quote",
+    transformDoubleQuoteSet(addSpaceBeforeOpeningOuterQuoteSet, localeName),
+    (text) => addSpaceBeforeOpeningOuterQuote(text, new Locale(localeName)),
+    {},
+    null,
+    localeName
+  );
+});
+
+/* Unit tests only; the pipeline runs these for every kind, see Spacing around quotes below */
+const addSpaceAfterClosingOuterQuoteSet = {
+  [`It’s a ${t.ooq}nice${t.coq}saying.`]:                     `It’s a ${t.ooq}nice${t.coq} saying.`,
+  [`${t.ooq}A quoted sentence.${t.coq}And an unquoted one.`]: `${t.ooq}A quoted sentence.${t.coq} And an unquoted one.`,
+  [`${t.ooq}A quoted sentence!${t.coq}And an unquoted one.`]: `${t.ooq}A quoted sentence!${t.coq} And an unquoted one.`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Add a missing space after a right double quote",
+    transformDoubleQuoteSet(addSpaceAfterClosingOuterQuoteSet, localeName),
+    (text) => addSpaceAfterClosingOuterQuote(text, new Locale(localeName)),
+    {},
+    null,
+    localeName
+  );
+});
+
+//
+
 /*
   Spacing around quotes
 
   Remove extra spaces inside the pair, add a missing space before the opening
   and after the closing mark. Top-level variants only. The unit tests, and the
-  double prime cases, stay in ../double-quotes.test.js.
+  double prime cases, are above.
 */
 
 const quoteSpacingCases = {
@@ -766,6 +798,143 @@ supportedLocales.forEach((localeName) => {
 
 //
 
+/* Unit tests only; the pipeline cases follow below */
+const removePunctuationBeforeQuotesUnitSet = {
+  /* extra comma after terminal punctuation, 
+     as it it happens in direct speech */
+  [`${t.ooq}Hey!,${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?,${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.,${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:,${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;,${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,,${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!:${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?:${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.:${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey::${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;:${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,:${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!;${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?;${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.;${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:;${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;;${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,;${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  // false positive
+  [`${t.ooq}Hey!!${t.coq} she said`]: `${t.ooq}Hey!!${t.coq} she said`,
+  [`${t.ooq}Hey?!${t.coq} she said`]: `${t.ooq}Hey?!${t.coq} she said`,
+  [`${t.ooq}Hey.!${t.coq} she said`]: `${t.ooq}Hey.!${t.coq} she said`,
+  [`${t.ooq}Hey:!${t.coq} she said`]: `${t.ooq}Hey:!${t.coq} she said`,
+  [`${t.ooq}Hey;!${t.coq} she said`]: `${t.ooq}Hey;!${t.coq} she said`,
+  [`${t.ooq}Hey,!${t.coq} she said`]: `${t.ooq}Hey,!${t.coq} she said`,
+
+  [`${t.ooq}Hey!?${t.coq} she said`]: `${t.ooq}Hey!?${t.coq} she said`,
+  [`${t.ooq}Hey??${t.coq} she said`]: `${t.ooq}Hey??${t.coq} she said`,
+  [`${t.ooq}Hey.?${t.coq} she said`]: `${t.ooq}Hey.?${t.coq} she said`,
+  [`${t.ooq}Hey:?${t.coq} she said`]: `${t.ooq}Hey:?${t.coq} she said`,
+  [`${t.ooq}Hey;?${t.coq} she said`]: `${t.ooq}Hey;?${t.coq} she said`,
+  [`${t.ooq}Hey,?${t.coq} she said`]: `${t.ooq}Hey,?${t.coq} she said`,
+
+  [`${t.ooq}Hey!.${t.coq} she said`]: `${t.ooq}Hey!.${t.coq} she said`,
+  [`${t.ooq}Hey?.${t.coq} she said`]: `${t.ooq}Hey?.${t.coq} she said`,
+  [`${t.ooq}Hey:.${t.coq} she said`]: `${t.ooq}Hey:.${t.coq} she said`,
+  [`${t.ooq}Hey;.${t.coq} she said`]: `${t.ooq}Hey;.${t.coq} she said`,
+  [`${t.ooq}Hey,.${t.coq} she said`]: `${t.ooq}Hey,.${t.coq} she said`,
+
+  // single quotes, typed or in locale glyphs
+  "'Hey!,' she said":                                 "'Hey!' she said",
+  "'Hey,,' she said":                                 "'Hey,' she said",
+  [`${t.ooq}${t.oiq}Hey!,${t.ciq} she said${t.coq}`]: `${t.ooq}${t.oiq}Hey!${t.ciq} she said${t.coq}`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Remove an extra punctuation before a closing quote",
+    transformDoubleQuoteSet(removePunctuationBeforeQuotesUnitSet, localeName),
+    removeExtraPunctuationBeforeQuotes,
+    {},
+    null,
+    localeName
+  );
+});
+
+/* Unit tests only; the pipeline cases follow below */
+const removePunctuationAfterQuotesUnitSet = {
+  [`${t.ooq}Hey!${t.coq}, she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}, she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}, she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}, she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}, she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}, she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!${t.coq}: she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}: she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}: she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}: she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}: she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}: she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!${t.coq}; she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}; she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}; she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}; she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}; she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}; she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!${t.coq}. she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}. she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}. she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}. she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}. she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}. she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!${t.coq}? she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}? she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}? she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}? she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}? she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}? she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  [`${t.ooq}Hey!${t.coq}! she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}! she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}! she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}! she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}! she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}! she said`]: `${t.ooq}Hey,${t.coq} she said`,
+
+  // single quotes, typed or in locale glyphs
+  "'Hey!', she said":                                           "'Hey!' she said",
+  "'Hey.'. she said":                                           "'Hey.' she said",
+  [`${t.ooq}She said ${t.oiq}Hey!${t.ciq}, and left.${t.coq}`]: `${t.ooq}She said ${t.oiq}Hey!${t.ciq} and left.${t.coq}`,
+
+  // a fragment's own ! or ? stays when the punctuation after it ends the outer quote
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`,
+  [`"She said 'Stop!'."`]:                                           `"She said 'Stop!'."`,
+  [`'He said "Stop!".'`]:                                            `'He said "Stop!".'`,
+  // but a doubled period goes
+  [`"She said 'Stop.'."`]:                                           `"She said 'Stop.'"`,
+
+  // false positive
+  [`Byl to ${t.ooq}Karel IV.${t.coq}, ktery`]: `Byl to ${t.ooq}Karel IV.${t.coq}, ktery`,
+};
+
+supportedLocales.forEach((localeName) => {
+  createTestSuite(
+    "Remove extra punctuation after a closing quote",
+    transformDoubleQuoteSet(removePunctuationAfterQuotesUnitSet, localeName),
+    removeExtraPunctuationAfterQuotes,
+    {},
+    null,
+    localeName
+  );
+});
+
+//
+
 /*
   Remove extra punctuation at a quote
 
@@ -773,7 +942,7 @@ supportedLocales.forEach((localeName) => {
   “Hey!,” she said → “Hey!” she said; “Hey!”, she said → “Hey!” she said.
   A period, colon, semicolon or comma left after that moves out of the quoted
   word (see fixQuotedWordPunctuation above): “Hey.,” → “Hey”.
-  The unit tests stay in ../double-quotes.test.js.
+  The unit tests are above.
 */
 
 const extraPunctuationGroups = {
@@ -927,10 +1096,10 @@ supportedLocales.forEach((localeName) => {
 });
 
 /* Module cases, in t.* tokens, for the integration and idempotency suites */
-export const quotesSet = {
+export const surroundingsSet = {
+  ...removeExtraSpacesAroundDoublePrimesSet,
   ...expandPairVariants(fixQuotedWordPunctuationModuleSet, fixQuotedWordPunctuationModuleVariants),
   ...fixQuotedSentencePunctuationModuleSet,
-  ...identifyQuotePairsModuleSet,
   ...fixDirectSpeechIntroModuleSet,
   ...quoteSpacingModuleSet,
   ...extraPunctuationPipelineSet,

@@ -7,17 +7,12 @@ import {
   identifyContractedYears,
   identifyModifierApostrophe,
   identifyResidualApostrophes,
-} from "../../src/modules/punctuation/quotes/apostrophes.js";
-import {
-  identifySinglePrimes,
-  removeExtraSpaceAroundSinglePrime,
-} from "../../src/modules/punctuation/quotes/primes.js";
-import { placeLocaleInnerQuotes } from "../../src/modules/punctuation/quotes/placement.js";
-import Locale, { supportedLocales } from "../../src/locale/locale.js";
-import { createTestSuite, transformTestSet, t } from "../test-utils.js";
-import { m } from "../../src/markers.js";
-import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
-import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
+} from "../../../src/modules/punctuation/quotes/apostrophes.js";
+import { placeLocaleInnerQuotes } from "../../../src/modules/punctuation/quotes/placement.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
+import { m } from "../../../src/markers.js";
+import { createTestSuite, transformTestSet, t } from "../../test-utils.js";
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 
 const identifyContractedAndModuleSet = {
   "rock 'n' roll":   "rock ’n’ roll",
@@ -291,7 +286,7 @@ supportedLocales.forEach((localeName) => {
 });
 
 /*
-  Module only, not part of singleQuotesSet: fixTypos adds a non-breaking space
+  Module only, not part of apostrophesSet: fixTypos adds a non-breaking space
   after a two-digit number (between 90 and bottles), so the integration run
   would not match.
   The full pipeline is covered by the behaviour snapshot.
@@ -354,90 +349,7 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
-const identifySinglePrimesModuleSet = {
-  "12 ' 45″": "12′ 45″",
-  "12 ‘ 45″": "12′ 45″",
-  "12 ’ 45″": "12′ 45″",
-  "12 ‛ 45″": "12′ 45″",
-  "12 ′ 45″": "12′ 45″",
-  "12 ‛45″":  "12′45″",
-  //this is identified wrongly as 8217, right quotation mark in module tests
-  "12 '45″":  "12′45″",
-
-  // a mark closing a one-word quote is a quote, not a prime
-  "Press '2' to continue":                   `Press ${t.ooq}2${t.coq} to continue`,
-  "Room '12' is free":                       `Room ${t.ooq}12${t.coq} is free`,
-  "Version '2.0' is out":                    `Version ${t.ooq}2.0${t.coq} is out`,
-  "Pi is '3,14' or so":                      `Pi is ${t.ooq}3,14${t.coq} or so`,
-  "Teplota '-5' stupňů":                     `Teplota ${t.ooq}-5${t.coq} stupňů`,
-  "Teplota '+5' stupňů":                     `Teplota ${t.ooq}+5${t.coq} stupňů`,
-  "Measure '12' and '14'":                   `Measure ${t.ooq}12${t.coq} and ${t.ooq}14${t.coq}`,
-  "(Press '2')":                             `(Press ${t.ooq}2${t.coq})`,
-  // glued to the word before by a hyphen or a comma, as after a space
-  "Řekl-'89' včera":                         `Řekl${t.directSpeechIntro} ${t.ooq}89${t.coq} včera`,
-  "Řekl,'89' včera":                         `Řekl${t.directSpeechIntro} ${t.ooq}89${t.coq} včera`,
-  [`${t.ooq}Press '2' to continue${t.coq}`]: `${t.ooq}Press ${t.oiq}2${t.ciq} to continue${t.coq}`,
-  [`${t.ooq}Measure '12' and '14'${t.coq}`]: `${t.ooq}Measure ${t.oiq}12${t.ciq} and ${t.oiq}14${t.ciq}${t.coq}`,
-  // the quoted part has more than one word, so these stay primes
-  "In '89, he was 6' tall":                  `In ${t.apos}89, he was 6′ tall`,
-  "Boards '6' and 8' long":                  `Boards ${t.ooq}6${t.coq} and 8′ long`,
-  // a space before the mark and a letter after it: it opens a quote, not a prime
-  "It was 6 'tall":                          `It was 6 ${t.apos}tall`,
-  "He said 'here are 30 'bucks'":            `He said ${t.apos}here are 30 ${t.ooq}bucks${t.coq}`,
-  "\"He said 'here are 30 'bucks'":          `${t.ooq}He said ${t.apos}here are 30 ${t.oiq}bucks${t.ciq}`,
-  "\"He said 'here are 30 'bucks":           `${t.ooq}He said ${t.apos}here are 30 ${t.apos}bucks`,
-  "Tady je 30 '(korun)'":                    `Tady je 30 ${t.ooq}(korun)${t.coq}`,
-  "Tady je 30 '[korun]'":                    `Tady je 30 ${t.ooq}[korun]${t.coq}`,
-  "\"Tady je 30 '(korun)' navíc\"":          `${t.ooq}Tady je 30 ${t.oiq}(korun)${t.ciq} navíc${t.coq}`,
-  // a prime with the space after it stays a prime
-  "\"He said 'here are 30' bucks'":          `${t.ooq}He said ${t.oiq}here are 30′ bucks${t.ciq}`,
-};
-
-const identifySinglePrimesUnitSet = {
-  "12' 45″":  "12′ 45″",
-  "12‘ 45″":  "12′ 45″",
-  "12’ 45″":  "12′ 45″",
-  "12‛ 45″":  "12′ 45″",
-  "12′ 45″":  "12′ 45″",
-  "12 ′ 45″": "12 ′ 45″",
-  "12'45″":   "12′45″",
-  "12 '45″":  "12 ′45″",
-
-  // a mark closing a one-word quote is left for pairing
-  "'2'":            "'2'",
-  "x '12'":         "x '12'",
-  "x '2.0'":        "x '2.0'",
-  "x '3,14'":       "x '3,14'",
-  "x ‚12‘":         "x ‚12‘",
-  "x (‘12’)":       "x (‘12’)",
-  "x-'12'":         "x-'12'",
-  "x,'12'":         "x,'12'",
-  "x „‚12‘“":       "x „‚12‘“",
-  // not one word, or glued to a word: still a prime
-  "'1 and 2'":      "'1 and 2′",
-  "'89 or 6'":      "'89 or 6′",
-  "a'2'":           "a'2′",
-  "x 6'":           "x 6′",
-  // a space before the mark and a letter after it: left for pairing
-  "x 30 'bucks'":   "x 30 'bucks'",
-  "x 6 ‘tall":      "x 6 ‘tall",
-  "x 6 ′tall":      "x 6 ′tall",
-  // or an opening bracket after it
-  "x 30 '(bucks)'": "x 30 '(bucks)'",
-  "x 30 '[bucks]'": "x 30 '[bucks]'",
-  "x 6'(tall)":     "x 6′(tall)",
-};
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Identify feet and arcminutes following a 1–3 numbers",
-    transformTestSet(identifySinglePrimesUnitSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifySinglePrimes(text), new Locale(localeName)),
-    transformTestSet(identifySinglePrimesModuleSet, localeName),
-    (text) => fixQuotes(text, new Locale(localeName)),
-    localeName
-  );
-});
+//
 
 const leftoverOpeningSingleMarkModuleSet = {
   // a single mark left unpaired becomes an apostrophe, whichever way it faces
@@ -511,70 +423,7 @@ const leftoverClosingSingleMarkUnitSet = {
   "3000› ":                   `3000’ `,
 };
 
-const misreadSinglePrimeModuleSet = {
-  [`He said${t.directSpeechIntro} ${t.ooq}What about 'Localhost 3000', is that good?${t.coq}`]: `He said${t.directSpeechIntro} ${t.ooq}What about ${t.oiq}Localhost 3000,${t.ciq} is that good?${t.coq}`,
-
-  [`He said${t.directSpeechIntro} ${t.ooq}Here are 30 'bucks'${t.coq}`]: `He said${t.directSpeechIntro} ${t.ooq}Here are 30 ${t.oiq}bucks${t.ciq}${t.coq}`,
-
-  // the rebuilt pair takes its glyphs from the depth, as any other pair
-  "He sold 'Konference 2020' today":                          `He sold ${t.ooq}Konference 2020${t.coq} today`,
-  "Here are 30 'bucks'":                                      `Here are 30 ${t.ooq}bucks${t.coq}`,
-  "Here are 30 'big bucks' and 5' rope":                      `Here are 30 ${t.ooq}big bucks${t.coq} and 5′ rope`,
-  "What about 'Localhost 3000', is that good?":               `What about ${t.ooq}Localhost 3000,${t.coq} is that good?`,
-  [`${t.ooq}I sold 'Konference 2020' today${t.coq}`]:         `${t.ooq}I sold ${t.oiq}Konference 2020${t.ciq} today${t.coq}`,
-  // a pair inside the rebuilt one goes one level deeper
-  "He sold 'Konference \"Praha\" 2020' today":                `He sold ${t.ooq}Konference ${t.oiq}Praha${t.ciq} 2020${t.coq} today`,
-  [`${t.ooq}I sold 'Konference "Praha" 2020' today${t.coq}`]: `${t.ooq}I sold ${t.oiq}Konference ${t.ooq}Praha${t.coq} 2020${t.ciq} today${t.coq}`,
-  // at the start of a later line, as at the start of the text: a line is a paragraph
-  "'Konference 2020' is today":                               `${t.ooq}Konference 2020${t.coq} is today`,
-  "Intro\n'Konference 2020' is today":                        `Intro\n${t.ooq}Konference 2020${t.coq} is today`,
-  "Intro\n'Konference 2020'":                                 `Intro\n${t.ooq}Konference 2020${t.coq}`,
-  "Intro\n\"I sold 'Konference 2020' today\"":                `Intro\n${t.ooq}I sold ${t.oiq}Konference 2020${t.ciq} today${t.coq}`,
-  // right after an opening double quote or a bracket
-  "\"'Konference 2020' is today\"":                           `${t.ooq}${t.oiq}Konference 2020${t.ciq} is today${t.coq}`,
-  "('Konference 2020')":                                      `(${t.ooq}Konference 2020${t.coq})`,
-  "['Konference 2020']":                                      `[${t.ooq}Konference 2020${t.coq}]`,
-  "{'Konference 2020'}":                                      `{${t.ooq}Konference 2020${t.coq}}`,
-  "\"('Konference 2020')\"":                                  `${t.ooq}(${t.oiq}Konference 2020${t.ciq})${t.coq}`,
-  // glued to the word before by a hyphen or a comma, as after a space
-  "Řekl-'ahoj 2020' včera":                                   `Řekl${t.directSpeechIntro} ${t.ooq}ahoj 2020${t.coq} včera`,
-  "Řekl,'ahoj 2020' včera":                                   `Řekl${t.directSpeechIntro} ${t.ooq}ahoj 2020${t.coq} včera`,
-  // a comma or a dash before a mark that is followed by punctuation ends the quote
-  "Řekl 'ano,') včera":                                       `Řekl ${t.ooq}ano${t.coq},) včera`,
-  "Řekl 'slovo –'. včera":                                    `Řekl ${t.ooq}slovo –${t.coq}. včera`,
-};
-
-// raw marks around a prime marker, as identifyQuotePairs sees them
-const misreadSinglePrimeUnitSet = {
-  [`'word${m.singlePrime}`]: `${m.ooq}word${m.coq}`,
-  [`${m.singlePrime}word'`]: `${m.ooq}word${m.coq}`,
-
-  // depth: inside a pair, after a closed pair, after an unclosed double opening, on a new line
-  [`"a 'word${m.singlePrime} b"`]:   `${m.ooq}a ${m.oiq}word${m.ciq} b${m.coq}`,
-  [`"a" 'word${m.singlePrime}`]:     `${m.ooq}a${m.coq} ${m.ooq}word${m.coq}`,
-  [`"a 'word${m.singlePrime}`]:      `"a ${m.oiq}word${m.ciq}`,
-  [`"a\nx 'word${m.singlePrime}`]:   `"a\nx ${m.ooq}word${m.coq}`,
-  // a mark at the start of a later line opens, as at the start of the text
-  [`a\n'word${m.singlePrime}`]:      `a\n${m.ooq}word${m.coq}`,
-  [`a\r\n'word${m.singlePrime}`]:    `a\r\n${m.ooq}word${m.coq}`,
-  // a pair inside the rebuilt one goes one level deeper
-  [`'a "b" 2020${m.singlePrime}`]:   `${m.ooq}a ${m.oiq}b${m.ciq} 2020${m.coq}`,
-  // a rebuilt pair never crosses a pair: the prime stays a prime
-  [`'a "b 2020${m.singlePrime} c"`]: `'a ${m.ooq}b 2020${m.singlePrime} c${m.coq}`,
-  // no leftover mark beside it: a prime
-  [`6${m.singlePrime} tall`]:        `6${m.singlePrime} tall`,
-};
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Pair a misread single prime with a single quote",
-    transformTestSet(misreadSinglePrimeUnitSet, localeName),
-    (text) => identifyQuotePairs(text),
-    transformTestSet(misreadSinglePrimeModuleSet, localeName),
-    (text) => fixQuotes(text, new Locale(localeName)),
-    localeName
-  );
-});
+//
 
 const identifyResidualApostrophesSet = {
   "Hers'": "Hers’",
@@ -606,23 +455,7 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
-const removeExtraSpaceAroundSinglePrimeSet = {
-  "12 ′ 45″": "12′ 45″",
-  "12 ′45″":  "12′45″",
-};
-
-supportedLocales.forEach((localeName) => {
-  createTestSuite(
-    "Remove extra space around a single prime",
-    transformTestSet(removeExtraSpaceAroundSinglePrimeSet, localeName),
-    (text) => removeExtraSpaceAroundSinglePrime(text),
-    {},
-    (text) => fixQuotes(text, new Locale(localeName)),
-    localeName
-  );
-});
-
-export const singleQuotesSet = {
+export const apostrophesSet = {
   ...identifyContractedAndModuleSet,
   ...identifyContractedBeginningsSet,
   ...identifyContractedBeginningsFalsePositivesModuleSet,
@@ -631,12 +464,9 @@ export const singleQuotesSet = {
   ...identifyInWordContractionsSet,
   ...identifyContractedYearsModuleSet,
   ...identifyModifierApostropheModuleSet,
-  ...identifySinglePrimesModuleSet,
   ...leftoverOpeningSingleMarkModuleSet,
   ...leftoverClosingSingleMarkModuleSet,
-  ...misreadSinglePrimeModuleSet,
   ...identifyResidualApostrophesSet,
-  ...removeExtraSpaceAroundSinglePrimeSet,
 
   // a word-final modifier letter apostrophe (jesʼ) is kept out of pairing, see identifyModifierApostrophe.
   // typed as a plain ' instead, nothing tells it from a closing quote and it closes the pair early
