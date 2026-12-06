@@ -12,8 +12,8 @@ argument-hint: [the input, today's output and the expected output, or a task fil
 # Implement
 
 Fix a bug or add a feature in typopo. The rule files are the authority: read
-`.claude/rules/implementation.md` and `.claude/rules/verification.md` now, and
-follow them rather than this summary.
+`.claude/rules/implementation.md`, `.claude/rules/verification.md` and
+`.claude/rules/structure.md` now, and follow them rather than this summary.
 
 ## 1. Reproduce
 
@@ -50,6 +50,7 @@ Once, at the end:
 - files changed
 - the table of inputs, old output and new output (cs or de-ch)
 - which checks passed, with the test counts, and any snapshot difference
+- which agent instruction files you checked or updated (`structure.md` map)
 - the suggested commit message: one imperative line, the first sentence of
   the CHANGELOG line
 

@@ -18,10 +18,10 @@
 6. **CHANGELOG:** a line in the current version under 🐛 Fixes, ✨ New features
    or 🔨 Maintenance. Show the input, the old output and the new output with a
    cs or de-ch example, as the existing lines do.
-7. **Verify** per `verification.md`.
+7. **Verify** per `verification.md`. That includes checking the agent
+   instructions that `structure.md` maps to the files you changed.
 8. **Suggest a commit message** at the end: one imperative line, the first
    sentence of the CHANGELOG line, e.g. `Fix a quoted number with a sign`.
-   Never stage or commit unless asked.
 
 ## Writing tests
 
@@ -59,4 +59,5 @@ like ASCII on screen.
 
 The marker allocation lives in the header of `src/markers.js`; read it there.
 A freed code point stays free and is not renumbered (U+E105, U+E106, U+E10C).
-Test tokens use U+E000–U+E0FF (`tests/test-utils.js`).
+Test tokens use U+E000–U+E0FF (`tests/test-utils.js`). Where new code goes and
+what it must be registered in: `structure.md`.
