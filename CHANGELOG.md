@@ -3,9 +3,8 @@
 
 ## 3.2.0 // 2026 
 
-TBD 
-- write docs 
-- revisit jsdocs for new files
+TBD Changelog
+tbd: cs, "Řekl 'ahoj' v '89, měřil 6' 2"." gives „Řekl ‚ahoj‘ v ’89, měřil 6′ 2.“"
 
 ### ✨ New features
 - Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
