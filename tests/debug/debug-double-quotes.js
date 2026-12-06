@@ -8,10 +8,10 @@ import {
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  placeLocaleDoubleQuotes,
+  placeLocaleOuterQuotes,
   removeExtraSpacesAroundQuotes,
-  addSpaceBeforeopeningDoubleQuote,
-  addSpaceAfterclosingDoubleQuote,
+  addSpaceBeforeOpeningOuterQuote,
+  addSpaceAfterClosingOuterQuote,
   fixDirectSpeechIntro,
 } from "../../src/modules/punctuation/double-quotes.js";
 import { identifyQuotePairs } from "../../src/modules/punctuation/quotes.js";
@@ -21,7 +21,7 @@ import {
 } from "../../src/modules/punctuation/quotes/shared.js";
 
 function doubleQuotePair(locale) {
-  return { open: locale.openingDoubleQuote, close: locale.closingDoubleQuote };
+  return { open: locale.openingOuterQuote, close: locale.closingOuterQuote };
 }
 
 //
@@ -117,8 +117,8 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
 
   // Step 9: Place locale-specific double quotes
   const oldString9 = string;
-  string = placeLocaleDoubleQuotes(string, currentLocale);
-  logStep("placeLocaleDoubleQuotes", string, oldString9);
+  string = placeLocaleOuterQuotes(string, currentLocale);
+  logStep("placeLocaleOuterQuotes", string, oldString9);
 
   // Step 10: Remove extra spaces around quotes
   const oldString10 = string;
@@ -127,13 +127,13 @@ function debugFixDoubleQuotes(inputString, locale = "en-us", configuration = {})
 
   // Step 11: Add space before opening double quote
   const oldString11 = string;
-  string = addSpaceBeforeopeningDoubleQuote(string, currentLocale);
-  logStep("addSpaceBeforeopeningDoubleQuote", string, oldString11);
+  string = addSpaceBeforeOpeningOuterQuote(string, currentLocale);
+  logStep("addSpaceBeforeOpeningOuterQuote", string, oldString11);
 
   // Step 12: Add space after closing double quote
   const oldString12 = string;
-  string = addSpaceAfterclosingDoubleQuote(string, currentLocale);
-  logStep("addSpaceAfterclosingDoubleQuote", string, oldString12);
+  string = addSpaceAfterClosingOuterQuote(string, currentLocale);
+  logStep("addSpaceAfterClosingOuterQuote", string, oldString12);
 
   // Step 13: Fix direct speech introduction
   const oldString13 = string;
@@ -210,20 +210,20 @@ function getDoubleQuotesTransformationSteps(inputString, locale = "en-us", confi
   string = addStep("removeUnidentifiedDoubleQuote", string, oldString7);
 
   const oldString9 = string;
-  string = placeLocaleDoubleQuotes(string, currentLocale);
-  string = addStep("placeLocaleDoubleQuotes", string, oldString9);
+  string = placeLocaleOuterQuotes(string, currentLocale);
+  string = addStep("placeLocaleOuterQuotes", string, oldString9);
 
   const oldString10 = string;
   string = removeExtraSpacesAroundQuotes(string, currentLocale);
   string = addStep("removeExtraSpacesAroundQuotes", string, oldString10);
 
   const oldString11 = string;
-  string = addSpaceBeforeopeningDoubleQuote(string, currentLocale);
-  string = addStep("addSpaceBeforeopeningDoubleQuote", string, oldString11);
+  string = addSpaceBeforeOpeningOuterQuote(string, currentLocale);
+  string = addStep("addSpaceBeforeOpeningOuterQuote", string, oldString11);
 
   const oldString12 = string;
-  string = addSpaceAfterclosingDoubleQuote(string, currentLocale);
-  string = addStep("addSpaceAfterclosingDoubleQuote", string, oldString12);
+  string = addSpaceAfterClosingOuterQuote(string, currentLocale);
+  string = addStep("addSpaceAfterClosingOuterQuote", string, oldString12);
 
   const oldString13 = string;
   string = fixDirectSpeechIntro(string, currentLocale);

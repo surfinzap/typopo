@@ -81,11 +81,11 @@ export function createTestSuite(
  * This allows test cases to use template literals while maintaining locale independence.
  */
 export const t = {
-  // Quotes
-  odq:  "\uE000",
-  cdq:  "\uE001",
-  osq:  "\uE002",
-  csq:  "\uE003",
+  // Quotes by nesting level: opening/closing outer, opening/closing inner
+  ooq:  "\uE000",
+  coq:  "\uE001",
+  oiq:  "\uE002",
+  ciq:  "\uE003",
   apos: "\uE004",
 
   // Direct speech
@@ -125,21 +125,21 @@ export const q = {
 */
 const pairVariants = {
   // the outer pair at the top level
-  outer:        { input: [t.odq, t.cdq], expected: [t.odq, t.cdq] },
+  outer:        { input: [t.ooq, t.coq], expected: [t.ooq, t.coq] },
   // the inner pair, on its own; meant for pair-level unit tests
-  inner:        { input: [t.osq, t.csq], expected: [t.osq, t.csq] },
+  inner:        { input: [t.oiq, t.ciq], expected: [t.oiq, t.ciq] },
   // the inner pair, nested one level inside the outer pair
-  nested:       { input: [t.osq, t.csq], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
+  nested:       { input: [t.oiq, t.ciq], expected: [t.oiq, t.ciq], frame: [t.ooq, t.coq] },
   // typed as plain marks at the top level; depth, not kind, picks the outer glyphs
-  typedSingle:  { input: ["'", "'"], expected: [t.odq, t.cdq] },
-  typedDouble:  { input: ['"', '"'], expected: [t.odq, t.cdq] },
+  typedSingle:  { input: ["'", "'"], expected: [t.ooq, t.coq] },
+  typedDouble:  { input: ['"', '"'], expected: [t.ooq, t.coq] },
   // typed as plain single marks, nested one level inside the outer pair
-  nestedTyped:  { input: ["'", "'"], expected: [t.osq, t.csq], frame: [t.odq, t.cdq] },
+  nestedTyped:  { input: ["'", "'"], expected: [t.oiq, t.ciq], frame: [t.ooq, t.coq] },
   // kinds swapped: typed double marks nested inside typed single marks
   typedSwapped: {
     input:    ['"', '"'],
-    expected: [t.osq, t.csq],
-    frame:    { input: ["'", "'"], expected: [t.odq, t.cdq] },
+    expected: [t.oiq, t.ciq],
+    frame:    { input: ["'", "'"], expected: [t.ooq, t.coq] },
   },
 };
 
@@ -209,10 +209,10 @@ export function transformTestSet(testSet, localeName, options = {}) {
 
   const tokenMap = {
     // Unicode test tokens (from test-constants.js) - U+E000 range
-    [t.odq]:                    locale.openingDoubleQuote,
-    [t.cdq]:                    locale.closingDoubleQuote,
-    [t.osq]:                    locale.openingSingleQuote,
-    [t.csq]:                    locale.closingSingleQuote,
+    [t.ooq]:                    locale.openingOuterQuote,
+    [t.coq]:                    locale.closingOuterQuote,
+    [t.oiq]:                    locale.openingInnerQuote,
+    [t.ciq]:                    locale.closingInnerQuote,
     [t.apos]:                   base.apostrophe,
     [t.directSpeechIntro]:      locale.directSpeechIntro,
     [t.spaceBeforeDash]:        locale.dashWords.spaceBefore,

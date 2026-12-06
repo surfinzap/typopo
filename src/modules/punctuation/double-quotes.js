@@ -181,7 +181,7 @@ export function identifyUnpairedOpeningDoubleQuote(string) {
        `([${wordChar}])`,
        "gu"
     ),
-    `${m.odqUnpaired}$2`
+    `${m.ooqUnpaired}$2`
   );
 }
 
@@ -208,7 +208,7 @@ export function identifyUnpairedClosingDoubleQuote(string) {
        `(${base.doubleQuoteAdepts})`,
        "gu"
     ),
-    `$1${m.cdqUnpaired}`
+    `$1${m.coqUnpaired}`
   );
 }
 
@@ -248,13 +248,13 @@ export function removeUnidentifiedDoubleQuote(string) {
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
-  @returns {string} an output with locale-specific double quotes and double primes
+  @returns {string} an output with locale-specific outer quotes and double primes
 */
-export function placeLocaleDoubleQuotes(string, locale) {
+export function placeLocaleOuterQuotes(string, locale) {
   return placeLocaleQuotes(string, [
     { pattern: m.doublePrime, replacement: base.doublePrime },
-    { pattern: `[${m.odq}${m.odqUnpaired}]`, replacement: locale.openingDoubleQuote },
-    { pattern: `[${m.cdq}${m.cdqUnpaired}]`, replacement: locale.closingDoubleQuote },
+    { pattern: `[${m.ooq}${m.ooqUnpaired}]`, replacement: locale.openingOuterQuote },
+    { pattern: `[${m.coq}${m.coqUnpaired}]`, replacement: locale.closingOuterQuote },
   ]);
 }
 
@@ -276,11 +276,11 @@ export function placeLocaleDoubleQuotes(string, locale) {
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
-  @returns {string} output with adjusted spacing around double quotes and double primes
+  @returns {string} output with adjusted spacing around outer quotes and double primes
 */
 export function removeExtraSpacesAroundQuotes(string, locale) {
-  string = removeExtraSpaceAfter(string, locale.openingDoubleQuote);
-  string = removeExtraSpaceBefore(string, locale.closingDoubleQuote);
+  string = removeExtraSpaceAfter(string, locale.openingOuterQuote);
+  string = removeExtraSpaceBefore(string, locale.closingOuterQuote);
   string = removeExtraSpaceBefore(string, base.doublePrime);
 
   return string;
@@ -289,7 +289,7 @@ export function removeExtraSpacesAroundQuotes(string, locale) {
 //
 
 /**
-  Add a missing space before a left double quote
+  Add a missing space before an opening outer quote
 
   Example
   It’s a“nice” saying. →
@@ -297,14 +297,14 @@ export function removeExtraSpacesAroundQuotes(string, locale) {
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
-  @returns {string} output with added space before left double quote
+  @returns {string} output with added space before an opening outer quote
 */
-export function addSpaceBeforeopeningDoubleQuote(string, locale) {
+export function addSpaceBeforeOpeningOuterQuote(string, locale) {
   // prettier-ignore
   string = string.replace(
     new RegExp(
       `([${base.sentencePunctuation}\\p{L}])` +
-      `([${locale.openingDoubleQuote}])`,
+      `([${locale.openingOuterQuote}])`,
     "gu"),
     `$1 $2`
   );
@@ -317,7 +317,7 @@ export function addSpaceBeforeopeningDoubleQuote(string, locale) {
 //
 
 /**
-  Add a missing space after a right double quote
+  Add a missing space after a closing outer quote
 
   Example
   It’s a “nice”saying. →
@@ -325,13 +325,13 @@ export function addSpaceBeforeopeningDoubleQuote(string, locale) {
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
-  @returns {string} output with added space after a right double quote
+  @returns {string} output with added space after a closing outer quote
 */
-export function addSpaceAfterclosingDoubleQuote(string, locale) {
+export function addSpaceAfterClosingOuterQuote(string, locale) {
   // prettier-ignore
   return string.replace(
     new RegExp(
-      `([${locale.closingDoubleQuote}])` +
+      `([${locale.closingOuterQuote}])` +
       `([\\p{L}])`,
     "gu"),
     `$1 $2`
@@ -349,9 +349,9 @@ export function addSpaceAfterclosingDoubleQuote(string, locale) {
   She said, “Hello” and left. (en-us)
 
   1. Consolidate the use of dashes (hyphen, en dash, em dash) and direct speech introduction
-  2. Fix extra spacing between direct speech intro and opening double quotes
+  2. Fix extra spacing between direct speech intro and opening outer quotes
   3. Remove trailing dashes after closing quotes
-  4. Remove dashes before opening double quotes at the start of a paragraph
+  4. Remove dashes before opening outer quotes at the start of a paragraph
      (any line, the "m" flag), not just at the start of the text
 
   @param {string} string: input text for identification
@@ -370,20 +370,20 @@ export function fixDirectSpeechIntro(string, locale) {
       `[${base.spaces}]*` +
       `[${dashes}]` +
       `[${base.spaces}]*` +
-      `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
+      `([${locale.openingOuterQuote}].+?[${locale.closingOuterQuote}])`,
       "gu"
     ),
     `$1${locale.directSpeechIntro} $2`
   );
 
-  // 2. Fix extra spacing between direct speech intro and opening double quotes
+  // 2. Fix extra spacing between direct speech intro and opening outer quotes
   // prettier-ignore
   string = string.replace(
     new RegExp(
       `([\\p{L}])` +
       `[${locale.directSpeechIntroAdepts}]` +
       `[${base.spaces}]*` +
-      `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
+      `([${locale.openingOuterQuote}].+?[${locale.closingOuterQuote}])`,
       "gu"
     ),
     `$1${locale.directSpeechIntro} $2`
@@ -393,7 +393,7 @@ export function fixDirectSpeechIntro(string, locale) {
   // prettier-ignore
   string = string.replace(
     new RegExp(
-      `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])` +
+      `([${locale.openingOuterQuote}].+?[${locale.closingOuterQuote}])` +
       `[${base.spaces}]*` +
       `[${dashes}]` +
       `[${base.spaces}]*` +
@@ -403,7 +403,7 @@ export function fixDirectSpeechIntro(string, locale) {
     `$1 $2`
   );
 
-  // 4. At the beginning of the paragraph, remove dashes before opening double quotes
+  // 4. At the beginning of the paragraph, remove dashes before opening outer quotes
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -411,13 +411,13 @@ export function fixDirectSpeechIntro(string, locale) {
       `[${base.spaces}]*` +
       `[${dashes}]` +
       `[${base.spaces}]*` +
-      `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
+      `([${locale.openingOuterQuote}].+?[${locale.closingOuterQuote}])`,
       "gm"
     ),
     `$1`
   );
 
-  // 5. Following the terminal punctuation, remove dashes before opening double quotes
+  // 5. Following the terminal punctuation, remove dashes before opening outer quotes
   // . - “word” → . “word”
   // prettier-ignore
   string = string.replace(
@@ -426,7 +426,7 @@ export function fixDirectSpeechIntro(string, locale) {
       `[${base.spaces}]+` +
       `[${dashes}]` +
       `[${base.spaces}]*` +
-      `([${locale.openingDoubleQuote}].+?[${locale.closingDoubleQuote}])`,
+      `([${locale.openingOuterQuote}].+?[${locale.closingOuterQuote}])`,
       "g"
     ),
     `$1 $2`

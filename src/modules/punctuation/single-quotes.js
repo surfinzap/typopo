@@ -451,14 +451,14 @@ export function removeExtraSpaceAroundSinglePrime(string) {
 
   @param {string} string: input text for identification
   @param {string} locale: locale option
-  @returns {string} an output with locale-specific single quotes and single primes
+  @returns {string} an output with locale-specific inner quotes and single primes
 */
-export function placeLocaleSingleQuotes(string, locale) {
+export function placeLocaleInnerQuotes(string, locale) {
   return placeLocaleQuotes(string, [
     { pattern: m.singlePrime, replacement: base.singlePrime },
     { pattern: m.apos, replacement: base.apostrophe },
     { pattern: m.mla, replacement: base.modifierLetterApostrophe },
-    { pattern: m.osq, replacement: locale.openingSingleQuote },
-    { pattern: m.csq, replacement: locale.closingSingleQuote },
+    { pattern: m.oiq, replacement: locale.openingInnerQuote },
+    { pattern: m.ciq, replacement: locale.closingInnerQuote },
   ]);
 }

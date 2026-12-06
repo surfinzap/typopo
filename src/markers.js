@@ -15,13 +15,14 @@ export const m = {
   apos:        "\uE100",
   singlePrime: "\uE101",
   doublePrime: "\uE102",
-  osq:         "\uE103",
-  csq:         "\uE104",
+  /* Quote pairs by nesting level, the locale picks the glyphs: outer, inner */
+  oiq:         "\uE103", // opening inner quote
+  ciq:         "\uE104", // closing inner quote
   /* U+E105, U+E106: free (were m.osqUnpaired and m.csqUnpaired; a leftover single mark is an apostrophe) */
-  odq:         "\uE107",
-  cdq:         "\uE108",
-  odqUnpaired: "\uE109",
-  cdqUnpaired: "\uE10A",
+  ooq:         "\uE107", // opening outer quote
+  coq:         "\uE108", // closing outer quote
+  ooqUnpaired: "\uE109", // an unpaired double mark, placed as an outer quote
+  coqUnpaired: "\uE10A",
 
   /* Punctuation */
   enDash: "\uE10B",

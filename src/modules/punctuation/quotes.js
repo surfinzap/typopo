@@ -17,17 +17,17 @@ import {
   identifyModifierApostrophe,
   identifyResidualApostrophes,
   identifySinglePrimes,
-  placeLocaleSingleQuotes,
+  placeLocaleInnerQuotes,
   removeExtraSpaceAroundSinglePrime,
 } from "./single-quotes.js";
 import {
-  addSpaceAfterclosingDoubleQuote,
-  addSpaceBeforeopeningDoubleQuote,
+  addSpaceAfterClosingOuterQuote,
+  addSpaceBeforeOpeningOuterQuote,
   fixDirectSpeechIntro,
   identifyDoublePrimes,
   identifyUnpairedClosingDoubleQuote,
   identifyUnpairedOpeningDoubleQuote,
-  placeLocaleDoubleQuotes,
+  placeLocaleOuterQuotes,
   removeExtraPunctuationAfterQuotes,
   removeExtraPunctuationBeforeQuotes,
   removeExtraSpacesAroundQuotes,
@@ -56,8 +56,8 @@ import {
   [2] everything else is paired by scanning the remaining adepts of both kinds
       into one token stream and matching them with a stack (./quotes/scanner.js,
       ./quotes/pairing.js). The kind the author typed only decides which marks
-      can pair; the nesting depth picks the glyphs: even depth takes the double
-      quote markers, odd depth the single ones.
+      can pair; the nesting depth picks the glyphs: even depth takes the outer
+      quote markers, odd depth the inner ones.
       The prime markers are scanned too: a prime left beside an unpaired mark
       of its kind was a quote, and pairs with it, e.g. Here are 30 '5 bucks' →
       Here are 30 „5 bucks“ (cs). See Misread primes in ./quotes/pairing.js.
@@ -92,11 +92,11 @@ export function identifyQuotePairs(string) {
     const outer = depth % 2 === 0;
     if (role === OPEN) {
       openPairs++;
-      return outer ? m.odq : m.osq;
+      return outer ? m.ooq : m.oiq;
     }
     if (role === CLOSE) {
       openPairs--;
-      return outer ? m.cdq : m.csq;
+      return outer ? m.coq : m.ciq;
     }
 
     // [3] a stray double mark inside a pair; a prime stays a prime
@@ -166,7 +166,7 @@ function findQuotedNumbers(string, tokens) {
   [6] Replace all identified punctuation with appropriate punctuation in given language
   [7] Fix punctuation placement for the inner pair, consolidate spaces around
       single primes
-  [8] Consolidate spaces around double quotes and primes
+  [8] Consolidate spaces around outer quotes and primes
   [9] Fix direct speech introduction
   [10] Fix punctuation placement for the outer pair
 
@@ -178,8 +178,8 @@ function findQuotedNumbers(string, tokens) {
   @returns {string} corrected output
 */
 export function fixQuotes(string, locale) {
-  const outerPair = { open: locale.openingDoubleQuote, close: locale.closingDoubleQuote };
-  const innerPair = { open: locale.openingSingleQuote, close: locale.closingSingleQuote };
+  const outerPair = { open: locale.openingOuterQuote, close: locale.closingOuterQuote };
+  const innerPair = { open: locale.openingInnerQuote, close: locale.closingInnerQuote };
 
   /* [1] Remove extra terminal punctuation around double quotes */
   string = removeExtraPunctuationBeforeQuotes(string);
@@ -214,18 +214,18 @@ export function fixQuotes(string, locale) {
   string = identifyResidualApostrophes(string);
 
   /* [6] Replace all identified punctuation with appropriate punctuation in given language */
-  string = placeLocaleDoubleQuotes(string, locale);
-  string = placeLocaleSingleQuotes(string, locale);
+  string = placeLocaleOuterQuotes(string, locale);
+  string = placeLocaleInnerQuotes(string, locale);
 
   /* [7] Fix punctuation placement for the inner pair, consolidate spaces around single primes */
   string = fixQuotedWordPunctuation(string, innerPair);
   string = fixQuotedSentencePunctuation(string, innerPair, outerPair.close);
   string = removeExtraSpaceAroundSinglePrime(string);
 
-  /* [8] Consolidate spaces around double quotes and primes */
+  /* [8] Consolidate spaces around outer quotes and primes */
   string = removeExtraSpacesAroundQuotes(string, locale);
-  string = addSpaceBeforeopeningDoubleQuote(string, locale);
-  string = addSpaceAfterclosingDoubleQuote(string, locale);
+  string = addSpaceBeforeOpeningOuterQuote(string, locale);
+  string = addSpaceAfterClosingOuterQuote(string, locale);
 
   /* [9] Fix direct speech introduction */
   string = fixDirectSpeechIntro(string, locale);

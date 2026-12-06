@@ -122,7 +122,7 @@ const moduleCombinations = {
   "Because of this, it’s common": "Because of this, it’s common",
 
   // Single quotes + double quotes
-  [`${t.odq}Sentence ${t.osq}quoted fragment.${t.csq}${t.cdq}`]: `${t.odq}Sentence ${t.osq}quoted fragment${t.csq}.${t.cdq}`,
+  [`${t.ooq}Sentence ${t.oiq}quoted fragment.${t.ciq}${t.coq}`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
 };
 
 const falsePositives = {

@@ -29,11 +29,11 @@ export default class Locale {
 
     this.ID = localeID;
 
-    this.openingSingleQuote = SUPPORTED_LOCALES[localeID].quotes.openingSingleQuote;
-    this.closingSingleQuote = SUPPORTED_LOCALES[localeID].quotes.closingSingleQuote;
-    this.openingDoubleQuote = SUPPORTED_LOCALES[localeID].quotes.openingDoubleQuote;
-    this.closingDoubleQuote = SUPPORTED_LOCALES[localeID].quotes.closingDoubleQuote;
-    this.terminalQuotes = this.closingSingleQuote + this.closingDoubleQuote;
+    this.openingInnerQuote = SUPPORTED_LOCALES[localeID].quotes.openingInnerQuote;
+    this.closingInnerQuote = SUPPORTED_LOCALES[localeID].quotes.closingInnerQuote;
+    this.openingOuterQuote = SUPPORTED_LOCALES[localeID].quotes.openingOuterQuote;
+    this.closingOuterQuote = SUPPORTED_LOCALES[localeID].quotes.closingOuterQuote;
+    this.terminalQuotes = this.closingInnerQuote + this.closingOuterQuote;
     this.directSpeechIntro = SUPPORTED_LOCALES[localeID].directSpeechIntro;
 
     this.dashWords = SUPPORTED_LOCALES[localeID].dashWords;

@@ -18,12 +18,12 @@ import { createTestSuite, expandPairVariants, transformTestSet, t, q } from "../
 /* The quote pairs for a locale, as ./quotes/shared.js expects them */
 function outerPair(localeName) {
   const locale = new Locale(localeName);
-  return { open: locale.openingDoubleQuote, close: locale.closingDoubleQuote };
+  return { open: locale.openingOuterQuote, close: locale.closingOuterQuote };
 }
 
 function innerPair(localeName) {
   const locale = new Locale(localeName);
-  return { open: locale.openingSingleQuote, close: locale.closingSingleQuote };
+  return { open: locale.openingInnerQuote, close: locale.closingInnerQuote };
 }
 
 const pairs = { outer: outerPair, inner: innerPair };
@@ -34,11 +34,11 @@ const pairs = { outer: outerPair, inner: innerPair };
   'a "b" c' is held to the same answer as “a ‘b’ c”
 */
 function swappedFrom(nested = {}) {
-  const [before, after] = nested.frame ?? [t.odq, t.cdq];
+  const [before, after] = nested.frame ?? [t.ooq, t.coq];
   return {
     ...nested,
     frame: {
-      input:    [before.split(t.odq).join("'"), after.split(t.cdq).join("'")],
+      input:    [before.split(t.ooq).join("'"), after.split(t.coq).join("'")],
       expected: [before, after],
     },
   };
@@ -125,10 +125,10 @@ const fixQuotedWordPunctuationVariants = {
       pair as one quoted word and moves it out of the outer pair too.
     */
     overrides: {
-      [`${q.o}word.${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq}.`,
-      [`${q.o}word,${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq},`,
-      [`${q.o}word;${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq};`,
-      [`${q.o}word:${q.c}`]: `${t.odq}${t.osq}word${t.csq}${t.cdq}:`,
+      [`${q.o}word.${q.c}`]: `${t.ooq}${t.oiq}word${t.ciq}${t.coq}.`,
+      [`${q.o}word,${q.c}`]: `${t.ooq}${t.oiq}word${t.ciq}${t.coq},`,
+      [`${q.o}word;${q.c}`]: `${t.ooq}${t.oiq}word${t.ciq}${t.coq};`,
+      [`${q.o}word:${q.c}`]: `${t.ooq}${t.oiq}word${t.ciq}${t.coq}:`,
     },
   },
   typedSingle: {},
@@ -190,7 +190,7 @@ supportedLocales.forEach((localeName) => {
 
 /* Frame a case inside the outer quote, with text before and after it */
 function insideOuter(before, after) {
-  return [`${t.odq}${before}`, `${after}${t.cdq}`];
+  return [`${t.ooq}${before}`, `${after}${t.coq}`];
 }
 
 const fixQuotedSentencePunctuationGroups = {
@@ -227,8 +227,8 @@ const fixQuotedSentencePunctuationGroups = {
     nested: {
       // ending the outer quote, the period stays outside the inner pair
       overrides: {
-        [`${q.o}(Fully) quoted sentence${q.c}.`]: `${t.odq}${t.osq}(Fully) quoted sentence${t.csq}.${t.cdq}`,
-        [`${q.o}Fully quoted (sentence)${q.c}.`]: `${t.odq}${t.osq}Fully quoted (sentence)${t.csq}.${t.cdq}`,
+        [`${q.o}(Fully) quoted sentence${q.c}.`]: `${t.ooq}${t.oiq}(Fully) quoted sentence${t.ciq}.${t.coq}`,
+        [`${q.o}Fully quoted (sentence)${q.c}.`]: `${t.ooq}${t.oiq}Fully quoted (sentence)${t.ciq}.${t.coq}`,
       },
     },
   },
@@ -262,10 +262,10 @@ const fixQuotedSentencePunctuationGroups = {
     nested: {
       // ending the outer quote, terminal punctuation moves outside the inner pair; a comma stays
       overrides: {
-        [`It can be a ${q.o}quoted fragment.${q.c}`]: `${t.odq}It can be a ${t.osq}quoted fragment${t.csq}.${t.cdq}`,
-        [`It can be a ${q.o}quoted fragment!${q.c}`]: `${t.odq}It can be a ${t.osq}quoted fragment${t.csq}!${t.cdq}`,
-        [`It can be a ${q.o}quoted fragment?${q.c}`]: `${t.odq}It can be a ${t.osq}quoted fragment${t.csq}?${t.cdq}`,
-        [`It can be a ${q.o}quoted fragment…${q.c}`]: `${t.odq}It can be a ${t.osq}quoted fragment${t.csq}…${t.cdq}`,
+        [`It can be a ${q.o}quoted fragment.${q.c}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
+        [`It can be a ${q.o}quoted fragment!${q.c}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment${t.ciq}!${t.coq}`,
+        [`It can be a ${q.o}quoted fragment?${q.c}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment${t.ciq}?${t.coq}`,
+        [`It can be a ${q.o}quoted fragment…${q.c}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment${t.ciq}…${t.coq}`,
       },
     },
   },
@@ -285,7 +285,7 @@ const fixQuotedSentencePunctuationUnitGroup = {
   nested: {
     // ending the outer quote, the period moves outside the inner pair, even for a single word
     overrides: {
-      [`${q.o}word.${q.c}`]: `${t.odq}${t.osq}word${t.csq}.${t.cdq}`,
+      [`${q.o}word.${q.c}`]: `${t.ooq}${t.oiq}word${t.ciq}.${t.coq}`,
     },
   },
 };
@@ -295,37 +295,37 @@ const fixQuotedSentencePunctuationUnitGroup = {
   single word keeps it outside, whatever comes before
 */
 const laterQuotePunctuationSet = {
-  [`Is it "yes", or "no".`]:       `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}.`,
-  [`Is it 'yes', or 'no'.`]:       `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}.`,
-  [`Is it "yes", or "no", then?`]: `Is it ${t.odq}yes${t.cdq}, or ${t.odq}no${t.cdq}, then?`,
-  [`Is it "2", or "3".`]:          `Is it ${t.odq}2${t.cdq}, or ${t.odq}3${t.cdq}.`,
-  [`Is it '2', or '3'.`]:          `Is it ${t.odq}2${t.cdq}, or ${t.odq}3${t.cdq}.`,
-  [`Is it "yes", or "3".`]:        `Is it ${t.odq}yes${t.cdq}, or ${t.odq}3${t.cdq}.`,
-  [`Is it "big dog", or "cat".`]:  `Is it ${t.odq}big dog,${t.cdq} or ${t.odq}cat${t.cdq}.`,
-  [`"Been there". Then "left".`]:  `${t.odq}Been there.${t.cdq} Then ${t.odq}left${t.cdq}.`,
+  [`Is it "yes", or "no".`]:       `Is it ${t.ooq}yes${t.coq}, or ${t.ooq}no${t.coq}.`,
+  [`Is it 'yes', or 'no'.`]:       `Is it ${t.ooq}yes${t.coq}, or ${t.ooq}no${t.coq}.`,
+  [`Is it "yes", or "no", then?`]: `Is it ${t.ooq}yes${t.coq}, or ${t.ooq}no${t.coq}, then?`,
+  [`Is it "2", or "3".`]:          `Is it ${t.ooq}2${t.coq}, or ${t.ooq}3${t.coq}.`,
+  [`Is it '2', or '3'.`]:          `Is it ${t.ooq}2${t.coq}, or ${t.ooq}3${t.coq}.`,
+  [`Is it "yes", or "3".`]:        `Is it ${t.ooq}yes${t.coq}, or ${t.ooq}3${t.coq}.`,
+  [`Is it "big dog", or "cat".`]:  `Is it ${t.ooq}big dog,${t.coq} or ${t.ooq}cat${t.coq}.`,
+  [`"Been there". Then "left".`]:  `${t.ooq}Been there.${t.coq} Then ${t.ooq}left${t.coq}.`,
   [`Is it "yes" or
-only "no".`]: `Is it ${t.odq}yes${t.cdq} or
-only ${t.odq}no${t.cdq}.`,
+only "no".`]: `Is it ${t.ooq}yes${t.coq} or
+only ${t.ooq}no${t.coq}.`,
 };
 
 /* Nested only: no counterpart at the top level */
 const fixQuotedSentencePunctuationNestedSet = {
   // terminal punctuation moves outside when the quoted fragment ends the outer quote
-  [`${t.odq}Sentence ${t.osq}quoted fragment.${t.csq}${t.cdq}`]: `${t.odq}Sentence ${t.osq}quoted fragment${t.csq}.${t.cdq}`,
-  [`${t.odq}Sentence ${t.osq}quoted fragment!${t.csq}${t.cdq}`]: `${t.odq}Sentence ${t.osq}quoted fragment${t.csq}!${t.cdq}`,
+  [`${t.ooq}Sentence ${t.oiq}quoted fragment.${t.ciq}${t.coq}`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
+  [`${t.ooq}Sentence ${t.oiq}quoted fragment!${t.ciq}${t.coq}`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}!${t.coq}`,
 
   // a fragment's own !, ? or … stays inside, the sentence's period outside
-  [`${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`,
-  [`${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`,
-  [`${t.odq}It can be a ${t.osq}quoted fragment…${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment…${t.csq}.${t.cdq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment…${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment…${t.ciq}.${t.coq}`,
 
   // nbsp
-  [`${t.odq}It can be ${t.osq}a banana${t.csq}, right.${t.cdq}`]: `${t.odq}It can be ${t.osq}a banana,${t.csq} right.${t.cdq}`,
+  [`${t.ooq}It can be ${t.oiq}a banana${t.ciq}, right.${t.coq}`]: `${t.ooq}It can be ${t.oiq}a banana,${t.ciq} right.${t.coq}`,
 };
 
 /* Both kinds typed: the outer pair's rule, with an inner pair inside */
 const fixQuotedSentencePunctuationCombinationSet = {
-  [`${t.odq}Sentence ${t.osq}quoted fragment${t.csq}${t.cdq}.`]: `${t.odq}Sentence ${t.osq}quoted fragment${t.csq}.${t.cdq}`,
+  [`${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}${t.coq}.`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
 };
 
 /*
@@ -388,7 +388,7 @@ supportedLocales.forEach((localeName) => {
       fixQuotedSentencePunctuation(
         text,
         innerPair(localeName),
-        new Locale(localeName).closingDoubleQuote
+        new Locale(localeName).closingOuterQuote
       ),
     {},
     null,
@@ -416,7 +416,7 @@ supportedLocales.forEach((localeName) => {
   (the typedSwapped variant).
 */
 
-const directSpeech = [`He said${t.directSpeechIntro} ${t.odq}`, t.cdq];
+const directSpeech = [`He said${t.directSpeechIntro} ${t.ooq}`, t.coq];
 
 /* The same frame typed with single marks, for the swapped kinds */
 const directSpeechTyped = {
@@ -426,7 +426,7 @@ const directSpeechTyped = {
 
 /* Ending the outer quote, the question mark stays outside the inner pair */
 const endsTheOuterQuote = {
-  [`What about ${q.o}name${q.c} and ${q.o}other name${q.c}?`]: `He said${t.directSpeechIntro} ${t.odq}What about ${t.osq}name${t.csq} and ${t.osq}other name${t.csq}?${t.cdq}`,
+  [`What about ${q.o}name${q.c} and ${q.o}other name${q.c}?`]: `He said${t.directSpeechIntro} ${t.ooq}What about ${t.oiq}name${t.ciq} and ${t.oiq}other name${t.ciq}?${t.coq}`,
 };
 
 const identifyQuotePairsGroups = {
@@ -462,12 +462,12 @@ const identifyQuotePairsGroups = {
     cases: {
       [`there are single ${q.o}quotes with mix’d punctuation,${q.c} you see.`]: `there are single ${q.o}quotes with mix’d punctuation,${q.c} you see.`,
     },
-    nested:       { frame: [`Within double quotes ${t.odq}`, t.cdq] },
-    nestedTyped:  { frame: [`Within double quotes ${t.odq}`, t.cdq] },
+    nested:       { frame: [`Within double quotes ${t.ooq}`, t.coq] },
+    nestedTyped:  { frame: [`Within double quotes ${t.ooq}`, t.coq] },
     typedSwapped: {
       frame: {
         input:    ["Within single quotes '", "'"],
-        expected: [`Within single quotes ${t.odq}`, t.cdq],
+        expected: [`Within single quotes ${t.ooq}`, t.coq],
       },
     },
   },
@@ -475,25 +475,25 @@ const identifyQuotePairsGroups = {
 
 /* Nested only: mixed marks, and a frame that is itself corrected */
 const identifyQuotePairsNestedSet = {
-  [`${t.odq}double quotes 'and single quotes’ within${t.cdq}`]: `${t.odq}double quotes ${t.osq}and single quotes${t.csq} within${t.cdq}`,
-  [`${t.odq}double quotes ‚and single quotes' within${t.cdq}`]: `${t.odq}double quotes ${t.osq}and single quotes${t.csq} within${t.cdq}`,
+  [`${t.ooq}double quotes 'and single quotes’ within${t.coq}`]: `${t.ooq}double quotes ${t.oiq}and single quotes${t.ciq} within${t.coq}`,
+  [`${t.ooq}double quotes ‚and single quotes' within${t.coq}`]: `${t.ooq}double quotes ${t.oiq}and single quotes${t.ciq} within${t.coq}`,
 
-  [`Let's test this${t.directSpeechIntro} ${t.odq}however, 'quote this or nottin' rock 'n' roll this will be corrected for 69'ers,' he said${t.cdq}`]: `Let’s test this${t.directSpeechIntro} ${t.odq}however, ${t.osq}quote this or nottin’ rock ’n’ roll this will be corrected for 69’ers,${t.csq} he said${t.cdq}`,
+  [`Let's test this${t.directSpeechIntro} ${t.ooq}however, 'quote this or nottin' rock 'n' roll this will be corrected for 69'ers,' he said${t.coq}`]: `Let’s test this${t.directSpeechIntro} ${t.ooq}however, ${t.oiq}quote this or nottin’ rock ’n’ roll this will be corrected for 69’ers,${t.ciq} he said${t.coq}`,
 };
 
 /* Both kinds typed on purpose: depth, not kind, picks the glyphs */
 const identifyQuotePairsCombinationSet = {
   // each kind outside in turn, in one text
-  [`'one "two" three' and "four 'five' six"`]: `${t.odq}one ${t.osq}two${t.csq} three${t.cdq} and ${t.odq}four ${t.osq}five${t.csq} six${t.cdq}`,
+  [`'one "two" three' and "four 'five' six"`]: `${t.ooq}one ${t.oiq}two${t.ciq} three${t.coq} and ${t.ooq}four ${t.oiq}five${t.ciq} six${t.coq}`,
 
   // three levels: the third takes the outer glyphs again, whichever kind starts
-  [`'one "two 'three' four" five'`]: `${t.odq}one ${t.osq}two ${t.odq}three${t.cdq} four${t.csq} five${t.cdq}`,
-  [`"one 'two "three" four' five"`]: `${t.odq}one ${t.osq}two ${t.odq}three${t.cdq} four${t.csq} five${t.cdq}`,
+  [`'one "two 'three' four" five'`]: `${t.ooq}one ${t.oiq}two ${t.ooq}three${t.coq} four${t.ciq} five${t.coq}`,
+  [`"one 'two "three" four' five"`]: `${t.ooq}one ${t.oiq}two ${t.ooq}three${t.coq} four${t.ciq} five${t.coq}`,
 
   // the same kind nested, typed by someone who doesn't alternate the kinds
-  [`"He said "hello" to me"`]:        `${t.odq}He said ${t.osq}hello${t.csq} to me${t.cdq}`,
-  [`'He said 'hello' to me'`]:        `${t.odq}He said ${t.osq}hello${t.csq} to me${t.cdq}`,
-  [`"Read "Dune" and "Emma" today"`]: `${t.odq}Read ${t.osq}Dune${t.csq} and ${t.osq}Emma${t.csq} today${t.cdq}`,
+  [`"He said "hello" to me"`]:        `${t.ooq}He said ${t.oiq}hello${t.ciq} to me${t.coq}`,
+  [`'He said 'hello' to me'`]:        `${t.ooq}He said ${t.oiq}hello${t.ciq} to me${t.coq}`,
+  [`"Read "Dune" and "Emma" today"`]: `${t.ooq}Read ${t.oiq}Dune${t.ciq} and ${t.oiq}Emma${t.ciq} today${t.coq}`,
 };
 
 /*
@@ -501,18 +501,18 @@ const identifyQuotePairsCombinationSet = {
   commas become one. A stray single mark stays, as it may be an apostrophe.
 */
 const identifyQuotePairsStraySet = {
-  [`'He said "hello' and left`]:       `${t.odq}He said hello${t.cdq} and left`,
-  [`'He said hello" and left'`]:       `${t.odq}He said hello and left${t.cdq}`,
-  [`'He said " hello' and left`]:      `${t.odq}He said hello${t.cdq} and left`,
-  [`"She said 'Stop "now' and left"`]: `${t.odq}She said ${t.osq}Stop now${t.csq} and left${t.cdq}`,
-  [`'He said "hello' and 'bye' then`]: `${t.odq}He said hello${t.cdq} and ${t.odq}bye${t.cdq} then`,
-  [`'The "best' "one"`]:               `${t.odq}The best${t.cdq} ${t.odq}one${t.cdq}`,
-  [`'Well,, we think so' she said`]:   `${t.odq}Well, we think so${t.cdq} she said`,
+  [`'He said "hello' and left`]:       `${t.ooq}He said hello${t.coq} and left`,
+  [`'He said hello" and left'`]:       `${t.ooq}He said hello and left${t.coq}`,
+  [`'He said " hello' and left`]:      `${t.ooq}He said hello${t.coq} and left`,
+  [`"She said 'Stop "now' and left"`]: `${t.ooq}She said ${t.oiq}Stop now${t.ciq} and left${t.coq}`,
+  [`'He said "hello' and 'bye' then`]: `${t.ooq}He said hello${t.coq} and ${t.ooq}bye${t.coq} then`,
+  [`'The "best' "one"`]:               `${t.ooq}The best${t.coq} ${t.ooq}one${t.coq}`,
+  [`'Well,, we think so' she said`]:   `${t.ooq}Well, we think so${t.coq} she said`,
 
   // not a stray: a double prime, a single mark, a mark outside any pair
-  [`'It is 5" long' she said`]:  `${t.odq}It is 5″ long${t.cdq} she said`,
-  [`"He said 'hello" and left`]: `${t.odq}He said ’hello${t.cdq} and left`,
-  [`He said "hello and left`]:   `He said ${t.odq}hello and left`,
+  [`'It is 5" long' she said`]:  `${t.ooq}It is 5″ long${t.coq} she said`,
+  [`"He said 'hello" and left`]: `${t.ooq}He said ’hello${t.coq} and left`,
+  [`He said "hello and left`]:   `He said ${t.ooq}hello and left`,
 };
 
 /*
@@ -521,16 +521,16 @@ const identifyQuotePairsStraySet = {
   may be an apostrophe.
 */
 const identifyQuotePairsUnclosedSet = {
-  [`"He said "hello" and left`]:              `${t.odq}He said ${t.osq}hello${t.csq} and left`,
-  [`"He said 'hello' and left`]:              `${t.odq}He said ${t.osq}hello${t.csq} and left`,
-  [`He said "hello "world" bye`]:             `He said ${t.odq}hello ${t.osq}world${t.csq} bye`,
-  [`He said "look at 'this' and 'that' now`]: `He said ${t.odq}look at ${t.osq}this${t.csq} and ${t.osq}that${t.csq} now`,
-  [`"Unclosed, then "one" and "two" here`]:   `${t.odq}Unclosed, then ${t.osq}one${t.csq} and ${t.osq}two${t.csq} here`,
-  [`"Hey" he said "stop and 'go'`]:           `${t.odq}Hey${t.cdq} he said ${t.odq}stop and ${t.osq}go${t.csq}`,
+  [`"He said "hello" and left`]:              `${t.ooq}He said ${t.oiq}hello${t.ciq} and left`,
+  [`"He said 'hello' and left`]:              `${t.ooq}He said ${t.oiq}hello${t.ciq} and left`,
+  [`He said "hello "world" bye`]:             `He said ${t.ooq}hello ${t.oiq}world${t.ciq} bye`,
+  [`He said "look at 'this' and 'that' now`]: `He said ${t.ooq}look at ${t.oiq}this${t.ciq} and ${t.oiq}that${t.ciq} now`,
+  [`"Unclosed, then "one" and "two" here`]:   `${t.ooq}Unclosed, then ${t.oiq}one${t.ciq} and ${t.oiq}two${t.ciq} here`,
+  [`"Hey" he said "stop and 'go'`]:           `${t.ooq}Hey${t.coq} he said ${t.ooq}stop and ${t.oiq}go${t.ciq}`,
 
   // no level: a stray closing mark, an unclosed single mark
-  [`He said hello" and "world" here`]: `He said hello${t.cdq} and ${t.odq}world${t.cdq} here`,
-  [`'He said "hello" and left`]:       `’He said ${t.odq}hello${t.cdq} and left`,
+  [`He said hello" and "world" here`]: `He said hello${t.coq} and ${t.ooq}world${t.coq} here`,
+  [`'He said "hello" and left`]:       `’He said ${t.ooq}hello${t.coq} and left`,
 };
 
 const identifyQuotePairsModuleSet = {
@@ -890,13 +890,13 @@ const extraPunctuationModuleSet = expandGroups(Object.values(extraPunctuationGro
   At the top level, a period after ! or ? goes, for either kind.
 */
 const extraPunctuationAtTheOuterCloseSet = {
-  [`"She said 'Stop!'."`]: `${t.odq}She said ${t.osq}Stop!${t.csq}.${t.cdq}`,
-  [`"She said 'Stop?'."`]: `${t.odq}She said ${t.osq}Stop?${t.csq}.${t.cdq}`,
-  [`'He said "Stop!".'`]:  `${t.odq}He said ${t.osq}Stop!${t.csq}.${t.cdq}`,
-  [`"She said 'Stop.'."`]: `${t.odq}She said ${t.osq}Stop${t.csq}.${t.cdq}`,
+  [`"She said 'Stop!'."`]: `${t.ooq}She said ${t.oiq}Stop!${t.ciq}.${t.coq}`,
+  [`"She said 'Stop?'."`]: `${t.ooq}She said ${t.oiq}Stop?${t.ciq}.${t.coq}`,
+  [`'He said "Stop!".'`]:  `${t.ooq}He said ${t.oiq}Stop!${t.ciq}.${t.coq}`,
+  [`"She said 'Stop.'."`]: `${t.ooq}She said ${t.oiq}Stop${t.ciq}.${t.coq}`,
 
-  [`"Hey!". She left.`]: `${t.odq}Hey!${t.cdq} She left.`,
-  [`'Hey!'. She left.`]: `${t.odq}Hey!${t.cdq} She left.`,
+  [`"Hey!". She left.`]: `${t.ooq}Hey!${t.coq} She left.`,
+  [`'Hey!'. She left.`]: `${t.ooq}Hey!${t.coq} She left.`,
 };
 
 const extraPunctuationPipelineSet = {

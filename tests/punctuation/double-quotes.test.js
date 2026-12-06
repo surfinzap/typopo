@@ -5,10 +5,10 @@ import {
   identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
   removeUnidentifiedDoubleQuote,
-  placeLocaleDoubleQuotes,
+  placeLocaleOuterQuotes,
   removeExtraSpacesAroundQuotes,
-  addSpaceBeforeopeningDoubleQuote,
-  addSpaceAfterclosingDoubleQuote,
+  addSpaceBeforeOpeningOuterQuote,
+  addSpaceAfterClosingOuterQuote,
   fixDirectSpeechIntro,
 } from "../../src/modules/punctuation/double-quotes.js";
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
@@ -18,60 +18,60 @@ import { fixQuotes, identifyQuotePairs } from "../../src/modules/punctuation/quo
 
 const doubleQuotesFalsePositives = {
   "č., s., fol., str.,":                       "č., s., fol., str.,",
-  [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
-  [`Hey.${t.cdq}`]:                            `Hey.${t.cdq}`,
+  [`Byl to ${t.ooq}Karel IV.${t.coq}, ktery`]: `Byl to ${t.ooq}Karel IV.${t.coq}, ktery`,
+  [`Hey.${t.coq}`]:                            `Hey.${t.coq}`,
 };
 
 /* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationBeforeQuotesUnitSet = {
   /* extra comma after terminal punctuation, 
      as it it happens in direct speech */
-  [`${t.odq}Hey!,${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?,${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.,${t.cdq} she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:,${t.cdq} she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;,${t.cdq} she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,,${t.cdq} she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!,${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?,${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.,${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:,${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;,${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,,${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!:${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?:${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.:${t.cdq} she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey::${t.cdq} she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;:${t.cdq} she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,:${t.cdq} she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!:${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?:${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.:${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey::${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;:${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,:${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!;${t.cdq} she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?;${t.cdq} she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.;${t.cdq} she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:;${t.cdq} she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;;${t.cdq} she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,;${t.cdq} she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!;${t.coq} she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?;${t.coq} she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.;${t.coq} she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:;${t.coq} she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;;${t.coq} she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,;${t.coq} she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
   // false positive
-  [`${t.odq}Hey!!${t.cdq} she said`]: `${t.odq}Hey!!${t.cdq} she said`,
-  [`${t.odq}Hey?!${t.cdq} she said`]: `${t.odq}Hey?!${t.cdq} she said`,
-  [`${t.odq}Hey.!${t.cdq} she said`]: `${t.odq}Hey.!${t.cdq} she said`,
-  [`${t.odq}Hey:!${t.cdq} she said`]: `${t.odq}Hey:!${t.cdq} she said`,
-  [`${t.odq}Hey;!${t.cdq} she said`]: `${t.odq}Hey;!${t.cdq} she said`,
-  [`${t.odq}Hey,!${t.cdq} she said`]: `${t.odq}Hey,!${t.cdq} she said`,
+  [`${t.ooq}Hey!!${t.coq} she said`]: `${t.ooq}Hey!!${t.coq} she said`,
+  [`${t.ooq}Hey?!${t.coq} she said`]: `${t.ooq}Hey?!${t.coq} she said`,
+  [`${t.ooq}Hey.!${t.coq} she said`]: `${t.ooq}Hey.!${t.coq} she said`,
+  [`${t.ooq}Hey:!${t.coq} she said`]: `${t.ooq}Hey:!${t.coq} she said`,
+  [`${t.ooq}Hey;!${t.coq} she said`]: `${t.ooq}Hey;!${t.coq} she said`,
+  [`${t.ooq}Hey,!${t.coq} she said`]: `${t.ooq}Hey,!${t.coq} she said`,
 
-  [`${t.odq}Hey!?${t.cdq} she said`]: `${t.odq}Hey!?${t.cdq} she said`,
-  [`${t.odq}Hey??${t.cdq} she said`]: `${t.odq}Hey??${t.cdq} she said`,
-  [`${t.odq}Hey.?${t.cdq} she said`]: `${t.odq}Hey.?${t.cdq} she said`,
-  [`${t.odq}Hey:?${t.cdq} she said`]: `${t.odq}Hey:?${t.cdq} she said`,
-  [`${t.odq}Hey;?${t.cdq} she said`]: `${t.odq}Hey;?${t.cdq} she said`,
-  [`${t.odq}Hey,?${t.cdq} she said`]: `${t.odq}Hey,?${t.cdq} she said`,
+  [`${t.ooq}Hey!?${t.coq} she said`]: `${t.ooq}Hey!?${t.coq} she said`,
+  [`${t.ooq}Hey??${t.coq} she said`]: `${t.ooq}Hey??${t.coq} she said`,
+  [`${t.ooq}Hey.?${t.coq} she said`]: `${t.ooq}Hey.?${t.coq} she said`,
+  [`${t.ooq}Hey:?${t.coq} she said`]: `${t.ooq}Hey:?${t.coq} she said`,
+  [`${t.ooq}Hey;?${t.coq} she said`]: `${t.ooq}Hey;?${t.coq} she said`,
+  [`${t.ooq}Hey,?${t.coq} she said`]: `${t.ooq}Hey,?${t.coq} she said`,
 
-  [`${t.odq}Hey!.${t.cdq} she said`]: `${t.odq}Hey!.${t.cdq} she said`,
-  [`${t.odq}Hey?.${t.cdq} she said`]: `${t.odq}Hey?.${t.cdq} she said`,
-  [`${t.odq}Hey:.${t.cdq} she said`]: `${t.odq}Hey:.${t.cdq} she said`,
-  [`${t.odq}Hey;.${t.cdq} she said`]: `${t.odq}Hey;.${t.cdq} she said`,
-  [`${t.odq}Hey,.${t.cdq} she said`]: `${t.odq}Hey,.${t.cdq} she said`,
+  [`${t.ooq}Hey!.${t.coq} she said`]: `${t.ooq}Hey!.${t.coq} she said`,
+  [`${t.ooq}Hey?.${t.coq} she said`]: `${t.ooq}Hey?.${t.coq} she said`,
+  [`${t.ooq}Hey:.${t.coq} she said`]: `${t.ooq}Hey:.${t.coq} she said`,
+  [`${t.ooq}Hey;.${t.coq} she said`]: `${t.ooq}Hey;.${t.coq} she said`,
+  [`${t.ooq}Hey,.${t.coq} she said`]: `${t.ooq}Hey,.${t.coq} she said`,
 
   // single quotes, typed or in locale glyphs
   "'Hey!,' she said":                                 "'Hey!' she said",
   "'Hey,,' she said":                                 "'Hey,' she said",
-  [`${t.odq}${t.osq}Hey!,${t.csq} she said${t.cdq}`]: `${t.odq}${t.osq}Hey!${t.csq} she said${t.cdq}`,
+  [`${t.ooq}${t.oiq}Hey!,${t.ciq} she said${t.coq}`]: `${t.ooq}${t.oiq}Hey!${t.ciq} she said${t.coq}`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -87,63 +87,63 @@ supportedLocales.forEach((localeName) => {
 
 /* Unit tests only; the pipeline cases are in quotes/shared.test.js */
 const removePunctuationAfterQuotesUnitSet = {
-  [`${t.odq}Hey!${t.cdq}, she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}, she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}, she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}, she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}, she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}, she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}, she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}, she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}, she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}, she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}, she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}, she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!${t.cdq}: she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}: she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}: she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}: she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}: she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}: she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}: she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}: she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}: she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}: she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}: she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}: she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!${t.cdq}; she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}; she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}; she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}; she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}; she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}; she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}; she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}; she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}; she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}; she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}; she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}; she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!${t.cdq}. she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}. she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}. she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}. she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}. she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}. she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}. she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}. she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}. she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}. she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}. she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}. she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!${t.cdq}? she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}? she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}? she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}? she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}? she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}? she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}? she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}? she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}? she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}? she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}? she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}? she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
-  [`${t.odq}Hey!${t.cdq}! she said`]: `${t.odq}Hey!${t.cdq} she said`,
-  [`${t.odq}Hey?${t.cdq}! she said`]: `${t.odq}Hey?${t.cdq} she said`,
-  [`${t.odq}Hey.${t.cdq}! she said`]: `${t.odq}Hey.${t.cdq} she said`,
-  [`${t.odq}Hey:${t.cdq}! she said`]: `${t.odq}Hey:${t.cdq} she said`,
-  [`${t.odq}Hey;${t.cdq}! she said`]: `${t.odq}Hey;${t.cdq} she said`,
-  [`${t.odq}Hey,${t.cdq}! she said`]: `${t.odq}Hey,${t.cdq} she said`,
+  [`${t.ooq}Hey!${t.coq}! she said`]: `${t.ooq}Hey!${t.coq} she said`,
+  [`${t.ooq}Hey?${t.coq}! she said`]: `${t.ooq}Hey?${t.coq} she said`,
+  [`${t.ooq}Hey.${t.coq}! she said`]: `${t.ooq}Hey.${t.coq} she said`,
+  [`${t.ooq}Hey:${t.coq}! she said`]: `${t.ooq}Hey:${t.coq} she said`,
+  [`${t.ooq}Hey;${t.coq}! she said`]: `${t.ooq}Hey;${t.coq} she said`,
+  [`${t.ooq}Hey,${t.coq}! she said`]: `${t.ooq}Hey,${t.coq} she said`,
 
   // single quotes, typed or in locale glyphs
   "'Hey!', she said":                                           "'Hey!' she said",
   "'Hey.'. she said":                                           "'Hey.' she said",
-  [`${t.odq}She said ${t.osq}Hey!${t.csq}, and left.${t.cdq}`]: `${t.odq}She said ${t.osq}Hey!${t.csq} and left.${t.cdq}`,
+  [`${t.ooq}She said ${t.oiq}Hey!${t.ciq}, and left.${t.coq}`]: `${t.ooq}She said ${t.oiq}Hey!${t.ciq} and left.${t.coq}`,
 
   // a fragment's own ! or ? stays when the punctuation after it ends the outer quote
-  [`${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment!${t.csq}.${t.cdq}`,
-  [`${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`]: `${t.odq}It can be a ${t.osq}quoted fragment?${t.csq}.${t.cdq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment!${t.ciq}.${t.coq}`,
+  [`${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`]: `${t.ooq}It can be a ${t.oiq}quoted fragment?${t.ciq}.${t.coq}`,
   [`"She said 'Stop!'."`]:                                           `"She said 'Stop!'."`,
   [`'He said "Stop!".'`]:                                            `'He said "Stop!".'`,
   // but a doubled period goes
   [`"She said 'Stop.'."`]:                                           `"She said 'Stop.'"`,
 
   // false positive
-  [`Byl to ${t.odq}Karel IV.${t.cdq}, ktery`]: `Byl to ${t.odq}Karel IV.${t.cdq}, ktery`,
+  [`Byl to ${t.ooq}Karel IV.${t.coq}, ktery`]: `Byl to ${t.ooq}Karel IV.${t.coq}, ktery`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -227,36 +227,36 @@ const identifyDoublePrimesModuleSet = {
   '12"3′00°':  "12″3′00°",
 
   [`So it${t.apos}s 12" × 12", right?`]:                         `So it${t.apos}s 12″ × 12″, right?`,
-  [`She said${t.directSpeechIntro} “It${t.apos}s a 12" inch!”`]: `She said${t.directSpeechIntro} ${t.odq}It${t.apos}s a 12″ inch!${t.cdq}`,
+  [`She said${t.directSpeechIntro} “It${t.apos}s a 12" inch!”`]: `She said${t.directSpeechIntro} ${t.ooq}It${t.apos}s a 12″ inch!${t.coq}`,
   [`It${t.apos}s 12" × 12".`]:                                   `It${t.apos}s 12″ × 12″.`,
 
   // identify swapped inches with terminal punctuation
-  '"He was 12".':   `${t.odq}He was 12.${t.cdq}`,
+  '"He was 12".':   `${t.ooq}He was 12.${t.coq}`,
   'He was 12".':    "He was 12″.", // failing on singleQuotes
-  '("He was 12".)': `(${t.odq}He was 12.${t.cdq})`,
+  '("He was 12".)': `(${t.ooq}He was 12.${t.coq})`,
 
   // an opening mark at the start of a later line, or after a dash
-  'Intro\n"(Je to) monitor 27".': `Intro\n${t.odq}(Je to) monitor 27.${t.cdq}`,
-  'Pak –"(Je to) monitor 27".':   `Pak${t.directSpeechIntro} ${t.odq}(Je to) monitor 27.${t.cdq}`,
+  'Intro\n"(Je to) monitor 27".': `Intro\n${t.ooq}(Je to) monitor 27.${t.coq}`,
+  'Pak –"(Je to) monitor 27".':   `Pak${t.directSpeechIntro} ${t.ooq}(Je to) monitor 27.${t.coq}`,
 
   // a closing mark is not an opening, so inches after a quote stay inches
-  'Je to "velký" monitor 27".': `Je to ${t.odq}velký${t.cdq} monitor 27″.`,
-  'Je to "aha", má 12".':       `Je to ${t.odq}aha${t.cdq}, má 12″.`,
+  'Je to "velký" monitor 27".': `Je to ${t.ooq}velký${t.coq} monitor 27″.`,
+  'Je to "aha", má 12".':       `Je to ${t.ooq}aha${t.coq}, má 12″.`,
 
   // a space before the mark and an opening bracket after it: it opens a quote, not inches
-  'Strana 5 "(viz níže)" chybí':          `Strana 5 ${t.odq}(viz níže)${t.cdq} chybí`,
-  'Bod 3 "[sic]" platí':                  `Bod 3 ${t.odq}[sic]${t.cdq} platí`,
-  'Sada 2 "{a, b}" stačí':                `Sada 2 ${t.odq}{a, b}${t.cdq} stačí`,
-  [`Tady je 30 ${t.odq}(korun)${t.cdq}`]: `Tady je 30 ${t.odq}(korun)${t.cdq}`,
+  'Strana 5 "(viz níže)" chybí':          `Strana 5 ${t.ooq}(viz níže)${t.coq} chybí`,
+  'Bod 3 "[sic]" platí':                  `Bod 3 ${t.ooq}[sic]${t.coq} platí`,
+  'Sada 2 "{a, b}" stačí':                `Sada 2 ${t.ooq}{a, b}${t.coq} stačí`,
+  [`Tady je 30 ${t.ooq}(korun)${t.coq}`]: `Tady je 30 ${t.ooq}(korun)${t.coq}`,
   'Délka 12"(asi)':                       "Délka 12″(asi)",
   'Monitor 27" (velký)':                  "Monitor 27″ (velký)",
 
   // a single quoted word keeps its punctuation outside
-  'Je to "2020"!':      `Je to ${t.odq}2020${t.cdq}!`,
-  'Je to "Windows11"?': `Je to ${t.odq}Windows11${t.cdq}?`,
+  'Je to "2020"!':      `Je to ${t.ooq}2020${t.coq}!`,
+  'Je to "Windows11"?': `Je to ${t.ooq}Windows11${t.coq}?`,
 
   //false positive
-  'Level 3 "with" multiple': `Level 3 ${t.odq}with${t.cdq} multiple`,
+  'Level 3 "with" multiple': `Level 3 ${t.ooq}with${t.coq} multiple`,
 
   // a sign or a range between inches is not a quoted number
   'Rozsah 12"-15" je dost': "Rozsah 12″-15″ je dost",
@@ -268,7 +268,7 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify inches, arcseconds, seconds following a 1–3 numbers",
     transformDoubleQuoteSet(identifyDoublePrimesUnitSet, localeName),
-    (text) => placeLocaleDoubleQuotes(identifyDoublePrimes(text), new Locale(localeName)),
+    (text) => placeLocaleOuterQuotes(identifyDoublePrimes(text), new Locale(localeName)),
     transformDoubleQuoteSet(identifyDoublePrimesModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -276,67 +276,67 @@ supportedLocales.forEach((localeName) => {
 });
 
 const doubleQuotePairsUnitSet = {
-  '" quoted material "': `${t.odq} quoted material ${t.cdq}`,
-  '"quoted material "':  `${t.odq}quoted material ${t.cdq}`,
-  '" quoted material"':  `${t.odq} quoted material${t.cdq}`,
+  '" quoted material "': `${t.ooq} quoted material ${t.coq}`,
+  '"quoted material "':  `${t.ooq}quoted material ${t.coq}`,
+  '" quoted material"':  `${t.ooq} quoted material${t.coq}`,
 
   // the pipeline runs these for every kind and nesting, see quotes/shared.test.js
-  '"quoted material"':                       `${t.odq}quoted material${t.cdq}`,
-  'unquoted "quoted material" material':     `unquoted ${t.odq}quoted material${t.cdq} material`,
-  '"quoted material" and "quoted material"': `${t.odq}quoted material${t.cdq} and ${t.odq}quoted material${t.cdq}`,
+  '"quoted material"':                       `${t.ooq}quoted material${t.coq}`,
+  'unquoted "quoted material" material':     `unquoted ${t.ooq}quoted material${t.coq} material`,
+  '"quoted material" and "quoted material"': `${t.ooq}quoted material${t.coq} and ${t.ooq}quoted material${t.coq}`,
 
   // a number before a double prime marker, with a sign or a decimal part
-  [`"5${m.doublePrime}`]:                       `${t.odq}5${t.cdq}`,
-  [`"-5${m.doublePrime}`]:                      `${t.odq}-5${t.cdq}`,
-  [`"+5${m.doublePrime}`]:                      `${t.odq}+5${t.cdq}`,
-  [`"−5${m.doublePrime}`]:                      `${t.odq}−5${t.cdq}`,
-  [`"±5${m.doublePrime}`]:                      `${t.odq}±5${t.cdq}`,
-  [`"5,5${m.doublePrime}`]:                     `${t.odq}5,5${t.cdq}`,
-  [`"-5.5${m.doublePrime}`]:                    `${t.odq}-5.5${t.cdq}`,
-  [`"-5${m.doublePrime}, "+3${m.doublePrime}`]: `${t.odq}-5${t.cdq}, ${t.odq}+3${t.cdq}`,
+  [`"5${m.doublePrime}`]:                       `${t.ooq}5${t.coq}`,
+  [`"-5${m.doublePrime}`]:                      `${t.ooq}-5${t.coq}`,
+  [`"+5${m.doublePrime}`]:                      `${t.ooq}+5${t.coq}`,
+  [`"−5${m.doublePrime}`]:                      `${t.ooq}−5${t.coq}`,
+  [`"±5${m.doublePrime}`]:                      `${t.ooq}±5${t.coq}`,
+  [`"5,5${m.doublePrime}`]:                     `${t.ooq}5,5${t.coq}`,
+  [`"-5.5${m.doublePrime}`]:                    `${t.ooq}-5.5${t.coq}`,
+  [`"-5${m.doublePrime}, "+3${m.doublePrime}`]: `${t.ooq}-5${t.coq}, ${t.ooq}+3${t.coq}`,
 };
 
 const doubleQuotePairsModuleSet = {
-  '„quoted material"':     `${t.odq}quoted material${t.cdq}`,
-  "«quoted material«":     `${t.odq}quoted material${t.cdq}`,
-  "’’quoted material''":   `${t.odq}quoted material${t.cdq}`,
-  "‹‹quoted material››":   `${t.odq}quoted material${t.cdq}`,
-  ",,quoted material,,":   `${t.odq}quoted material${t.cdq}`,
-  "‘‘quoted material‘‘":   `${t.odq}quoted material${t.cdq}`,
-  "‘‘‘quoted material‘‘‘": `${t.odq}quoted material${t.cdq}`,
-  "´´quoted material´´":   `${t.odq}quoted material${t.cdq}`,
-  "``quoted material``":   `${t.odq}quoted material${t.cdq}`,
-  "“quoted material”":     `${t.odq}quoted material${t.cdq}`,
-  "„quoted material“":     `${t.odq}quoted material${t.cdq}`,
-  "«quoted material»":     `${t.odq}quoted material${t.cdq}`,
+  '„quoted material"':     `${t.ooq}quoted material${t.coq}`,
+  "«quoted material«":     `${t.ooq}quoted material${t.coq}`,
+  "’’quoted material''":   `${t.ooq}quoted material${t.coq}`,
+  "‹‹quoted material››":   `${t.ooq}quoted material${t.coq}`,
+  ",,quoted material,,":   `${t.ooq}quoted material${t.coq}`,
+  "‘‘quoted material‘‘":   `${t.ooq}quoted material${t.coq}`,
+  "‘‘‘quoted material‘‘‘": `${t.ooq}quoted material${t.coq}`,
+  "´´quoted material´´":   `${t.ooq}quoted material${t.coq}`,
+  "``quoted material``":   `${t.ooq}quoted material${t.coq}`,
+  "“quoted material”":     `${t.ooq}quoted material${t.coq}`,
+  "„quoted material“":     `${t.ooq}quoted material${t.coq}`,
+  "«quoted material»":     `${t.ooq}quoted material${t.coq}`,
 
   // primes × double quotes
-  '"Conference 2020" and "something in quotes."': `${t.odq}Conference 2020${t.cdq} and ${t.odq}something in quotes.${t.cdq}`,
-  [`"Gone in 60${m.doublePrime}"`]:               `${t.odq}Gone in 60″${t.cdq}`,
+  '"Conference 2020" and "something in quotes."': `${t.ooq}Conference 2020${t.coq} and ${t.ooq}something in quotes.${t.coq}`,
+  [`"Gone in 60${m.doublePrime}"`]:               `${t.ooq}Gone in 60″${t.coq}`,
 
-  '"2020"': `${t.odq}2020${t.cdq}`,
-  '"202"':  `${t.odq}202${t.cdq}`,
+  '"2020"': `${t.ooq}2020${t.coq}`,
+  '"202"':  `${t.ooq}202${t.coq}`,
 
   // a number with a sign or a decimal part
-  'Teplota "-5" stupňů':               `Teplota ${t.odq}-5${t.cdq} stupňů`,
-  'Teplota "+5" stupňů':               `Teplota ${t.odq}+5${t.cdq} stupňů`,
-  'Teplota "−5" stupňů':               `Teplota ${t.odq}−5${t.cdq} stupňů`,
-  'Teplota "±5" stupňů':               `Teplota ${t.odq}±5${t.cdq} stupňů`,
-  'Teplota "-5,5" stupňů':             `Teplota ${t.odq}-5,5${t.cdq} stupňů`,
-  'Teplota "-5.5" stupňů':             `Teplota ${t.odq}-5.5${t.cdq} stupňů`,
-  '"-5" stupňů':                       `${t.odq}-5${t.cdq} stupňů`,
-  'Nejdřív "-5", potom "+3" stupňů':   `Nejdřív ${t.odq}-5${t.cdq}, potom ${t.odq}+3${t.cdq} stupňů`,
-  'Nejdřív "5,5", potom "6,5" stupňů': `Nejdřív ${t.odq}5,5${t.cdq}, potom ${t.odq}6,5${t.cdq} stupňů`,
+  'Teplota "-5" stupňů':               `Teplota ${t.ooq}-5${t.coq} stupňů`,
+  'Teplota "+5" stupňů':               `Teplota ${t.ooq}+5${t.coq} stupňů`,
+  'Teplota "−5" stupňů':               `Teplota ${t.ooq}−5${t.coq} stupňů`,
+  'Teplota "±5" stupňů':               `Teplota ${t.ooq}±5${t.coq} stupňů`,
+  'Teplota "-5,5" stupňů':             `Teplota ${t.ooq}-5,5${t.coq} stupňů`,
+  'Teplota "-5.5" stupňů':             `Teplota ${t.ooq}-5.5${t.coq} stupňů`,
+  '"-5" stupňů':                       `${t.ooq}-5${t.coq} stupňů`,
+  'Nejdřív "-5", potom "+3" stupňů':   `Nejdřív ${t.ooq}-5${t.coq}, potom ${t.ooq}+3${t.coq} stupňů`,
+  'Nejdřív "5,5", potom "6,5" stupňů': `Nejdřív ${t.ooq}5,5${t.coq}, potom ${t.ooq}6,5${t.coq} stupňů`,
 
   // a word with a bracketed part stays one word, its punctuation outside
-  'Roku 2020 "(ne)bezpečí" rostlo': `Roku 2020 ${t.odq}(ne)bezpečí${t.cdq} rostlo`,
-  'Bylo to "(ne)bezpečí".':         `Bylo to ${t.odq}(ne)bezpečí${t.cdq}.`,
+  'Roku 2020 "(ne)bezpečí" rostlo': `Roku 2020 ${t.ooq}(ne)bezpečí${t.coq} rostlo`,
+  'Bylo to "(ne)bezpečí".':         `Bylo to ${t.ooq}(ne)bezpečí${t.coq}.`,
 
   // false positive
-  [`"starting quotes, primes 90${m.doublePrime}, ending quotes"`]: `${t.odq}starting quotes, primes 90″, ending quotes${t.cdq}`,
+  [`"starting quotes, primes 90${m.doublePrime}, ending quotes"`]: `${t.ooq}starting quotes, primes 90″, ending quotes${t.coq}`,
 
   //jibberish inside quotes
-  ",,idjsa; frilj f0d, if9,,": `${t.odq}idjsa; frilj f0d, if9${t.cdq}`,
+  ",,idjsa; frilj f0d, if9,,": `${t.ooq}idjsa; frilj f0d, if9${t.coq}`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -346,7 +346,7 @@ supportedLocales.forEach((localeName) => {
       { ...doubleQuotePairsUnitSet, ...doubleQuotePairsModuleSet },
       localeName
     ),
-    (text) => placeLocaleDoubleQuotes(identifyQuotePairs(text), new Locale(localeName)),
+    (text) => placeLocaleOuterQuotes(identifyQuotePairs(text), new Locale(localeName)),
     transformDoubleQuoteSet(doubleQuotePairsModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -355,20 +355,20 @@ supportedLocales.forEach((localeName) => {
 
 // a quoted number takes its glyphs from the depth, as any other pair
 const quotedNumberDepthUnitSet = {
-  [`"a "202${m.doublePrime} b"`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
-  [`'a "202${m.doublePrime} b'`]:  `${m.odq}a ${m.osq}202${m.csq} b${m.cdq}`,
-  [`"a "-5,5${m.doublePrime} b"`]: `${m.odq}a ${m.osq}-5,5${m.csq} b${m.cdq}`,
-  [`"a "202${m.doublePrime} b`]:   `"a ${m.osq}202${m.csq} b`,
-  [`"202${m.doublePrime} a "b`]:   `${m.odq}202${m.cdq} a "b`,
+  [`"a "202${m.doublePrime} b"`]:  `${m.ooq}a ${m.oiq}202${m.ciq} b${m.coq}`,
+  [`'a "202${m.doublePrime} b'`]:  `${m.ooq}a ${m.oiq}202${m.ciq} b${m.coq}`,
+  [`"a "-5,5${m.doublePrime} b"`]: `${m.ooq}a ${m.oiq}-5,5${m.ciq} b${m.coq}`,
+  [`"a "202${m.doublePrime} b`]:   `"a ${m.oiq}202${m.ciq} b`,
+  [`"202${m.doublePrime} a "b`]:   `${m.ooq}202${m.coq} a "b`,
 };
 
 const quotedNumberDepthModuleSet = {
-  'Řekl "slovo "202" tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
-  'Řekl "slovo "202″ tady" konec':    `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
-  "Řekl 'slovo \"202\" tady' konec":  `Řekl ${t.odq}slovo ${t.osq}202${t.csq} tady${t.cdq} konec`,
-  'Řekl "cena "-5,5" tady" konec':    `Řekl ${t.odq}cena ${t.osq}-5,5${t.csq} tady${t.cdq} konec`,
-  '"Vyhrál "5" potom "6" bodů" řekl': `${t.odq}Vyhrál ${t.osq}5${t.csq} potom ${t.osq}6${t.csq} bodů${t.cdq} řekl`,
-  '"Řekl "202" potom odešel':         `${t.odq}Řekl ${t.osq}202${t.csq} potom odešel`,
+  'Řekl "slovo "202" tady" konec':    `Řekl ${t.ooq}slovo ${t.oiq}202${t.ciq} tady${t.coq} konec`,
+  'Řekl "slovo "202″ tady" konec':    `Řekl ${t.ooq}slovo ${t.oiq}202${t.ciq} tady${t.coq} konec`,
+  "Řekl 'slovo \"202\" tady' konec":  `Řekl ${t.ooq}slovo ${t.oiq}202${t.ciq} tady${t.coq} konec`,
+  'Řekl "cena "-5,5" tady" konec':    `Řekl ${t.ooq}cena ${t.oiq}-5,5${t.ciq} tady${t.coq} konec`,
+  '"Vyhrál "5" potom "6" bodů" řekl': `${t.ooq}Vyhrál ${t.oiq}5${t.ciq} potom ${t.oiq}6${t.ciq} bodů${t.coq} řekl`,
+  '"Řekl "202" potom odešel':         `${t.ooq}Řekl ${t.oiq}202${t.ciq} potom odešel`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -384,11 +384,11 @@ supportedLocales.forEach((localeName) => {
 
 // backticks are typed quotes, not code: code spans are the caller’s job (typopo-vscode skips them)
 const backtickQuotesModuleSet = {
-  "Použij `kód` tady":       `Použij ${t.odq}kód${t.cdq} tady`,
-  "Použij `kód' tady":       `Použij ${t.odq}kód${t.cdq} tady`,
-  "`kód` nebo `test`":       `${t.odq}kód${t.cdq} nebo ${t.odq}test${t.cdq}`,
-  'Řekl "slovo `kód` tady"': `Řekl ${t.odq}slovo ${t.osq}kód${t.csq} tady${t.cdq}`,
-  "Použij ``kód'' tady":     `Použij ${t.odq}kód${t.cdq} tady`,
+  "Použij `kód` tady":       `Použij ${t.ooq}kód${t.coq} tady`,
+  "Použij `kód' tady":       `Použij ${t.ooq}kód${t.coq} tady`,
+  "`kód` nebo `test`":       `${t.ooq}kód${t.coq} nebo ${t.ooq}test${t.coq}`,
+  'Řekl "slovo `kód` tady"': `Řekl ${t.ooq}slovo ${t.oiq}kód${t.ciq} tady${t.coq}`,
+  "Použij ``kód'' tady":     `Použij ${t.ooq}kód${t.coq} tady`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -403,20 +403,20 @@ supportedLocales.forEach((localeName) => {
 });
 
 const identifyUnpairedOpeningDoubleQuoteSet = {
-  '"unpaired left quote.':    `${t.odq}unpaired left quote.`,
-  "«unpaired left quote.":    `${t.odq}unpaired left quote.`,
-  "„unpaired left quote.":    `${t.odq}unpaired left quote.`,
-  ",,unpaired left quote.":   `${t.odq}unpaired left quote.`,
-  "‹‹unpaired left quote.":   `${t.odq}unpaired left quote.`,
-  "‘‘unpaired left quote.":   `${t.odq}unpaired left quote.`,
-  '"Unpaired left quote.':    `${t.odq}Unpaired left quote.`,
-  "“Unpaired left quote.":    `${t.odq}Unpaired left quote.`,
-  "«Unpaired left quote.":    `${t.odq}Unpaired left quote.`,
-  "„Unpaired left quote.":    `${t.odq}Unpaired left quote.`,
-  ",,Unpaired left quote.":   `${t.odq}Unpaired left quote.`,
-  "‹‹Unpaired left quote.":   `${t.odq}Unpaired left quote.`,
-  "‘‘Unpaired left quote.":   `${t.odq}Unpaired left quote.`,
-  "‘‘1 unpaired left quote.": `${t.odq}1 unpaired left quote.`,
+  '"unpaired left quote.':    `${t.ooq}unpaired left quote.`,
+  "«unpaired left quote.":    `${t.ooq}unpaired left quote.`,
+  "„unpaired left quote.":    `${t.ooq}unpaired left quote.`,
+  ",,unpaired left quote.":   `${t.ooq}unpaired left quote.`,
+  "‹‹unpaired left quote.":   `${t.ooq}unpaired left quote.`,
+  "‘‘unpaired left quote.":   `${t.ooq}unpaired left quote.`,
+  '"Unpaired left quote.':    `${t.ooq}Unpaired left quote.`,
+  "“Unpaired left quote.":    `${t.ooq}Unpaired left quote.`,
+  "«Unpaired left quote.":    `${t.ooq}Unpaired left quote.`,
+  "„Unpaired left quote.":    `${t.ooq}Unpaired left quote.`,
+  ",,Unpaired left quote.":   `${t.ooq}Unpaired left quote.`,
+  "‹‹Unpaired left quote.":   `${t.ooq}Unpaired left quote.`,
+  "‘‘Unpaired left quote.":   `${t.ooq}Unpaired left quote.`,
+  "‘‘1 unpaired left quote.": `${t.ooq}1 unpaired left quote.`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -424,7 +424,7 @@ supportedLocales.forEach((localeName) => {
     "Identify unpaired left double quote",
     transformDoubleQuoteSet(identifyUnpairedOpeningDoubleQuoteSet, localeName),
     (text) =>
-      placeLocaleDoubleQuotes(identifyUnpairedOpeningDoubleQuote(text), new Locale(localeName)),
+      placeLocaleOuterQuotes(identifyUnpairedOpeningDoubleQuote(text), new Locale(localeName)),
     {},
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -432,17 +432,17 @@ supportedLocales.forEach((localeName) => {
 });
 
 const identifyUnpairedClosingDoubleQuoteSet = {
-  'unpaired" right quote.':  `unpaired${t.cdq} right quote.`,
-  "unpaired« right quote.":  `unpaired${t.cdq} right quote.`,
-  "unpaired„ right quote.":  `unpaired${t.cdq} right quote.`,
-  "unpaired” right quote.":  `unpaired${t.cdq} right quote.`,
-  "unpaired“ right quote.":  `unpaired${t.cdq} right quote.`,
-  "unpaired,, right quote.": `unpaired${t.cdq} right quote.`,
-  "unpaired›› right quote.": `unpaired${t.cdq} right quote.`,
-  "unpaired‘‘ right quote.": `unpaired${t.cdq} right quote.`,
-  'UNPAIRED" right quote.':  `UNPAIRED${t.cdq} right quote.`,
-  'unpaired right quote."':  `unpaired right quote.${t.cdq}`,
-  'unpaired right quote…"':  `unpaired right quote…${t.cdq}`,
+  'unpaired" right quote.':  `unpaired${t.coq} right quote.`,
+  "unpaired« right quote.":  `unpaired${t.coq} right quote.`,
+  "unpaired„ right quote.":  `unpaired${t.coq} right quote.`,
+  "unpaired” right quote.":  `unpaired${t.coq} right quote.`,
+  "unpaired“ right quote.":  `unpaired${t.coq} right quote.`,
+  "unpaired,, right quote.": `unpaired${t.coq} right quote.`,
+  "unpaired›› right quote.": `unpaired${t.coq} right quote.`,
+  "unpaired‘‘ right quote.": `unpaired${t.coq} right quote.`,
+  'UNPAIRED" right quote.':  `UNPAIRED${t.coq} right quote.`,
+  'unpaired right quote."':  `unpaired right quote.${t.coq}`,
+  'unpaired right quote…"':  `unpaired right quote…${t.coq}`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -450,7 +450,7 @@ supportedLocales.forEach((localeName) => {
     "Identify unpaired right double quote",
     transformDoubleQuoteSet(identifyUnpairedClosingDoubleQuoteSet, localeName),
     (text) =>
-      placeLocaleDoubleQuotes(identifyUnpairedClosingDoubleQuote(text), new Locale(localeName)),
+      placeLocaleOuterQuotes(identifyUnpairedClosingDoubleQuote(text), new Locale(localeName)),
     {},
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -489,17 +489,17 @@ supportedLocales.forEach((localeName) => {
 
 // raw marks around a prime marker, as identifyQuotePairs sees them
 const replaceDoublePrimeWDoubleQuoteUnitSet = {
-  [`"word${m.doublePrime}`]: `${m.odq}word${m.cdq}`,
-  [`${m.doublePrime}word"`]: `${m.odq}word${m.cdq}`,
+  [`"word${m.doublePrime}`]: `${m.ooq}word${m.coq}`,
+  [`${m.doublePrime}word"`]: `${m.ooq}word${m.coq}`,
 
   // the rebuilt pair takes its glyphs from the depth, as any other pair
-  [`'a "word${m.doublePrime} b'`]: `${m.odq}a ${m.osq}word${m.csq} b${m.cdq}`,
-  [`"a 'b' 2020${m.doublePrime}`]: `${m.odq}a ${m.osq}b${m.csq} 2020${m.cdq}`,
+  [`'a "word${m.doublePrime} b'`]: `${m.ooq}a ${m.oiq}word${m.ciq} b${m.coq}`,
+  [`"a 'b' 2020${m.doublePrime}`]: `${m.ooq}a ${m.oiq}b${m.ciq} 2020${m.coq}`,
 };
 
 const replaceDoublePrimeWDoubleQuoteModuleSet = {
-  'It’s called "Localhost 3000" and it’s pretty fast.': `It’s called ${t.odq}Localhost 3000${t.cdq} and it’s pretty fast.`,
-  'Here are 30 "bucks"':                                `Here are 30 ${t.odq}bucks${t.cdq}`,
+  'It’s called "Localhost 3000" and it’s pretty fast.': `It’s called ${t.ooq}Localhost 3000${t.coq} and it’s pretty fast.`,
+  'Here are 30 "bucks"':                                `Here are 30 ${t.ooq}bucks${t.coq}`,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -521,9 +521,9 @@ const removeExtraSpacesAroundDoublePrimesSet = {
 
 /* The quote cases run in the pipeline for every kind, see quotes/shared.test.js */
 const removeExtraSpacesAroundQuotesSet = {
-  [`${t.odq} extra space at the beginning${t.cdq}`]: `${t.odq}extra space at the beginning${t.cdq}`,
-  [`${t.odq}extra space at the end ${t.cdq}`]:       `${t.odq}extra space at the end${t.cdq}`,
-  [`${t.odq}Sentence and… ${t.cdq}`]:                `${t.odq}Sentence and…${t.cdq}`,
+  [`${t.ooq} extra space at the beginning${t.coq}`]: `${t.ooq}extra space at the beginning${t.coq}`,
+  [`${t.ooq}extra space at the end ${t.coq}`]:       `${t.ooq}extra space at the end${t.coq}`,
+  [`${t.ooq}Sentence and… ${t.coq}`]:                `${t.ooq}Sentence and…${t.coq}`,
 
   ...removeExtraSpacesAroundDoublePrimesSet,
 };
@@ -540,17 +540,17 @@ supportedLocales.forEach((localeName) => {
 });
 
 /* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
-const addSpaceBeforeopeningDoubleQuoteSet = {
-  [`It’s a very ${t.odq}nice${t.cdq} saying.`]:               `It’s a very ${t.odq}nice${t.cdq} saying.`,
-  [`It’s a${t.odq}nice${t.cdq} saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`, //add nbsp;
-  [`An unquoted sentence.${t.odq}And a quoted one.${t.cdq}`]: `An unquoted sentence. ${t.odq}And a quoted one.${t.cdq}`,
+const addSpaceBeforeOpeningOuterQuoteSet = {
+  [`It’s a very ${t.ooq}nice${t.coq} saying.`]:               `It’s a very ${t.ooq}nice${t.coq} saying.`,
+  [`It’s a${t.ooq}nice${t.coq} saying.`]:                     `It’s a ${t.ooq}nice${t.coq} saying.`, //add nbsp;
+  [`An unquoted sentence.${t.ooq}And a quoted one.${t.coq}`]: `An unquoted sentence. ${t.ooq}And a quoted one.${t.coq}`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Add a missing space before a left double quote",
-    transformDoubleQuoteSet(addSpaceBeforeopeningDoubleQuoteSet, localeName),
-    (text) => addSpaceBeforeopeningDoubleQuote(text, new Locale(localeName)),
+    transformDoubleQuoteSet(addSpaceBeforeOpeningOuterQuoteSet, localeName),
+    (text) => addSpaceBeforeOpeningOuterQuote(text, new Locale(localeName)),
     {},
     null,
     localeName
@@ -558,17 +558,17 @@ supportedLocales.forEach((localeName) => {
 });
 
 /* Unit tests only; the pipeline runs these for every kind, see quotes/shared.test.js */
-const addSpaceAfterclosingDoubleQuoteSet = {
-  [`It’s a ${t.odq}nice${t.cdq}saying.`]:                     `It’s a ${t.odq}nice${t.cdq} saying.`,
-  [`${t.odq}A quoted sentence.${t.cdq}And an unquoted one.`]: `${t.odq}A quoted sentence.${t.cdq} And an unquoted one.`,
-  [`${t.odq}A quoted sentence!${t.cdq}And an unquoted one.`]: `${t.odq}A quoted sentence!${t.cdq} And an unquoted one.`,
+const addSpaceAfterClosingOuterQuoteSet = {
+  [`It’s a ${t.ooq}nice${t.coq}saying.`]:                     `It’s a ${t.ooq}nice${t.coq} saying.`,
+  [`${t.ooq}A quoted sentence.${t.coq}And an unquoted one.`]: `${t.ooq}A quoted sentence.${t.coq} And an unquoted one.`,
+  [`${t.ooq}A quoted sentence!${t.coq}And an unquoted one.`]: `${t.ooq}A quoted sentence!${t.coq} And an unquoted one.`,
 };
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Add a missing space after a right double quote",
-    transformDoubleQuoteSet(addSpaceAfterclosingDoubleQuoteSet, localeName),
-    (text) => addSpaceAfterclosingDoubleQuote(text, new Locale(localeName)),
+    transformDoubleQuoteSet(addSpaceAfterClosingOuterQuoteSet, localeName),
+    (text) => addSpaceAfterClosingOuterQuote(text, new Locale(localeName)),
     {},
     null,
     localeName
@@ -580,121 +580,121 @@ const fixDirectSpeechIntroSet = {
   // Problem Type 1: Using hyphen, en dash, or em dash instead of proper introduction
 
   // Hyphen with spaces
-  [`She said - ${t.odq}Hello${t.cdq} - and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said - ${t.odq}Hello${t.cdq} and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said -${t.odq}Hello${t.cdq} - and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said-${t.odq}Hello${t.cdq} - and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said - ${t.ooq}Hello${t.coq} - and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said - ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said -${t.ooq}Hello${t.coq} - and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said-${t.ooq}Hello${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // En dash with spaces
-  [`She said – ${t.odq}Hello${t.cdq} – and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said – ${t.odq}Hello${t.cdq} and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said –${t.odq}Hello${t.cdq} – and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said–${t.odq}Hello${t.cdq} – and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said – ${t.ooq}Hello${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said – ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said –${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said–${t.ooq}Hello${t.coq} – and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Em dash with spaces
-  [`She said — ${t.odq}Hello${t.cdq} — and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said — ${t.odq}Hello${t.cdq} and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said —${t.odq}Hello${t.cdq} — and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said—${t.odq}Hello${t.cdq} — and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said — ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said — ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said —${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said—${t.ooq}Hello${t.coq} — and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Problem Type 2: Combination of proper and wrong direct speech introduction
 
   // Colon/comma + hyphen
-  [`She said: - ${t.odq}Hello${t.cdq} - and left.`]:                      `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said: -${t.odq}Hello${t.cdq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:- ${t.odq}Hello${t.cdq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:-${t.odq}Hello${t.cdq} - and left.`]:                        `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said${t.directSpeechIntro} - ${t.odq}Hello${t.cdq} - and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said: - ${t.ooq}Hello${t.coq} - and left.`]:                      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: -${t.ooq}Hello${t.coq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:- ${t.ooq}Hello${t.coq} - and left.`]:                       `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:-${t.ooq}Hello${t.coq} - and left.`]:                        `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said${t.directSpeechIntro} - ${t.ooq}Hello${t.coq} - and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Colon/comma + en dash
-  [`She said: – ${t.odq}Hello${t.cdq} – and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said: –${t.odq}Hello${t.cdq} – and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:– ${t.odq}Hello${t.cdq} – and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:–${t.odq}Hello${t.cdq} – and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said: – ${t.ooq}Hello${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: –${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:– ${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:–${t.ooq}Hello${t.coq} – and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Colon/comma + em dash
-  [`She said: — ${t.odq}Hello${t.cdq} — and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said: —${t.odq}Hello${t.cdq} — and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:— ${t.odq}Hello${t.cdq} — and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:—${t.odq}Hello${t.cdq} — and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said: — ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: —${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:— ${t.ooq}Hello${t.coq} — and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:—${t.ooq}Hello${t.coq} — and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Problem Type 3: Extra spaces between introduction and quote
 
-  [`She said:${t.odq}Hello${t.cdq} and left.`]:      `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said,${t.odq}Hello${t.cdq} and left.`]:      `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:  ${t.odq}Hello${t.cdq} and left.`]:    `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:   ${t.odq}Hello${t.cdq} and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:    ${t.odq}Hello${t.cdq} and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said:     ${t.odq}Hello${t.cdq} and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said,     ${t.odq}Hello${t.cdq} and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said:${t.ooq}Hello${t.coq} and left.`]:      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said,${t.ooq}Hello${t.coq} and left.`]:      `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:  ${t.ooq}Hello${t.coq} and left.`]:    `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:   ${t.ooq}Hello${t.coq} and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:    ${t.ooq}Hello${t.coq} and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said:     ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said,     ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Combination: wrong intro + extra spaces
-  [`She said: -  ${t.odq}Hello${t.cdq} - and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said: –   ${t.odq}Hello${t.cdq} – and left.`]:  `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said: —    ${t.odq}Hello${t.cdq} — and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said: -  ${t.ooq}Hello${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: –   ${t.ooq}Hello${t.coq} – and left.`]:  `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said: —    ${t.ooq}Hello${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Multiple spaces around dashes
-  [`She said  -  ${t.odq}Hello${t.cdq}  -  and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said  –  ${t.odq}Hello${t.cdq}  –  and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
-  [`She said  —  ${t.odq}Hello${t.cdq}  —  and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said  -  ${t.ooq}Hello${t.coq}  -  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said  –  ${t.ooq}Hello${t.coq}  –  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
+  [`She said  —  ${t.ooq}Hello${t.coq}  —  and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 
   // Edge cases: No ending sentence (quote at end)
-  [`She said - ${t.odq}Hello${t.cdq}`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq}`,
-  [`She said – ${t.odq}Hello${t.cdq}`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq}`,
-  [`She said — ${t.odq}Hello${t.cdq}`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq}`,
+  [`She said - ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
+  [`She said – ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
+  [`She said — ${t.ooq}Hello${t.coq}`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq}`,
 
   // // Varied content between quotes: punctuation, numbers, special chars, etc.
-  [`She said - ${t.odq}Hello, world!${t.cdq} - and left.`]:         `She said${t.directSpeechIntro} ${t.odq}Hello, world!${t.cdq} and left.`,
-  [`She said - ${t.odq}Hello! How are you?${t.cdq} - and left.`]:   `She said${t.directSpeechIntro} ${t.odq}Hello! How are you?${t.cdq} and left.`,
-  // [`She said – ${t.odq}It${t.apos}s 12″ × 12″.${t.cdq} – and left.`]: `She said${t.directSpeechIntro} ${t.odq}It${t.apos}s 12″ × 12″.${t.cdq} and left.`,
-  [`She said — ${t.odq}Numbers: 123, 456.78…${t.cdq} — and left.`]: `She said${t.directSpeechIntro} ${t.odq}Numbers: 123, 456.78…${t.cdq} and left.`,
+  [`She said - ${t.ooq}Hello, world!${t.coq} - and left.`]:         `She said${t.directSpeechIntro} ${t.ooq}Hello, world!${t.coq} and left.`,
+  [`She said - ${t.ooq}Hello! How are you?${t.coq} - and left.`]:   `She said${t.directSpeechIntro} ${t.ooq}Hello! How are you?${t.coq} and left.`,
+  // [`She said – ${t.ooq}It${t.apos}s 12″ × 12″.${t.coq} – and left.`]: `She said${t.directSpeechIntro} ${t.ooq}It${t.apos}s 12″ × 12″.${t.coq} and left.`,
+  [`She said — ${t.ooq}Numbers: 123, 456.78…${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Numbers: 123, 456.78…${t.coq} and left.`,
 
-  [`She said — ${t.odq}URL: http://example.com/path${t.cdq} — and left.`]:                                                                              `She said${t.directSpeechIntro} ${t.odq}URL: http://example.com/path${t.cdq} and left.`,
-  [`She said - ${t.odq}Email: test@example.com${t.cdq} - and left.`]:                                                                                   `She said${t.directSpeechIntro} ${t.odq}Email: test@example.com${t.cdq} and left.`,
-  [`She said – ${t.odq}Quote with: colon, semicolon; comma, dot.${t.cdq} – and left.`]:                                                                 `She said${t.directSpeechIntro} ${t.odq}Quote with: colon, semicolon; comma, dot.${t.cdq} and left.`,
-  [`She said — ${t.odq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.cdq} — and left.`]: `She said${t.directSpeechIntro} ${t.odq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.cdq} and left.`,
+  [`She said — ${t.ooq}URL: http://example.com/path${t.coq} — and left.`]:                                                                              `She said${t.directSpeechIntro} ${t.ooq}URL: http://example.com/path${t.coq} and left.`,
+  [`She said - ${t.ooq}Email: test@example.com${t.coq} - and left.`]:                                                                                   `She said${t.directSpeechIntro} ${t.ooq}Email: test@example.com${t.coq} and left.`,
+  [`She said – ${t.ooq}Quote with: colon, semicolon; comma, dot.${t.coq} – and left.`]:                                                                 `She said${t.directSpeechIntro} ${t.ooq}Quote with: colon, semicolon; comma, dot.${t.coq} and left.`,
+  [`She said — ${t.ooq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.coq} — and left.`]: `She said${t.directSpeechIntro} ${t.ooq}A very long sentence with many words and punctuation marks, including commas, periods, and other symbols!${t.coq} and left.`,
 
   // Edge cases: Paragraph starts with a quote introduced with a dash
-  [`- ${t.odq}Hello${t.cdq} - she said.`]:   `${t.odq}Hello${t.cdq} she said.`,
-  [`-${t.odq}Hello${t.cdq} - she said.`]:    `${t.odq}Hello${t.cdq} she said.`,
-  [` - ${t.odq}Hello${t.cdq} - she said.`]:  `${t.odq}Hello${t.cdq} she said.`,
-  [`-   ${t.odq}Hello${t.cdq} - she said.`]: `${t.odq}Hello${t.cdq} she said.`,
-  [`– ${t.odq}Hello${t.cdq} – she said.`]:   `${t.odq}Hello${t.cdq} she said.`,
-  [`— ${t.odq}Hello${t.cdq} — she said.`]:   `${t.odq}Hello${t.cdq} she said.`,
+  [`- ${t.ooq}Hello${t.coq} - she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
+  [`-${t.ooq}Hello${t.coq} - she said.`]:    `${t.ooq}Hello${t.coq} she said.`,
+  [` - ${t.ooq}Hello${t.coq} - she said.`]:  `${t.ooq}Hello${t.coq} she said.`,
+  [`-   ${t.ooq}Hello${t.coq} - she said.`]: `${t.ooq}Hello${t.coq} she said.`,
+  [`– ${t.ooq}Hello${t.coq} – she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
+  [`— ${t.ooq}Hello${t.coq} — she said.`]:   `${t.ooq}Hello${t.coq} she said.`,
 
   // Edge cases: The following quoted sentence is introduced with a dash
-  [`ends. - ${t.odq}Hello${t.cdq} - she said.`]:   `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends. -${t.odq}Hello${t.cdq} - she said.`]:    `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends.  - ${t.odq}Hello${t.cdq} - she said.`]:  `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends. -   ${t.odq}Hello${t.cdq} - she said.`]: `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends. – ${t.odq}Hello${t.cdq} – she said.`]:   `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends. — ${t.odq}Hello${t.cdq} — she said.`]:   `ends. ${t.odq}Hello${t.cdq} she said.`,
-  [`ends? - ${t.odq}Hello${t.cdq} - she said.`]:   `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends? -${t.odq}Hello${t.cdq} - she said.`]:    `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends?  - ${t.odq}Hello${t.cdq} - she said.`]:  `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends? -   ${t.odq}Hello${t.cdq} - she said.`]: `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends? – ${t.odq}Hello${t.cdq} – she said.`]:   `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends? — ${t.odq}Hello${t.cdq} — she said.`]:   `ends? ${t.odq}Hello${t.cdq} she said.`,
-  [`ends! - ${t.odq}Hello${t.cdq} - she said.`]:   `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends! -${t.odq}Hello${t.cdq} - she said.`]:    `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends!  - ${t.odq}Hello${t.cdq} - she said.`]:  `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends! -   ${t.odq}Hello${t.cdq} - she said.`]: `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends! – ${t.odq}Hello${t.cdq} – she said.`]:   `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends! — ${t.odq}Hello${t.cdq} — she said.`]:   `ends! ${t.odq}Hello${t.cdq} she said.`,
-  [`ends… - ${t.odq}Hello${t.cdq} - she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
-  [`ends… -${t.odq}Hello${t.cdq} - she said.`]:    `ends… ${t.odq}Hello${t.cdq} she said.`,
-  [`ends…  - ${t.odq}Hello${t.cdq} - she said.`]:  `ends… ${t.odq}Hello${t.cdq} she said.`,
-  [`ends… -   ${t.odq}Hello${t.cdq} - she said.`]: `ends… ${t.odq}Hello${t.cdq} she said.`,
-  [`ends… – ${t.odq}Hello${t.cdq} – she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
-  [`ends… — ${t.odq}Hello${t.cdq} — she said.`]:   `ends… ${t.odq}Hello${t.cdq} she said.`,
+  [`ends. - ${t.ooq}Hello${t.coq} - she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. -${t.ooq}Hello${t.coq} - she said.`]:    `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends.  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. -   ${t.ooq}Hello${t.coq} - she said.`]: `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. – ${t.ooq}Hello${t.coq} – she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends. — ${t.ooq}Hello${t.coq} — she said.`]:   `ends. ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? - ${t.ooq}Hello${t.coq} - she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? -${t.ooq}Hello${t.coq} - she said.`]:    `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends?  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? -   ${t.ooq}Hello${t.coq} - she said.`]: `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? – ${t.ooq}Hello${t.coq} – she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends? — ${t.ooq}Hello${t.coq} — she said.`]:   `ends? ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! - ${t.ooq}Hello${t.coq} - she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! -${t.ooq}Hello${t.coq} - she said.`]:    `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends!  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! -   ${t.ooq}Hello${t.coq} - she said.`]: `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! – ${t.ooq}Hello${t.coq} – she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends! — ${t.ooq}Hello${t.coq} — she said.`]:   `ends! ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… - ${t.ooq}Hello${t.coq} - she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… -${t.ooq}Hello${t.coq} - she said.`]:    `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends…  - ${t.ooq}Hello${t.coq} - she said.`]:  `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… -   ${t.ooq}Hello${t.coq} - she said.`]: `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… – ${t.ooq}Hello${t.coq} – she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
+  [`ends… — ${t.ooq}Hello${t.coq} — she said.`]:   `ends… ${t.ooq}Hello${t.coq} she said.`,
 
   // Problem Type 4: the dash before a quote at the start of a paragraph is
   // removed on any line, as at the start of the text (see Edge cases above)
-  [`Intro\n- ${t.odq}Hello${t.cdq} - she said.`]:   `Intro\n${t.odq}Hello${t.cdq} she said.`,
-  [`Intro\r\n– ${t.odq}Hello${t.cdq} – she said.`]: `Intro\r\n${t.odq}Hello${t.cdq} she said.`,
+  [`Intro\n- ${t.ooq}Hello${t.coq} - she said.`]:   `Intro\n${t.ooq}Hello${t.coq} she said.`,
+  [`Intro\r\n– ${t.ooq}Hello${t.coq} – she said.`]: `Intro\r\n${t.ooq}Hello${t.coq} she said.`,
 
   // False positives: Already correct (should not change)
-  [`She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`]: `She said${t.directSpeechIntro} ${t.odq}Hello${t.cdq} and left.`,
+  [`She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`]: `She said${t.directSpeechIntro} ${t.ooq}Hello${t.coq} and left.`,
 };
 
 supportedLocales.forEach((localeName) => {

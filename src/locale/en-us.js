@@ -2,10 +2,10 @@ import { base } from "../const.js";
 
 export const enUS = {
   quotes: {
-    openingDoubleQuote: "“",
-    closingDoubleQuote: "”",
-    openingSingleQuote: "‘",
-    closingSingleQuote: "’",
+    openingOuterQuote: "“",
+    closingOuterQuote: "”",
+    openingInnerQuote: "‘",
+    closingInnerQuote: "’",
   },
 
   /* 

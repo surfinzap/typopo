@@ -41,6 +41,7 @@ TBD
 - Remove the internal rules that told an unpaired opening single quote from an unpaired closing one, and their markers (`m.osqUnpaired`, `m.csqUnpaired`). Both became an apostrophe anyway, as every other leftover single mark does, so the output is unchanged.
 - Read leftover double quotes the same way in the pairing step and in the unpaired double quote rules, from one shared definition instead of two copies. The output is unchanged.
 - Decide whether a quote mark looks like an opening or a closing quote in one place (`quotes/shapes.js`) for every quote rule, instead of a separate list of characters in each. The few rules that need a different reading are listed there with the reason.
+- Rename the internal quote names by nesting level instead of by mark: outer and inner quotes rather than double and single (locale settings, markers, test tokens), in preparation for configurable outer and inner quotes. Names for the marks as typed (`"`, `'`) are kept. The output is unchanged.
 
 
 ## 3.1.0 // 2026-05-25
