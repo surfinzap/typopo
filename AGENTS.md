@@ -21,6 +21,7 @@ what you are about to do, not all of them.
 | Skill | Use it when |
 | --- | --- |
 | `typopo-implement` | fixing a bug or adding a feature. Reads the rules above, stops for the owner's pick before implementing, and stops before committing |
+| `typopo-update-dependencies` | bumping npm packages. On the current branch: a green baseline, minor and patch bumps, the full verification, a review of the rebuilt `dist/`, then majors one at a time. Stops before committing |
 
 ## Gotchas
 

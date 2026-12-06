@@ -64,7 +64,7 @@ on the left, check the file on the right in the same change:
 | `src/locale/locale.js`, adding a locale | this file: *Registering new code* |
 | `tests/test-utils.js`, `tests/integration/typopo.test.js`, `tests/idempotency.test.js` | `implementation.md`: *Writing tests*; this file |
 | anything in `tests/tools/` | `verification.md`, this file |
-| `package.json` scripts | `verification.md`: the commands |
+| `package.json` scripts | `verification.md`: the commands; `typopo-update-dependencies` (it runs the checks) |
 | `.husky/*`, `package.json` lint-staged, `.prettierrc`, `.editorconfig`, `eslint.config.mjs` | `verification.md`: *What runs without you*; `AGENTS.md`: CRLF |
 | `.github/workflows/*` | `verification.md`: *What runs without you* |
 | a rule or skill file renamed or added | the table in `AGENTS.md`; `typopo-implement` if it reads that file |
