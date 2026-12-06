@@ -29,6 +29,11 @@ export default class Locale {
 
     this.ID = localeID;
 
+    /* Outer quotes must be double-shaped („“ «» “”), inner ones single-shaped (‚‘ ‹› ‘’).
+       Typopo reads already-typeset quotes by their shape, and takes single-shaped
+       ones for possible apostrophes, so a locale with ‚‘ as its outer pair breaks
+       on a second run. Interchangeable outer/inner quotes are not supported yet.
+    */
     this.openingInnerQuote = SUPPORTED_LOCALES[localeID].quotes.openingInnerQuote;
     this.closingInnerQuote = SUPPORTED_LOCALES[localeID].quotes.closingInnerQuote;
     this.openingOuterQuote = SUPPORTED_LOCALES[localeID].quotes.openingOuterQuote;
