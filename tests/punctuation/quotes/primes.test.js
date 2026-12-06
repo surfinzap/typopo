@@ -150,6 +150,12 @@ const identifySinglePrimesModuleSet = {
   "Teplota '-5' stupňů":                     `Teplota ${t.ooq}-5${t.coq} stupňů`,
   "Teplota '+5' stupňů":                     `Teplota ${t.ooq}+5${t.coq} stupňů`,
   "Measure '12' and '14'":                   `Measure ${t.ooq}12${t.coq} and ${t.ooq}14${t.coq}`,
+  "Je to '1/2' tady":                        `Je to ${t.ooq}1/2${t.coq} tady`,
+  "Začátek '12:30' dnes":                    `Začátek ${t.ooq}12:30${t.coq} dnes`,
+  // closed with two marks: one closes the quote, the other is an apostrophe
+  "Je to '2020'' dnes.":                     `Je to ${t.ooq}2020${t.coq}${t.apos} dnes.`,
+  // in a quote typed with two commas, a mark after a number is feet
+  "Je to ,,12'\" dnes.":                     `Je to ${t.ooq}12′${t.coq} dnes.`,
   "(Press '2')":                             `(Press ${t.ooq}2${t.coq})`,
   // glued to the word before by a hyphen or a comma, as after a space
   "Řekl-'89' včera":                         `Řekl${t.directSpeechIntro} ${t.ooq}89${t.coq} včera`,
@@ -181,16 +187,16 @@ const identifySinglePrimesUnitSet = {
   "12'45″":   "12′45″",
   "12 '45″":  "12 ′45″",
 
-  // a mark closing a one-word quote is left for pairing
-  "'2'":            "'2'",
-  "x '12'":         "x '12'",
-  "x '2.0'":        "x '2.0'",
-  "x '3,14'":       "x '3,14'",
-  "x ‚12‘":         "x ‚12‘",
-  "x (‘12’)":       "x (‘12’)",
-  "x-'12'":         "x-'12'",
-  "x,'12'":         "x,'12'",
-  "x „‚12‘“":       "x „‚12‘“",
+  // a mark closing a one-word quote is a prime here; pairing takes it back
+  "'2'":            "'2′",
+  "x '12'":         "x '12′",
+  "x '2.0'":        "x '2.0′",
+  "x '3,14'":       "x '3,14′",
+  "x ‚12‘":         "x ‚12′",
+  "x (‘12’)":       "x (‘12′)",
+  "x-'12'":         "x-'12′",
+  "x,'12'":         "x,'12′",
+  "x „‚12‘“":       "x „‚12′“",
   // not one word, or glued to a word: still a prime
   "'1 and 2'":      "'1 and 2′",
   "'89 or 6'":      "'89 or 6′",

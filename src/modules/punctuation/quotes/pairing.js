@@ -171,7 +171,7 @@ function findClosingDoubleAhead(tokens) {
 
   Pairs found before pairing
   A caller can pass pairs it already knows, such as a quoted number
-  (`"202″`, step [1] of identifyQuotePairs). They take no part in the stack
+  (`"202″`, `'1/2′`, step [1] of identifyQuotePairs). They take no part in the stack
   pass, so they pair exactly as given, but they count in the depth: a pair
   with no mark inside it crosses nothing, and nests like any other.
 
@@ -180,7 +180,8 @@ function findClosingDoubleAhead(tokens) {
   @param {Array<{kind: string, line: number, before: string, after: string, prime?: boolean}>} tokens:
     tokens from scanQuoteTokens, in document order; prime marks a prime marker
   @param {Array<[number, number]>} knownPairs: index pairs of opening and
-    closing token already paired by the caller, with no token between them
+    closing token already paired by the caller, with no quote mark between
+    them (a prime may sit there)
   @returns {Array<{role: string, depth: number|null}>} parallel to tokens.
     role is OPEN, CLOSE or UNPAIRED; depth is the 0-based nesting level of the
     pair, null for an unpaired token. A prime left UNPAIRED stays a prime.

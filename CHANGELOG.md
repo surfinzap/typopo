@@ -1,7 +1,7 @@
 # Changelog for Typopo
 
 
-## 3.x.x // 2026 
+## 3.2.x // 2026 
 
 TBD 
 - write docs 
@@ -35,6 +35,8 @@ TBD
 - Fix a space added inside a word with a bracketed part, e.g. `Bylo to (ne)bezpečí.` → `Bylo to (ne) bezpečí.` Now the word stays as it is, also `[ne]úspěch`, and in quotes the punctuation stays outside: `Bylo to "(ne)bezpečí".` → `Bylo to „(ne)bezpečí“.` (cs), before `„(ne) bezpečí.“`. A space is still added after a bracket with more than one word, e.g. `Sie (die Firma)ist gross.` → `Sie (die Firma) ist gross.` (de-ch). The one-word typo looks the same and is no longer fixed: `(in)the` stays.
 - Fix a quote glued to the word before it by a hyphen or a comma: it depended on what was inside, e.g. `Řekl-'89' včera` → `Řekl: „89“ včera`, but `Řekl-'ahoj 2020' včera` → `Řekl-’ahoj 2020′ včera`, and the other way round after a comma. Now both come out as quotes: `Řekl: „ahoj 2020“ včera`, `Řekl: „89“ včera` (cs).
 - Fix inches in a quote that starts on a later line or after a dash and starts with a bracket or an ellipsis, e.g. `Pak –"(Je to) monitor 27".` → `Pak –"(Je to) monitor 27″.`, with a straight quote left. Now it is `Pak: „(Je to) monitor 27.“` (cs), as after a space.
+- Fix feet after a number in a quote typed with two commas, e.g. `Je to ,,12'" dnes.` → `Je to „12’“ dnes.`: the feet mark became an apostrophe. Now it is `Je to „12′“ dnes.` (cs).
+- Fix a single-quoted word closed with two marks, e.g. `Je to '2020'' dnes.` → `Je to ’2020’’ dnes.` Now one mark closes the quote and the other stays an apostrophe: `Je to „2020“’ dnes.` (cs).
 
 ### 🔨 Maintenance
 - Remove the unused internal marker for Markdown code (`m.tick`), left over from v3.0.0. Backticks are still treated as typed quotes, e.g. ``Použij `kód` tady`` → `Použij „kód“ tady` (cs); code in Markdown is kept as it is by the typopo-vscode extension.
@@ -42,6 +44,7 @@ TBD
 - Read leftover double quotes the same way in the pairing step and in the unpaired double quote rules, from one shared definition instead of two copies. The output is unchanged.
 - Decide whether a quote mark looks like an opening or a closing quote in one place (`quotes/shapes.js`) for every quote rule, instead of a separate list of characters in each. The few rules that need a different reading are listed there with the reason.
 - Rename the internal quote names by nesting level instead of by mark: outer and inner quotes rather than double and single (locale settings, markers, test tokens), in preparation for configurable outer and inner quotes. Names for the marks as typed (`"`, `'`) are kept. The output is unchanged.
+- Tell a quoted number from a prime the same way for single and double quotes: a mark after a number is first read as a prime and taken back when it closes a quoted number, e.g. `Číslo '1/2' platí` → `Číslo „1/2“ platí`, as `Číslo "202"` → `Číslo „202“` already was (cs). Before, single quotes were checked by a separate rule that kept the mark from being read as a prime at all. The output is unchanged apart from the two fixes above (feet in a quote typed with two commas, a word closed with two marks). The order in which a mark after a number is decided is written in `quotes/primes.js`.
 
 
 ## 3.1.0 // 2026-05-25

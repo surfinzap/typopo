@@ -91,6 +91,17 @@ const quotedNumberDepthUnitSet = {
   [`"a "-5,5${m.doublePrime} b"`]: `${m.ooq}a ${m.oiq}-5,5${m.ciq} b${m.coq}`,
   [`"a "202${m.doublePrime} b`]:   `"a ${m.oiq}202${m.ciq} b`,
   [`"202${m.doublePrime} a "b`]:   `${m.ooq}202${m.coq} a "b`,
+
+  // a single-quoted word ending in a number, before a single prime marker
+  [`'2${m.singlePrime}`]:                    `${m.ooq}2${m.coq}`,
+  [`x '2.0${m.singlePrime}`]:                `x ${m.ooq}2.0${m.coq}`,
+  [`x '1/2${m.singlePrime}`]:                `x ${m.ooq}1/2${m.coq}`,
+  [`x ('12${m.singlePrime})`]:               `x (${m.ooq}12${m.coq})`,
+  [`x '5${m.doublePrime}5${m.singlePrime}`]: `x ${m.ooq}5${m.doublePrime}5${m.coq}`,
+  [`"a '202${m.singlePrime} b"`]:            `${m.ooq}a ${m.oiq}202${m.ciq} b${m.coq}`,
+  // glued to a word, the mark does not open: it stays for the apostrophe rule
+  [`x'27${m.singlePrime}`]:                  `x'27${m.singlePrime}`,
+  [`x/'89${m.singlePrime}`]:                 `x/'89${m.singlePrime}`,
 };
 
 const quotedNumberDepthModuleSet = {
