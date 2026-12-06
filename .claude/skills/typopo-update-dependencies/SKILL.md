@@ -53,6 +53,13 @@ If `ncu` is missing, use `pnpm dlx npm-check-updates`. Turn every exact pin
 from the report into a `^` range by hand. If `pnpm install` rejects a
 transitive version as too new, do not add an exclude; report it and leave it.
 
+pnpm 12 applies a release-age cooldown even though `pnpm-workspace.yaml` sets
+no `minimumReleaseAge`, and the helper does not see it. When a bumped package
+is too new, `pnpm install` succeeds but writes the package into
+`minimumReleaseAgeExclude` by itself. After every install, `git diff
+pnpm-workspace.yaml` must be empty: otherwise revert that package to its
+previous range and list it as deferred until it is older.
+
 ## 3. Verify
 
 The checks of `verification.md`, in its order. Any failure stops the run until
@@ -67,9 +74,9 @@ minor bump is a finding to fix or report, never to disable.
   `git diff tests/` must be empty: test files hold invisible characters
   (`implementation.md`) that a reformat can drop. Revert any test file it
   changed.
-- **Node floor.** CI tests on Node 20 and publishes on Node 24. A bump whose
-  `engines` excludes Node 20 passes locally and breaks CI: treat it as a
-  decision for the owner.
+- **Node floor.** CI tests and publishes on Node 24. A bump whose `engines`
+  excludes Node 24 passes locally and breaks CI: treat it as a decision for
+  the owner.
 
 When a failure traces to one package, revert it to its previous range,
 reinstall, re-run the failed check, and list it as deferred with the error.
