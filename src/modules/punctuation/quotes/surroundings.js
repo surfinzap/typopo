@@ -5,7 +5,8 @@ import { addNbspAfterPreposition } from "../../whitespace/nbsp.js";
   Punctuation and spaces around quotes, and the direct speech intro.
 
   Step [1] of fixQuotes runs on the text as typed; steps [7] to [10] run on the
-  locale's characters, after placement.
+  locale's characters, after placement. Apostrophes are still markers then:
+  they are placed last (placeApostrophes in ./placement.js).
 
   A “quote pair” throughout this file is `{ open, close }` holding the
   locale-specific glyphs — e.g. `{ open: "“", close: "”" }` for en-us outer
@@ -105,10 +106,8 @@ export function removeExtraPunctuationAfterQuotes(string) {
   “Wow!” → “Wow!” (unchanged—ambiguous)
 
   Assumptions and Limitations
-  A closing mark after a letter or digit and before a letter is read as an
-  apostrophe, part of the word, not as the end of the quote (as in
-  identifyInWordContractions). That matters where the closing quote and the
-  apostrophe are the same glyph, e.g. en-us single quotes: ‘69’ers.’ → ‘69’ers’.
+  Apostrophes are still markers when this runs in fixQuotes (see
+  placeApostrophes), so a closing quote is never an apostrophe here.
 
   @param {string} string: input text for identification
   @param {{open: string, close: string}} pair: quote pair to operate on
@@ -119,7 +118,7 @@ export function fixQuotedWordPunctuation(string, pair) {
   return string.replace(
     new RegExp(
       `(${pair.open})` +
-      `((?:[^${base.spaces}${pair.close}]|(?<=[\\d\\p{L}])${pair.close}(?=\\p{L}))+?)` +
+      `([^${base.spaces}${pair.close}]+?)` +
       `([^${base.romanNumerals}${base.sentencePunctuation}])` +
       `([${base.sentencePunctuation}]{1,})` +
       `(${pair.close})`,

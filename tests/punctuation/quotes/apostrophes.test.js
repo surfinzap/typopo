@@ -8,7 +8,10 @@ import {
   identifyModifierApostrophe,
   identifyResidualApostrophes,
 } from "../../../src/modules/punctuation/quotes/apostrophes.js";
-import { placeLocaleInnerQuotes } from "../../../src/modules/punctuation/quotes/placement.js";
+import {
+  placeApostrophes,
+  placeLocaleInnerQuotes,
+} from "../../../src/modules/punctuation/quotes/placement.js";
 import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import { m } from "../../../src/markers.js";
 import { createTestSuite, transformTestSet, t } from "../../test-utils.js";
@@ -48,7 +51,8 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify contracted and (’n’) as apostrophes",
     transformTestSet(identifyContractedAndUnitSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifyContractedAnd(text), new Locale(localeName)),
+    (text) =>
+      placeApostrophes(placeLocaleInnerQuotes(identifyContractedAnd(text), new Locale(localeName))),
     transformTestSet(identifyContractedAndModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -112,7 +116,10 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify common contractions at the beginning of the word as apostrophes",
     transformTestSet(identifyContractedBeginningsSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifyContractedBeginnings(text), new Locale(localeName)),
+    (text) =>
+      placeApostrophes(
+        placeLocaleInnerQuotes(identifyContractedBeginnings(text), new Locale(localeName))
+      ),
     {},
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -179,7 +186,10 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify common contractions at the end of the word as apostrophes",
     transformTestSet(identifyContractedEndsUnitSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifyContractedEnds(text), new Locale(localeName)),
+    (text) =>
+      placeApostrophes(
+        placeLocaleInnerQuotes(identifyContractedEnds(text), new Locale(localeName))
+      ),
     transformTestSet(identifyContractedEndsModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -246,7 +256,10 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify in-word contractions as apostrophes",
     transformTestSet(identifyInWordContractionsSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifyInWordContractions(text), new Locale(localeName)),
+    (text) =>
+      placeApostrophes(
+        placeLocaleInnerQuotes(identifyInWordContractions(text), new Locale(localeName))
+      ),
     {},
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -278,7 +291,10 @@ supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Identify contracted years as apostrophes",
     transformTestSet(identifyContractedYearsUnitSet, localeName),
-    (text) => placeLocaleInnerQuotes(identifyContractedYears(text), new Locale(localeName)),
+    (text) =>
+      placeApostrophes(
+        placeLocaleInnerQuotes(identifyContractedYears(text), new Locale(localeName))
+      ),
     transformTestSet(identifyContractedYearsModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
@@ -441,7 +457,8 @@ supportedLocales.forEach((localeName) => {
       },
       localeName
     ),
-    (text) => placeLocaleInnerQuotes(identifyResidualApostrophes(text), localeName),
+    (text) =>
+      placeApostrophes(placeLocaleInnerQuotes(identifyResidualApostrophes(text), localeName)),
     transformTestSet(
       {
         ...identifyResidualApostrophesSet,

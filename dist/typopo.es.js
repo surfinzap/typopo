@@ -403,147 +403,8 @@ function a(e, t, n) {
 	return i;
 }
 //#endregion
-//#region src/modules/whitespace/nbsp.js
-function o(t) {
-	return a(t, RegExp(`([\\p{L}]{2,})([${e.nbsp}${e.narrowNbsp}])([\\p{L}]{2,})`, "gu"), "$1 $3");
-}
-function s(t, n) {
-	return t = a(t, RegExp(`(^|[${e.space}]|[^\\p{L}\\d${e.apostrophe}${e.plus}${e.minus}${e.hyphen}])([\\p{Ll}])([${e.space}])`, "gu"), `$1$2${e.nbsp}`), t = t.replace(RegExp(`(^|[${e.sentencePunctuation}${e.ellipsis}${e.copyright}${e.registeredTrademark}${e.soundRecordingCopyright}])([${e.spaces}]?)([\\p{Lu}])([${e.spaces}])`, "gu"), `$1$2$3${e.nbsp}`), n.ID == "en-us" && (t = t.replace(RegExp(`(^|[${e.spaces}])(I)([${e.spaces}])`, "g"), `$1$2${e.nbsp}`)), t;
-}
-function c(t) {
-	return t.replace(RegExp(`([${e.spaces}])(${e.ampersand})([${e.spaces}])`, "g"), ` $2${e.nbsp}`);
-}
-function l(t) {
-	return t.replace(RegExp(`([^${e.nbsp}\\d]|^)(\\d{1,2})([${e.spaces}])([\\p{L}])`, "gu"), `\$1\$2${e.nbsp}$4`);
-}
-function u(t, n) {
-	return t.replace(RegExp(`([^${e.nbsp}\\d_%\\-]|^)(\\d{1,2})(${n.ordinalIndicator})([${e.spaces}]?)([\\p{L}])`, "gu"), `$1$2$3${e.nbsp}$5`);
-}
-function d(t, n) {
-	return t.replace(RegExp(`(\\d{1,2})(\\.)([${e.spaces}]?)(\\d{1,2})(\\.)([${e.spaces}]?)(\\d{4})`, "g"), `$1$2${n.ordinalDate.firstSpace}$4$5${n.ordinalDate.secondSpace}$7`);
-}
-function ee(t, n) {
-	return n.romanOrdinalIndicator == "" ? t : t.replace(RegExp(`(\\b[\\p{Lu}][\\p{L}]?${n.romanOrdinalIndicator}[${e.spaces}]?)?(\\b)([${e.romanNumerals}]+)(${n.romanOrdinalIndicator})([${e.spaces}]?)([\\p{L}\\d])`, "gu"), function(t, n, r, i, a, o, s) {
-		return n ? t : `${r}${i}${a}${e.nbsp}${s}`;
-	});
-}
-function te(t, n) {
-	let r = `(\\b[\\p{Lu}][\\p{Ll}]+?)([${e.spaces}])([${e.romanNumerals}]+\\b)(${n.romanOrdinalIndicator})([${e.nbsp}]?)`, i = new RegExp(r, "gu");
-	return t.replace(i, function(t, n, r, i, a, o) {
-		let s = i.startsWith("M") || i.startsWith("D") || i.startsWith("C"), c = i === "I", l = o === e.nbsp;
-		return s ? n + e.space + i + a + o : c ? n + e.space + i + a + (l ? o : "") : n + e.nbsp + i + a + (l ? e.space : "");
-	});
-}
-function ne(t, n) {
-	return t.replace(RegExp(`(\\d)([${e.spaces}])([${e.percent}${e.permille}${e.permyriad}])`, "gu"), `$1${n.spaceBefore.percent}$3`);
-}
-function re(t, n) {
-	let r = `([^${e.sentencePunctuation}${e.ellipsis}${e.closingBrackets}${n.closingOuterQuote}${n.closingInnerQuote}${e.apostrophe}${e.multiplicationSign}${e.emDash}${e.enDash}])([${e.spaces}])([\\p{Lu}])([${e.spaces}]|\\.$|$)`, i = new RegExp(r, "gu");
-	return t.replace(i, function(t, r, i, a, o) {
-		return n.ID === "en-us" && a === "I" ? t : n.ID === "en-us" ? r + e.nbsp + a + o : a === "I" && o && e.spaces.includes(o) ? r + e.nbsp + a + e.space : r + e.nbsp + a + o;
-	});
-}
-function ie(t, n, r) {
-	return r = r === void 0 ? e.nbsp : r, t.replace(RegExp(`(${n})([^${e.spaces}${n}])`, "g"), `$1${r}$2`);
-}
-function ae(t, n, r) {
-	return r = r === void 0 ? e.nbsp : r, t.replace(RegExp(`(${n})([${e.spaces}]+)`, "g"), `$1${r}`);
-}
-function oe(e, t) {
-	return e = o(e), e = s(e, t), e = c(e), e = l(e), e = u(e, t), e = d(e, t), e = ee(e, t), e = re(e, t), e = te(e, t), e = ne(e, t), e;
-}
-//#endregion
-//#region src/modules/whitespace/spaces.js
-function se(t) {
-	return t.replace(RegExp(`(\\S)([${e.spaces}]{2,})(\\S)`, "g"), "$1 $3");
-}
-function ce(e) {
-	return e.split(/\r?\n/).map((e) => e.replace(/^\s+/, "")).join("\n");
-}
-function le(e) {
-	return e.split(/\r?\n/).map((e) => e.replace(/\s+$/, "")).join("\n");
-}
-function ue(t) {
-	return t.replace(RegExp(`([${e.spaces}])([${e.sentencePausePunctuation}])([^\\-\\)]|$)`, "g"), "$2$3");
-}
-function de(t) {
-	return t.replace(RegExp(`([^${e.openingBrackets}])([${e.spaces}])([${e.terminalPunctuation}${e.closingBrackets}${e.degree}])`, "g"), "$1$3");
-}
-function fe(t, n) {
-	return t.replace(RegExp(`(\\d)([${e.spaces}]?)(${n.ordinalIndicator})([${e.spaces}]|\\b)`, "g"), "$1$3$4");
-}
-function pe(t) {
-	return t.replace(RegExp(`([${e.openingBrackets}])([${e.spaces}])([^${e.closingBrackets}])`, "g"), "$1$3");
-}
-function me(t) {
-	return t.replace(RegExp(`([\\p{L}])([${e.openingBrackets}])([\\p{L}${e.ellipsis}])([\\p{L}${e.ellipsis}${e.closingBrackets}])`, "gu"), function(t, n, r, i, a) {
-		return i == "s" | i == "S" | i + a == "es" | i + a == "ES" ? `${n}${r}${i}${a}` : `${n}${e.space}${r}${i}${a}`;
-	});
-}
-function he(t) {
-	return t.replace(RegExp(`([\\p{L}]{2,}|[${e.ellipsis}])([${e.terminalPunctuation}])([\\p{Lu}])`, "gu"), "$1$2 $3");
-}
-function ge(t) {
-	return t.replace(RegExp(`([\\p{L}]{2,}|[${e.ellipsis}])([${e.sentencePausePunctuation}])([\\p{L}])`, "gu"), "$1$2 $3");
-}
-function _e(t) {
-	return t.replace(RegExp(`(?<!(?:^|[^\\p{L}\\p{N}])[${e.openingBrackets}][\\p{L}]+)([${e.closingBrackets}])([\\p{L}])`, "gmu"), "$1 $2");
-}
-function ve(t, n) {
-	return t.replace(RegExp(`([^${e.spaces}${e.openingBrackets}${n}])(${n})`, "g"), `$1${e.space}$2`);
-}
-function ye(e, t) {
-	return e = se(e), e = ce(e), e = le(e), e = ue(e), e = de(e), e = fe(e, t), e = pe(e), e = me(e), e = he(e), e = _e(e), e = ge(e), e;
-}
-//#endregion
-//#region src/modules/punctuation/period.js
-function be(e) {
-	return e.replace(RegExp("\\.{2}(?![\\\\/])", "g"), ".");
-}
-function xe(e) {
-	return be(e);
-}
-//#endregion
-//#region src/modules/punctuation/ellipsis.js
-function Se(t) {
-	return t.replace(RegExp(`[${e.ellipsis}\\.]{3,}`, "g"), e.ellipsis);
-}
-function Ce(t) {
-	return t.replace(RegExp(`\\.${e.ellipsis}|${e.ellipsis}{2,}|${e.ellipsis}\\.`, "g"), e.ellipsis);
-}
-function we(t) {
-	return t.replace(RegExp(`[${e.spaces}]\\.{2}[${e.spaces}]`, "g"), `${e.space}${e.ellipsis}${e.space}`);
-}
-function Te(t) {
-	return t.replace(RegExp(`(,)([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)(,)`, "g"), `$1 ${e.ellipsis}$5`);
-}
-function Ee(t) {
-	return t.replace(RegExp(`(,)([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)(\\B|[${e.closingBrackets}])([^,]|$)`, "g"), "$1$3$5$6");
-}
-function De(t) {
-	return t.replace(RegExp(`(^${e.ellipsis})([${e.spaces}])([\\p{L}])`, "gmu"), "$1$3");
-}
-function Oe(t, n) {
-	return t.replace(RegExp(`([^${n.terminalQuotes}])([${e.sentencePunctuation}])([${e.spaces}]?)([${e.ellipsis}])([${e.spaces}]?)([\\p{Ll}])`, "gu"), "$1$2 $4$6");
-}
-function ke(t) {
-	return t.replace(RegExp(`([\\p{Ll}])([${e.spaces}])([${e.ellipsis}])([${e.spaces}]?)([\\p{Lu}])`, "gu"), "$1$3 $5");
-}
-function Ae(t) {
-	return t.replace(RegExp(`([\\p{L}])([${e.ellipsis}])([\\p{L}])`, "gu"), "$1$2 $3");
-}
-function f(t, n) {
-	return t.replace(RegExp(`([${e.sentencePunctuation}${n.terminalQuotes}])([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)([\\p{Lu}])`, "gu"), "$1 $3 $5");
-}
-function p(t, n) {
-	return t.replace(RegExp(`([\\p{Ll}])([${e.spaces}])+([${e.ellipsis}][${n.closingOuterQuote}${n.closingInnerQuote}]?$)`, "gmu"), "$1$3");
-}
-function m(e, t) {
-	return e = Se(e), e = Te(e), e = Ee(e), e = De(e), e = Oe(e, t), e = ke(e), e = Ae(e), e = f(e, t), e = p(e, t), e = Ce(e), e = we(e), e;
-}
-//#endregion
 //#region src/markers.js
-var h = {
+var o = {
 	apos: "",
 	singlePrime: "",
 	doublePrime: "",
@@ -555,11 +416,150 @@ var h = {
 	coqUnpaired: "",
 	enDash: "",
 	mla: ""
-}, g = 57856, _ = 63743, v = 5888;
-function y(e) {
-	let t = g + e;
-	if (t > _) throw Error(`Exception index ${e} exceeds PUA limit (max ${v}). Text contains too many exceptions (emails/URLs/filenames). Consider processing the text in smaller chunks.`);
+}, s = 57856, c = 63743, l = 5888;
+function u(e) {
+	let t = s + e;
+	if (t > c) throw Error(`Exception index ${e} exceeds PUA limit (max ${l}). Text contains too many exceptions (emails/URLs/filenames). Consider processing the text in smaller chunks.`);
 	return String.fromCharCode(t);
+}
+//#endregion
+//#region src/modules/whitespace/nbsp.js
+function ee(t) {
+	return a(t, RegExp(`([\\p{L}]{2,})([${e.nbsp}${e.narrowNbsp}])([\\p{L}]{2,})`, "gu"), "$1 $3");
+}
+function d(t, n) {
+	return t = a(t, RegExp(`(^|[${e.space}]|[^\\p{L}\\d${e.apostrophe}${o.apos}${e.plus}${e.minus}${e.hyphen}])([\\p{Ll}])([${e.space}])`, "gu"), `$1$2${e.nbsp}`), t = t.replace(RegExp(`(^|[${e.sentencePunctuation}${e.ellipsis}${e.copyright}${e.registeredTrademark}${e.soundRecordingCopyright}])([${e.spaces}]?)([\\p{Lu}])([${e.spaces}])`, "gu"), `$1$2$3${e.nbsp}`), n.ID == "en-us" && (t = t.replace(RegExp(`(^|[${e.spaces}])(I)([${e.spaces}])`, "g"), `$1$2${e.nbsp}`)), t;
+}
+function te(t) {
+	return t.replace(RegExp(`([${e.spaces}])(${e.ampersand})([${e.spaces}])`, "g"), ` $2${e.nbsp}`);
+}
+function ne(t) {
+	return t.replace(RegExp(`([^${e.nbsp}\\d]|^)(\\d{1,2})([${e.spaces}])([\\p{L}])`, "gu"), `\$1\$2${e.nbsp}$4`);
+}
+function re(t, n) {
+	return t.replace(RegExp(`([^${e.nbsp}\\d_%\\-]|^)(\\d{1,2})(${n.ordinalIndicator})([${e.spaces}]?)([\\p{L}])`, "gu"), `$1$2$3${e.nbsp}$5`);
+}
+function ie(t, n) {
+	return t.replace(RegExp(`(\\d{1,2})(\\.)([${e.spaces}]?)(\\d{1,2})(\\.)([${e.spaces}]?)(\\d{4})`, "g"), `$1$2${n.ordinalDate.firstSpace}$4$5${n.ordinalDate.secondSpace}$7`);
+}
+function ae(t, n) {
+	return n.romanOrdinalIndicator == "" ? t : t.replace(RegExp(`(\\b[\\p{Lu}][\\p{L}]?${n.romanOrdinalIndicator}[${e.spaces}]?)?(\\b)([${e.romanNumerals}]+)(${n.romanOrdinalIndicator})([${e.spaces}]?)([\\p{L}\\d])`, "gu"), function(t, n, r, i, a, o, s) {
+		return n ? t : `${r}${i}${a}${e.nbsp}${s}`;
+	});
+}
+function oe(t, n) {
+	let r = `(\\b[\\p{Lu}][\\p{Ll}]+?)([${e.spaces}])([${e.romanNumerals}]+\\b)(${n.romanOrdinalIndicator})([${e.nbsp}]?)`, i = new RegExp(r, "gu");
+	return t.replace(i, function(t, n, r, i, a, o) {
+		let s = i.startsWith("M") || i.startsWith("D") || i.startsWith("C"), c = i === "I", l = o === e.nbsp;
+		return s ? n + e.space + i + a + o : c ? n + e.space + i + a + (l ? o : "") : n + e.nbsp + i + a + (l ? e.space : "");
+	});
+}
+function se(t, n) {
+	return t.replace(RegExp(`(\\d)([${e.spaces}])([${e.percent}${e.permille}${e.permyriad}])`, "gu"), `$1${n.spaceBefore.percent}$3`);
+}
+function ce(t, n) {
+	let r = `([^${e.sentencePunctuation}${e.ellipsis}${e.closingBrackets}${n.closingOuterQuote}${n.closingInnerQuote}${e.apostrophe}${e.multiplicationSign}${e.emDash}${e.enDash}])([${e.spaces}])([\\p{Lu}])([${e.spaces}]|\\.$|$)`, i = new RegExp(r, "gu");
+	return t.replace(i, function(t, r, i, a, o) {
+		return n.ID === "en-us" && a === "I" ? t : n.ID === "en-us" ? r + e.nbsp + a + o : a === "I" && o && e.spaces.includes(o) ? r + e.nbsp + a + e.space : r + e.nbsp + a + o;
+	});
+}
+function le(t, n, r) {
+	return r = r === void 0 ? e.nbsp : r, t.replace(RegExp(`(${n})([^${e.spaces}${n}])`, "g"), `$1${r}$2`);
+}
+function ue(t, n, r) {
+	return r = r === void 0 ? e.nbsp : r, t.replace(RegExp(`(${n})([${e.spaces}]+)`, "g"), `$1${r}`);
+}
+function de(e, t) {
+	return e = ee(e), e = d(e, t), e = te(e), e = ne(e), e = re(e, t), e = ie(e, t), e = ae(e, t), e = ce(e, t), e = oe(e, t), e = se(e, t), e;
+}
+//#endregion
+//#region src/modules/whitespace/spaces.js
+function fe(t) {
+	return t.replace(RegExp(`(\\S)([${e.spaces}]{2,})(\\S)`, "g"), "$1 $3");
+}
+function pe(e) {
+	return e.split(/\r?\n/).map((e) => e.replace(/^\s+/, "")).join("\n");
+}
+function me(e) {
+	return e.split(/\r?\n/).map((e) => e.replace(/\s+$/, "")).join("\n");
+}
+function he(t) {
+	return t.replace(RegExp(`([${e.spaces}])([${e.sentencePausePunctuation}])([^\\-\\)]|$)`, "g"), "$2$3");
+}
+function ge(t) {
+	return t.replace(RegExp(`([^${e.openingBrackets}])([${e.spaces}])([${e.terminalPunctuation}${e.closingBrackets}${e.degree}])`, "g"), "$1$3");
+}
+function _e(t, n) {
+	return t.replace(RegExp(`(\\d)([${e.spaces}]?)(${n.ordinalIndicator})([${e.spaces}]|\\b)`, "g"), "$1$3$4");
+}
+function ve(t) {
+	return t.replace(RegExp(`([${e.openingBrackets}])([${e.spaces}])([^${e.closingBrackets}])`, "g"), "$1$3");
+}
+function ye(t) {
+	return t.replace(RegExp(`([\\p{L}])([${e.openingBrackets}])([\\p{L}${e.ellipsis}])([\\p{L}${e.ellipsis}${e.closingBrackets}])`, "gu"), function(t, n, r, i, a) {
+		return i == "s" | i == "S" | i + a == "es" | i + a == "ES" ? `${n}${r}${i}${a}` : `${n}${e.space}${r}${i}${a}`;
+	});
+}
+function be(t) {
+	return t.replace(RegExp(`([\\p{L}]{2,}|[${e.ellipsis}])([${e.terminalPunctuation}])([\\p{Lu}])`, "gu"), "$1$2 $3");
+}
+function xe(t) {
+	return t.replace(RegExp(`([\\p{L}]{2,}|[${e.ellipsis}])([${e.sentencePausePunctuation}])([\\p{L}])`, "gu"), "$1$2 $3");
+}
+function Se(t) {
+	return t.replace(RegExp(`(?<!(?:^|[^\\p{L}\\p{N}])[${e.openingBrackets}][\\p{L}]+)([${e.closingBrackets}])([\\p{L}])`, "gmu"), "$1 $2");
+}
+function Ce(t, n) {
+	return t.replace(RegExp(`([^${e.spaces}${e.openingBrackets}${n}])(${n})`, "g"), `$1${e.space}$2`);
+}
+function we(e, t) {
+	return e = fe(e), e = pe(e), e = me(e), e = he(e), e = ge(e), e = _e(e, t), e = ve(e), e = ye(e), e = be(e), e = Se(e), e = xe(e), e;
+}
+//#endregion
+//#region src/modules/punctuation/period.js
+function Te(e) {
+	return e.replace(RegExp("\\.{2}(?![\\\\/])", "g"), ".");
+}
+function Ee(e) {
+	return Te(e);
+}
+//#endregion
+//#region src/modules/punctuation/ellipsis.js
+function De(t) {
+	return t.replace(RegExp(`[${e.ellipsis}\\.]{3,}`, "g"), e.ellipsis);
+}
+function Oe(t) {
+	return t.replace(RegExp(`\\.${e.ellipsis}|${e.ellipsis}{2,}|${e.ellipsis}\\.`, "g"), e.ellipsis);
+}
+function ke(t) {
+	return t.replace(RegExp(`[${e.spaces}]\\.{2}[${e.spaces}]`, "g"), `${e.space}${e.ellipsis}${e.space}`);
+}
+function Ae(t) {
+	return t.replace(RegExp(`(,)([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)(,)`, "g"), `$1 ${e.ellipsis}$5`);
+}
+function f(t) {
+	return t.replace(RegExp(`(,)([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)(\\B|[${e.closingBrackets}])([^,]|$)`, "g"), "$1$3$5$6");
+}
+function p(t) {
+	return t.replace(RegExp(`(^${e.ellipsis})([${e.spaces}])([\\p{L}])`, "gmu"), "$1$3");
+}
+function m(t, n) {
+	return t.replace(RegExp(`([^${n.terminalQuotes}])([${e.sentencePunctuation}])([${e.spaces}]?)([${e.ellipsis}])([${e.spaces}]?)([\\p{Ll}])`, "gu"), "$1$2 $4$6");
+}
+function h(t) {
+	return t.replace(RegExp(`([\\p{Ll}])([${e.spaces}])([${e.ellipsis}])([${e.spaces}]?)([\\p{Lu}])`, "gu"), "$1$3 $5");
+}
+function g(t) {
+	return t.replace(RegExp(`([\\p{L}])([${e.ellipsis}])([\\p{L}])`, "gu"), "$1$2 $3");
+}
+function _(t, n) {
+	return t.replace(RegExp(`([${e.sentencePunctuation}${n.terminalQuotes}])([${e.spaces}]?)(${e.ellipsis})([${e.spaces}]?)([\\p{Lu}])`, "gu"), "$1 $3 $5");
+}
+function v(t, n) {
+	return t.replace(RegExp(`([\\p{Ll}])([${e.spaces}])+([${e.ellipsis}][${n.closingOuterQuote}${n.closingInnerQuote}]?$)`, "gmu"), "$1$3");
+}
+function y(e, t) {
+	return e = De(e), e = Ae(e), e = f(e), e = p(e), e = m(e, t), e = h(e), e = g(e), e = _(e, t), e = v(e, t), e = Oe(e), e = ke(e), e;
 }
 //#endregion
 //#region src/modules/punctuation/dash.js
@@ -573,7 +573,7 @@ function S(t, n) {
 	return t = t.replace(RegExp(`([${e.openingBrackets}])[${e.spaces}]*([${e.hyphen}${e.enDash}${e.emDash}]+)[${e.spaces}]*([${e.closingBrackets}])`, "gu"), "$1$2$3"), t = t.replace(RegExp(`([\\p{L}])[${e.spaces}]*[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]*([${e.openingBrackets}])`, "gu"), `$1${n.dashWords.spaceBefore}${n.dashWords.dash}${n.dashWords.spaceAfter}$2`), t = t.replace(RegExp(`([${e.closingBrackets}])[${e.spaces}]*[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]*([\\p{L}])`, "gu"), `$1${n.dashWords.spaceBefore}${n.dashWords.dash}${n.dashWords.spaceAfter}$2`), t = t.replace(RegExp(`([\\p{L}])[${e.spaces}]*[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]*([${e.closingBrackets}])`, "gu"), `$1${n.dashWords.spaceBefore}${n.dashWords.dash}${n.dashWords.spaceAfter}$2`), t = t.replace(RegExp(`([${e.openingBrackets}])[${e.spaces}]*[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]*([\\p{L}])`, "gu"), `$1${n.dashWords.spaceBefore}${n.dashWords.dash}${n.dashWords.spaceAfter}$2`), t = t.replace(RegExp(`([${e.closingBrackets}])[${e.spaces}]*[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]*([${e.openingBrackets}])`, "gu"), `$1${n.dashWords.spaceBefore}${n.dashWords.dash}${n.dashWords.spaceAfter}$2`), t;
 }
 function C(t) {
-	return t = a(t, RegExp(`(\\d)([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]?)(\\d)`, "gu"), `$1${h.enDash}$3`), t.replace(RegExp(`${h.enDash}`, "g"), e.enDash);
+	return t = a(t, RegExp(`(\\d)([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]?)(\\d)`, "gu"), `$1${o.enDash}$3`), t.replace(RegExp(`${o.enDash}`, "g"), e.enDash);
 }
 function je(t) {
 	return t.replace(RegExp(`([${e.percent}${e.permille}${e.permyriad}])([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}]{1,3}[${e.spaces}]?)(\\d)`, "gu"), `$1${e.enDash}$3`);
@@ -604,11 +604,11 @@ function Xe(t) {
 		["rake", "scrape"],
 		["hook", "kill"]
 	].forEach((n) => {
-		t = t.replace(RegExp(`(${n[0]})([${e.spaces}]?)(${e.singleQuoteAdepts})(n)(${e.singleQuoteAdepts})([${e.spaces}]?)(${n[1]})`, "gi"), `$1${e.nbsp}${h.apos}$4${h.apos}${e.nbsp}$7`);
+		t = t.replace(RegExp(`(${n[0]})([${e.spaces}]?)(${e.singleQuoteAdepts})(n)(${e.singleQuoteAdepts})([${e.spaces}]?)(${n[1]})`, "gi"), `$1${e.nbsp}${o.apos}$4${o.apos}${e.nbsp}$7`);
 	}), t;
 }
 function Ze(t) {
-	return t.replace(RegExp(`(${e.singleQuoteAdepts})(cause|em|mid|midst|mongst|prentice|round|sblood|ssdeath|sfoot|sheart|shun|slid|slife|slight|snails|strewth|til|tis|twas|tween|twere|twill|twixt|twould)(?!\\p{L})`, "giu"), `${h.apos}$2`);
+	return t.replace(RegExp(`(${e.singleQuoteAdepts})(cause|em|mid|midst|mongst|prentice|round|sblood|ssdeath|sfoot|sheart|shun|slid|slife|slight|snails|strewth|til|tis|twas|tween|twere|twill|twixt|twould)(?!\\p{L})`, "giu"), `${o.apos}$2`);
 }
 function Qe(e) {
 	return e.split("\n").map($e).join("\n");
@@ -634,7 +634,7 @@ function $e(e) {
 			let a = t.slice(i + 1).find((e) => e.opening || e.closing);
 			r && !(a != null && a.closing) ? r = !1 : n.add(e.index);
 		}
-	}), e.split("").map((e, t) => n.has(t) ? h.apos : e).join("");
+	}), e.split("").map((e, t) => n.has(t) ? o.apos : e).join("");
 }
 function et(t) {
 	let n = RegExp(`(?<=\\p{L})(${e.singleQuoteAdepts})(\\p{L}+)(${e.singleQuoteAdepts})(?![\\d\\p{L}])`, "gu");
@@ -651,16 +651,16 @@ function nt(e, t) {
 	return n;
 }
 function rt(t) {
-	return t.replace(RegExp(`((?!${e.modifierLetterApostrophe})[\\d\\p{L}])(${e.singleQuoteAdepts})+((?!${e.modifierLetterApostrophe})[\\p{L}])`, "gu"), `$1${h.apos}$3`);
+	return t.replace(RegExp(`((?!${e.modifierLetterApostrophe})[\\d\\p{L}])(${e.singleQuoteAdepts})+((?!${e.modifierLetterApostrophe})[\\p{L}])`, "gu"), `$1${o.apos}$3`);
 }
 function it(t) {
-	return t = t.replace(RegExp(`(?<![^\\s(])(${e.singleQuoteAdepts})(\\d0s)`, "gu"), `${h.apos}$2`), t.replace(RegExp(`([A-Z][0-9])([${e.spaces}])(${e.singleQuoteAdepts})([\\d]{2})`, "gu"), `$1$2${h.apos}$4`);
+	return t = t.replace(RegExp(`(?<![^\\s(])(${e.singleQuoteAdepts})(\\d0s)`, "gu"), `${o.apos}$2`), t.replace(RegExp(`([A-Z][0-9])([${e.spaces}])(${e.singleQuoteAdepts})([\\d]{2})`, "gu"), `$1$2${o.apos}$4`);
 }
 function at(e) {
-	return e.replace(/* @__PURE__ */ RegExp("(?<!ʼ)(?<=\\p{L})ʼ(?!ʼ)", "gu"), h.mla);
+	return e.replace(/* @__PURE__ */ RegExp("(?<!ʼ)(?<=\\p{L})ʼ(?!ʼ)", "gu"), o.mla);
 }
 function ot(t) {
-	return t.replace(RegExp(`(${e.singleQuoteAdepts})`, "g"), `${h.apos}`);
+	return t.replace(RegExp(`(${e.singleQuoteAdepts})`, "g"), `${o.apos}`);
 }
 //#endregion
 //#region src/modules/punctuation/quotes/surroundings.js
@@ -675,7 +675,7 @@ function ct(t) {
 	});
 }
 function R(t, n) {
-	return t.replace(RegExp(`(${n.open})((?:[^${e.spaces}${n.close}]|(?<=[\\d\\p{L}])${n.close}(?=\\p{L}))+?)([^${e.romanNumerals}${e.sentencePunctuation}])([${e.sentencePunctuation}]{1,})(${n.close})`, "gu"), (e, t, n, r, i, a) => i.length === 1 && /[.,;:]/.test(i) ? t + n + r + a + i : e);
+	return t.replace(RegExp(`(${n.open})([^${e.spaces}${n.close}]+?)([^${e.romanNumerals}${e.sentencePunctuation}])([${e.sentencePunctuation}]{1,})(${n.close})`, "gu"), (e, t, n, r, i, a) => i.length === 1 && /[.,;:]/.test(i) ? t + n + r + a + i : e);
 }
 function z(t, n, r) {
 	let i = r !== void 0;
@@ -685,7 +685,7 @@ function lt(t, n) {
 	return t = ft(t, n.openingOuterQuote), t = B(t, n.closingOuterQuote), t = B(t, e.doublePrime), t;
 }
 function ut(t, n) {
-	return t = t.replace(RegExp(`([${e.sentencePunctuation}\\p{L}])([${n.openingOuterQuote}])`, "gu"), "$1 $2"), t = s(t, n), t;
+	return t = t.replace(RegExp(`([${e.sentencePunctuation}\\p{L}])([${n.openingOuterQuote}])`, "gu"), "$1 $2"), t = d(t, n), t;
 }
 function dt(e, t) {
 	return e.replace(RegExp(`([${t.closingOuterQuote}])([\\p{L}])`, "gu"), "$1 $2");
@@ -703,11 +703,11 @@ function pt(t, n) {
 //#endregion
 //#region src/modules/punctuation/quotes/primes.js
 function mt(t) {
-	return t = t.replace(RegExp(`(${Pe(e.doubleQuoteAdepts)})(${e.doubleQuoteAdepts})(${Fe}(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])`, "gu"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})(?:([${e.spaces}])(?!(?:${e.doubleQuoteAdepts})[${e.openingBrackets}])|())(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2\$3${h.doublePrime}$5`), t;
+	return t = t.replace(RegExp(`(${Pe(e.doubleQuoteAdepts)})(${e.doubleQuoteAdepts})(${Fe}(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])`, "gu"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})(?:([${e.spaces}])(?!(?:${e.doubleQuoteAdepts})[${e.openingBrackets}])|())(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2\$3${o.doublePrime}$5`), t;
 }
 var V = "['‘’‛′]";
 function ht(t) {
-	return t.replace(RegExp(`(\\d)(?:( )(?!${V}[\\p{L}${e.openingBrackets}])|())${V}`, "gu"), `$1$2${h.singlePrime}`);
+	return t.replace(RegExp(`(\\d)(?:( )(?!${V}[\\p{L}${e.openingBrackets}])|())${V}`, "gu"), `$1$2${o.singlePrime}`);
 }
 function gt(t) {
 	return B(t, e.singlePrime);
@@ -715,9 +715,9 @@ function gt(t) {
 //#endregion
 //#region src/modules/punctuation/quotes/scanner.js
 var _t = "double", vt = "single", yt = `(?:${e.doubleQuoteAdepts})|(?:${e.singleQuoteAdepts})`, bt = RegExp(`^(?:${e.doubleQuoteAdepts})$`, "u"), xt = {
-	[h.singlePrime]: vt,
-	[h.doublePrime]: _t
-}, St = `${yt}|[${h.singlePrime}${h.doublePrime}]`;
+	[o.singlePrime]: vt,
+	[o.doublePrime]: _t
+}, St = `${yt}|[${o.singlePrime}${o.doublePrime}]`;
 function Ct(e, t) {
 	let n = new RegExp(t, "gu"), r = [], i = 0, a = 0;
 	for (let t of e.matchAll(n)) {
@@ -852,13 +852,13 @@ function Nt(e, t, n) {
 function Pt(e) {
 	let t = Ct(e, St), n = Ot(t, Rt(e, t)), r = 0, i = [...t];
 	return wt(e, i, n.map(({ role: e, depth: n }, a) => {
-		let o = n % 2 == 0;
-		if (e === "open") return r++, o ? h.ooq : h.oiq;
-		if (e === "close") return r--, o ? h.coq : h.ciq;
-		let s = t[a];
-		return r === 0 || s.kind !== "double" || s.prime ? null : /^,+$/.test(s.raw) ? "," : (/\s/u.test(s.before) && /\s/u.test(s.after) && (i[a] = {
-			...s,
-			end: s.end + 1
+		let s = n % 2 == 0;
+		if (e === "open") return r++, s ? o.ooq : o.oiq;
+		if (e === "close") return r--, s ? o.coq : o.ciq;
+		let c = t[a];
+		return r === 0 || c.kind !== "double" || c.prime ? null : /^,+$/.test(c.raw) ? "," : (/\s/u.test(c.before) && /\s/u.test(c.after) && (i[a] = {
+			...c,
+			end: c.end + 1
 		}), "");
 	}));
 }
@@ -876,10 +876,10 @@ function Rt(e, t) {
 //#endregion
 //#region src/modules/punctuation/quotes/leftovers.js
 function zt(t) {
-	return t.replace(RegExp(`(${e.doubleQuoteAdepts})([${D}])`, "gu"), `${h.ooqUnpaired}$2`);
+	return t.replace(RegExp(`(${e.doubleQuoteAdepts})([${D}])`, "gu"), `${o.ooqUnpaired}$2`);
 }
 function Bt(t) {
-	return t.replace(RegExp(`([${O}])(${e.doubleQuoteAdepts})`, "gu"), `$1${h.coqUnpaired}`);
+	return t.replace(RegExp(`([${O}])(${e.doubleQuoteAdepts})`, "gu"), `$1${o.coqUnpaired}`);
 }
 function Vt(t) {
 	return t.replace(RegExp(`([${e.spaces}])(${e.doubleQuoteAdepts})([${e.spaces}])`, "gu"), "$1");
@@ -892,15 +892,15 @@ function q(e, t) {
 function Ht(t, n) {
 	return q(t, [
 		{
-			pattern: h.doublePrime,
+			pattern: o.doublePrime,
 			replacement: e.doublePrime
 		},
 		{
-			pattern: `[${h.ooq}${h.ooqUnpaired}]`,
+			pattern: `[${o.ooq}${o.ooqUnpaired}]`,
 			replacement: n.openingOuterQuote
 		},
 		{
-			pattern: `[${h.coq}${h.coqUnpaired}]`,
+			pattern: `[${o.coq}${o.coqUnpaired}]`,
 			replacement: n.closingOuterQuote
 		}
 	]);
@@ -908,30 +908,32 @@ function Ht(t, n) {
 function Ut(t, n) {
 	return q(t, [
 		{
-			pattern: h.singlePrime,
+			pattern: o.singlePrime,
 			replacement: e.singlePrime
 		},
 		{
-			pattern: h.apos,
-			replacement: e.apostrophe
-		},
-		{
-			pattern: h.mla,
+			pattern: o.mla,
 			replacement: e.modifierLetterApostrophe
 		},
 		{
-			pattern: h.oiq,
+			pattern: o.oiq,
 			replacement: n.openingInnerQuote
 		},
 		{
-			pattern: h.ciq,
+			pattern: o.ciq,
 			replacement: n.closingInnerQuote
 		}
 	]);
 }
+function Wt(t) {
+	return q(t, [{
+		pattern: o.apos,
+		replacement: e.apostrophe
+	}]);
+}
 //#endregion
 //#region src/modules/punctuation/quotes.js
-function Wt(e, t) {
+function Gt(e, t) {
 	let n = {
 		open: t.openingOuterQuote,
 		close: t.closingOuterQuote
@@ -939,35 +941,35 @@ function Wt(e, t) {
 		open: t.openingInnerQuote,
 		close: t.closingInnerQuote
 	};
-	return e = st(e), e = ct(e), e = Xe(e), e = at(e), e = Ze(e), e = et(e), e = rt(e), e = it(e), e = Qe(e), e = mt(e), e = ht(e), e = Pt(e), e = zt(e), e = Bt(e), e = Vt(e), e = ot(e), e = Ht(e, t), e = Ut(e, t), e = R(e, r), e = z(e, r, n.close), e = gt(e), e = lt(e, t), e = ut(e, t), e = dt(e, t), e = pt(e, t), e = R(e, n), e = z(e, n), e;
+	return e = st(e), e = ct(e), e = Xe(e), e = at(e), e = Ze(e), e = et(e), e = rt(e), e = it(e), e = Qe(e), e = mt(e), e = ht(e), e = Pt(e), e = zt(e), e = Bt(e), e = Vt(e), e = ot(e), e = Ht(e, t), e = Ut(e, t), e = R(e, r), e = z(e, r, n.close), e = gt(e), e = lt(e, t), e = ut(e, t), e = dt(e, t), e = pt(e, t), e = R(e, n), e = z(e, n), e = Wt(e), e;
 }
 //#endregion
 //#region src/modules/symbols/multiplication-sign.js
-function Gt(t) {
+function Kt(t) {
 	return a(t, RegExp(`([\\d]+)([${e.spaces}]?[\\p{Ll}${e.singlePrime}${e.doublePrime}]*)([${e.spaces}][x][${e.spaces}])([\\d]+)([${e.spaces}]?[\\p{Ll}${e.singlePrime}${e.doublePrime}]*)`, "giu"), `$1$2${e.nbsp}${e.multiplicationSign}${e.nbsp}$4$5`);
 }
-function Kt(t) {
+function qt(t) {
 	return a(t, RegExp(`([\\p{L}]+)([${e.spaces}][x][${e.spaces}])([\\p{L}]+)`, "gu"), `$1${e.nbsp}${e.multiplicationSign}${e.nbsp}$3`);
 }
-function qt(t) {
+function Jt(t) {
 	return t.replace(RegExp(`([\\d])([${e.spaces}]?)([x×])([${e.spaces}])([\\p{Ll}]+)`, "giu"), function(t, n, r, i, a, o) {
 		return r == "" ? `${n}${r}${e.multiplicationSign}${e.nbsp}${o}` : `${n}${e.nbsp}${e.multiplicationSign}${e.nbsp}${o}`;
 	});
 }
-function Jt(t) {
+function Yt(t) {
 	return t.replace(RegExp(`([\\d]+)([${e.singlePrime}${e.doublePrime}])?([x|×])([\\d]+)([${e.singlePrime}${e.doublePrime}])?`, "giu"), `$1$2${e.nbsp}${e.multiplicationSign}${e.nbsp}$4$5`);
 }
-function Yt(e) {
-	return e = Gt(e), e = Kt(e), e = qt(e), e = Jt(e), e;
+function Xt(e) {
+	return e = Kt(e), e = qt(e), e = Jt(e), e = Yt(e), e;
 }
 //#endregion
 //#region src/modules/symbols/symbol-utils.js
 function J(e, t, n) {
-	return e = ve(e, t), e = ie(e, t, n), e = ae(e, t, n), e;
+	return e = Ce(e, t), e = le(e, t, n), e = ue(e, t, n), e;
 }
 //#endregion
 //#region src/modules/symbols/section-sign.js
-function Xt(t, n) {
+function Zt(t, n) {
 	return t = J(t, e.sectionSign, n.spaceAfter.sectionSign), t = J(t, e.paragraphSign, n.spaceAfter.paragraphSign), t;
 }
 //#endregion
@@ -975,17 +977,17 @@ function Xt(t, n) {
 function Y(t, n, r) {
 	return t.replace(RegExp(`(\\(${n}\\))([${e.spaces}]*)(\\d)`, "gi"), `${r}$2$3`);
 }
-function Zt(t, n) {
+function Qt(t, n) {
 	return t = Y(t, "c", e.copyright), t = J(t, e.copyright, n.spaceAfter.copyright), t = Y(t, "p", e.soundRecordingCopyright), t = J(t, e.soundRecordingCopyright, n.spaceAfter.soundRecordingCopyright), t;
 }
 //#endregion
 //#region src/modules/symbols/numero-sign.js
-function Qt(t, n) {
+function $t(t, n) {
 	return t = J(t, e.numeroSign, n.spaceAfter.numeroSign), t;
 }
 //#endregion
 //#region src/modules/symbols/plus-minus.js
-function $t(t) {
+function en(t) {
 	return t.replace(RegExp("(\\+\\-)|(\\-\\+)", "g"), e.plusMinus);
 }
 //#endregion
@@ -993,7 +995,7 @@ function $t(t) {
 function X(t, n, r) {
 	return t.replace(RegExp(`([^0-9]|^)([${e.spaces}]*)(\\(${n}\\)|${r})`, "gi"), `$1${r}`);
 }
-function en(t) {
+function tn(t) {
 	return t = X(t, "r", e.registeredTrademark), t = X(t, "sm", e.serviceMark), t = X(t, "tm", e.trademark), t;
 }
 //#endregion
@@ -1001,14 +1003,14 @@ function en(t) {
 function Z(t, n, r) {
 	return t.replace(RegExp(`([${e.spaces}${e.slash}])(m|dam|hm|km|Mm|Gm|Tm|Pm|Em|Zm|Ym|m|dm|cm|mm|µm|nm|pm|fm|am|zm|ym)(${n})`, "g"), `$1$2${r}`);
 }
-function tn(e) {
+function Q(e) {
 	return Z(e, "2", "²");
 }
 function nn(e) {
 	return Z(e, "3", "³");
 }
 function rn(e) {
-	return e = tn(e), e = nn(e), e;
+	return e = Q(e), e = nn(e), e;
 }
 //#endregion
 //#region src/modules/symbols/number-sign.js
@@ -1057,7 +1059,7 @@ function cn(t, n) {
 	}
 	return t;
 }
-function Q(t, n) {
+function ln(t, n) {
 	let r = [];
 	for (let t = 0; t < n.singleWordAbbreviations.length; t++) r[t] = `(${n.singleWordAbbreviations[t]})(\\.)([${e.spaces}]?)`;
 	let i = `([^\\p{L}${e.enDash}${e.emDash}${e.nbsp}\\.]|^)`;
@@ -1066,12 +1068,12 @@ function Q(t, n) {
 	for (let n = 0; n < r.length; n++) t = t.replace(RegExp(`${a}${r[n]}${o}`, "giu"), `$1${e.nbsp}$3$4$5$6`);
 	return t;
 }
-function ln(e, t) {
-	return e = sn(e, t), e = cn(e, t), e = Q(e, t), e;
+function un(e, t) {
+	return e = sn(e, t), e = cn(e, t), e = ln(e, t), e;
 }
 //#endregion
 //#region src/modules/words/case.js
-function un(e) {
+function dn(e) {
 	return e = e.replace(/* @__PURE__ */ RegExp("([^\\p{L}]|^)([\\p{Lu}]{2})([\\p{Ll}]{2,})", "gu"), function(e, t, n, r) {
 		return `${t}${n.substring(0, 1)}${n.substring(1).toLowerCase()}${r}`;
 	}), e.replace(/* @__PURE__ */ RegExp("(\\b)(?!iOS)([\\p{Ll}])([\\p{Lu}]{2,})", "gu"), function(e, t, n, r) {
@@ -1080,30 +1082,30 @@ function un(e) {
 }
 //#endregion
 //#region src/modules/words/pub-id.js
-function dn(t) {
-	return t.replace(RegExp(`(issn)(:?)([${e.spaces}]?)(\\d{4})([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)(\\d{4})`, "gi"), `ISSN$2${e.nbsp}$4-$6`);
-}
 function fn(t) {
-	let n = `([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)`;
-	return t.replace(RegExp(`(isbn)(:?)([${e.spaces}]?)(\\d+)` + n + "(\\d+)" + n + "(\\d+)" + n + "(X|\\d+)", "gi"), `ISBN$2${e.nbsp}$4-$6-$8-$10`);
+	return t.replace(RegExp(`(issn)(:?)([${e.spaces}]?)(\\d{4})([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)(\\d{4})`, "gi"), `ISSN$2${e.nbsp}$4-$6`);
 }
 function pn(t) {
 	let n = `([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)`;
-	return t.replace(RegExp(`(isbn)(:?)([${e.spaces}]?)(\\d+)` + n + "(\\d+)" + n + "(\\d+)" + n + "(\\d+)" + n + "(X|\\d+)", "gi"), `ISBN$2${e.nbsp}$4-$6-$8-$10-$12`);
+	return t.replace(RegExp(`(isbn)(:?)([${e.spaces}]?)(\\d+)` + n + "(\\d+)" + n + "(\\d+)" + n + "(X|\\d+)", "gi"), `ISBN$2${e.nbsp}$4-$6-$8-$10`);
 }
 function mn(t) {
 	let n = `([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)`;
+	return t.replace(RegExp(`(isbn)(:?)([${e.spaces}]?)(\\d+)` + n + "(\\d+)" + n + "(\\d+)" + n + "(\\d+)" + n + "(X|\\d+)", "gi"), `ISBN$2${e.nbsp}$4-$6-$8-$10-$12`);
+}
+function hn(t) {
+	let n = `([${e.spaces}]?[${e.hyphen}${e.enDash}${e.emDash}][${e.spaces}]?)`;
 	return t.replace(RegExp("(\\d+)" + n + "(\\d+)" + n + "(\\d+)" + n + "(\\d+)" + n + "(X|\\d+?)", "g"), "$1-$3-$5-$7-$9");
 }
-function hn(e) {
-	return e = dn(e), e = fn(e), e = pn(e), e = mn(e), e;
+function gn(e) {
+	return e = fn(e), e = pn(e), e = mn(e), e = hn(e), e;
 }
 //#endregion
 //#region src/modules/words/exceptions.js
-function gn(t) {
+function _n(t) {
 	let n = [];
 	return $(t, e.emailPattern, n), $(t, e.urlPattern, n), $(t, e.filenamePattern, n), {
-		processedText: _n(t, n),
+		processedText: vn(t, n),
 		exceptions: n
 	};
 }
@@ -1111,26 +1113,26 @@ function $(e, t, n) {
 	let r = new RegExp(t, "gi"), i = e.match(r);
 	return i && i.forEach((e) => n.push(e)), n;
 }
-function _n(e, t) {
+function vn(e, t) {
 	return t.reduce((e, t, n) => {
-		let r = y(n);
+		let r = u(n);
 		return e.replace(t, r);
 	}, e);
 }
-function vn(e, t) {
+function yn(e, t) {
 	return t.reduce((e, t, n) => {
-		let r = y(n), i = new RegExp(r, "g");
+		let r = u(n), i = new RegExp(r, "g");
 		return e.replace(i, t);
 	}, e);
 }
 //#endregion
 //#region src/typopo.js
-function yn(e, t, n) {
+function bn(e, t, n) {
 	t = t === void 0 ? "en-us" : t;
 	let a = new r(t);
 	n = n === void 0 ? { removeLines: !0 } : n;
-	let { processedText: o, exceptions: s } = gn(e);
-	return e = o, n.removeLines && (e = i(e)), e = m(e, a), e = ye(e, a), e = xe(e), e = Ne(e, a), e = Wt(e, a), e = Yt(e), e = Xt(e, a), e = Zt(e, a), e = Qt(e, a), e = $t(e), e = en(e), e = rn(e), e = on(e), e = un(e), e = hn(e), e = ln(e, a), e = oe(e, a), e = vn(e, s), e;
+	let { processedText: o, exceptions: s } = _n(e);
+	return e = o, n.removeLines && (e = i(e)), e = y(e, a), e = we(e, a), e = Ee(e), e = Ne(e, a), e = Gt(e, a), e = Xt(e), e = Zt(e, a), e = Qt(e, a), e = $t(e, a), e = en(e), e = tn(e), e = rn(e), e = on(e), e = dn(e), e = gn(e), e = un(e, a), e = de(e, a), e = yn(e, s), e;
 }
 //#endregion
-export { yn as fixTypos };
+export { bn as fixTypos };

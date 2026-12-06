@@ -14,6 +14,8 @@ import {
   fixNbsp,
 } from "../../src/modules/whitespace/nbsp.js";
 import { supportedLocales } from "../../src/locale/locale.js";
+import { m } from "../../src/markers.js";
+import { base } from "../../src/const.js";
 import { createTestSuite, transformTestSet } from "../test-utils.js";
 import { t } from "../test-utils.js";
 
@@ -100,6 +102,27 @@ supportedLocales.forEach((locale) => {
     addNbspAfterPreposition,
     {},
     fixNbsp,
+    locale
+  );
+});
+
+/*
+  fixQuotes calls addNbspAfterPreposition while apostrophes are still markers
+  (they are placed last), so a letter after the marker is not a preposition
+  either. Unit only: the marker never reaches the pipeline's input.
+*/
+const nbspAfterPrepositionAposMarkerSet = {
+  [`client${m.apos}s customer`]:  `client${m.apos}s customer`,
+  [`It${m.apos}s a nice saying`]: `It${m.apos}s a${base.nbsp}nice saying`,
+};
+
+supportedLocales.forEach((locale) => {
+  createTestSuite(
+    "Add non-breaking spaces after single-letter prepositions, apostrophe marker",
+    nbspAfterPrepositionAposMarkerSet,
+    addNbspAfterPreposition,
+    {},
+    null,
     locale
   );
 });

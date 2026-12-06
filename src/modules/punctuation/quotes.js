@@ -19,7 +19,11 @@ import {
   identifyUnpairedOpeningDoubleQuote,
   removeUnidentifiedDoubleQuote,
 } from "./quotes/leftovers.js";
-import { placeLocaleInnerQuotes, placeLocaleOuterQuotes } from "./quotes/placement.js";
+import {
+  placeApostrophes,
+  placeLocaleInnerQuotes,
+  placeLocaleOuterQuotes,
+} from "./quotes/placement.js";
 import {
   addSpaceAfterClosingOuterQuote,
   addSpaceBeforeOpeningOuterQuote,
@@ -48,15 +52,19 @@ import {
   [4] Identify unpaired double quotes
   [5] Identify residual apostrophes: every single mark still left, an
       unpaired single quote too, becomes an apostrophe
-  [6] Replace all identified punctuation with appropriate punctuation in given language
+  [6] Replace all identified punctuation with appropriate punctuation in given
+      language, apostrophes excepted
   [7] Fix punctuation placement for the inner pair, consolidate spaces around
       single primes
   [8] Consolidate spaces around outer quotes and primes
   [9] Fix direct speech introduction
   [10] Fix punctuation placement for the outer pair
+  [11] Place apostrophes
 
   Steps [7] to [10] keep the order the single and double quote passes ran in
-  before they were merged.
+  before they were merged. They work on the locale's quote characters, so
+  apostrophes stay markers until [11]: in en-us the apostrophe and the
+  closing inner quote are both ’.
 
   @param {string} string: input text for identification
   @param {object} locale: locale option
@@ -118,6 +126,9 @@ export function fixQuotes(string, locale) {
   /* [10] Fix punctuation placement for the outer pair */
   string = fixQuotedWordPunctuation(string, outerPair);
   string = fixQuotedSentencePunctuation(string, outerPair);
+
+  /* [11] Place apostrophes */
+  string = placeApostrophes(string);
 
   return string;
 }

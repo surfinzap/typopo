@@ -63,9 +63,27 @@ export function placeLocaleOuterQuotes(string, locale) {
 export function placeLocaleInnerQuotes(string, locale) {
   return placeLocaleQuotes(string, [
     { pattern: m.singlePrime, replacement: base.singlePrime },
-    { pattern: m.apos, replacement: base.apostrophe },
     { pattern: m.mla, replacement: base.modifierLetterApostrophe },
     { pattern: m.oiq, replacement: locale.openingInnerQuote },
     { pattern: m.ciq, replacement: locale.closingInnerQuote },
   ]);
+}
+
+//
+
+/**
+  Replace apostrophe markers with the apostrophe
+
+  Context
+  Runs last in fixQuotes, after the rules that work on the locale's quote
+  characters (steps [7] to [10]). In en-us the apostrophe and the closing
+  inner quote are the same glyph (’), and those rules would take an
+  apostrophe for the end of a quote:
+  “She read ‘Hamlet’ at the Joneses’. Then…” would become “…Joneses.’ Then…”
+
+  @param {string} string: input text for identification
+  @returns {string} an output with apostrophes
+*/
+export function placeApostrophes(string) {
+  return placeLocaleQuotes(string, [{ pattern: m.apos, replacement: base.apostrophe }]);
 }

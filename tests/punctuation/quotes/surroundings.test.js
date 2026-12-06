@@ -79,22 +79,35 @@ const fixQuotedWordPunctuationModuleSet = {
   [`${q.o}word:${q.c}`]:                           `${q.o}word${q.c}:`,
   [`Consider ${q.o}refactoring:${q.c} it helps.`]: `Consider ${q.o}refactoring${q.c}: it helps.`,
 
-  // Contracted words
-  [`Say ${q.o}don${t.apos}t;${q.c} be firm.`]: `Say ${q.o}don${t.apos}t${q.c}; be firm.`,
-
   // Numbers
   [`Version ${q.o}2.0.${q.c} is out.`]:     `Version ${q.o}2.0${q.c}. is out.`,
   [`In ${q.o}2020,${q.c} things changed.`]: `In ${q.o}2020${q.c}, things changed.`,
   [`Number ${q.o}42;${q.c} the answer.`]:   `Number ${q.o}42${q.c}; the answer.`,
 
-  // Combinations with numbers and contractions (e.g., 69'ers)
-  [`The ${q.o}69${t.apos}ers.${q.c} were famous.`]: `The ${q.o}69${t.apos}ers${q.c}. were famous.`,
-  [`Those ${q.o}90${t.apos}s,${q.c} good times.`]:  `Those ${q.o}90${t.apos}s${q.c}, good times.`,
-
   // Hyphenated words
   [`Use ${q.o}well-known.${q.c} for clarity.`]:        `Use ${q.o}well-known${q.c}. for clarity.`,
   [`The ${q.o}state-of-the-art,${q.c} approach.`]:     `The ${q.o}state-of-the-art${q.c}, approach.`,
   [`Try ${q.o}open-source;${q.c} it${t.apos}s free.`]: `Try ${q.o}open-source${q.c}; it${t.apos}s free.`,
+};
+
+/*
+  An apostrophe inside the quoted word. Pipeline only: fixQuotes places
+  apostrophes after this rule (placeApostrophes), so the rule never sees one.
+  Given a placed apostrophe, as a unit test would, en-us inner quotes could
+  not tell it from the closing quote (both ’).
+*/
+const fixQuotedWordPunctuationApostropheSet = {
+  // Contracted words
+  [`Say ${q.o}don${t.apos}t;${q.c} be firm.`]: `Say ${q.o}don${t.apos}t${q.c}; be firm.`,
+
+  // Combinations with numbers and contractions (e.g., 69'ers)
+  [`The ${q.o}69${t.apos}ers.${q.c} were famous.`]: `The ${q.o}69${t.apos}ers${q.c}. were famous.`,
+  [`Those ${q.o}90${t.apos}s,${q.c} good times.`]:  `Those ${q.o}90${t.apos}s${q.c}, good times.`,
+};
+
+const fixQuotedWordPunctuationPipelineSet = {
+  ...fixQuotedWordPunctuationModuleSet,
+  ...fixQuotedWordPunctuationApostropheSet,
 };
 
 const fixQuotedWordPunctuationUnitSet = {
@@ -171,7 +184,10 @@ supportedLocales.forEach((localeName) => {
     {},
     null,
     transformTestSet(
-      expandPairVariants(fixQuotedWordPunctuationModuleSet, fixQuotedWordPunctuationModuleVariants),
+      expandPairVariants(
+        fixQuotedWordPunctuationPipelineSet,
+        fixQuotedWordPunctuationModuleVariants
+      ),
       localeName
     ),
     (text) => fixQuotes(text, new Locale(localeName)),
@@ -330,6 +346,17 @@ const fixQuotedSentencePunctuationNestedSet = {
   [`${t.ooq}It can be ${t.oiq}a banana${t.ciq}, right.${t.coq}`]: `${t.ooq}It can be ${t.oiq}a banana,${t.ciq} right.${t.coq}`,
 };
 
+/*
+  An apostrophe before punctuation, after an inner pair: the punctuation stays
+  after the apostrophe. In en-us the apostrophe and the closing inner quote
+  are both ’, so the inner pair's rule must not see a placed apostrophe.
+*/
+const apostropheAfterInnerPairSet = {
+  [`"She read 'Hamlet' at the Joneses'. Then she left."`]: `${t.ooq}She read ${t.oiq}Hamlet${t.ciq} at the Joneses${t.apos}. Then she left.${t.coq}`,
+  [`"She read 'Hamlet' at the Joneses', then left."`]:     `${t.ooq}She read ${t.oiq}Hamlet${t.ciq} at the Joneses${t.apos}, then left.${t.coq}`,
+  [`"She read 'Hamlet' at the Joneses'! Then she left."`]: `${t.ooq}She read ${t.oiq}Hamlet${t.ciq} at the Joneses${t.apos}! Then she left.${t.coq}`,
+};
+
 /* Both kinds typed: the outer pair's rule, with an inner pair inside */
 const fixQuotedSentencePunctuationCombinationSet = {
   [`${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}${t.coq}.`]: `${t.ooq}Sentence ${t.oiq}quoted fragment${t.ciq}.${t.coq}`,
@@ -344,6 +371,7 @@ const fixQuotedSentencePunctuationModuleSet = {
   ),
   ...fixQuotedSentencePunctuationNestedSet,
   ...fixQuotedSentencePunctuationCombinationSet,
+  ...apostropheAfterInnerPairSet,
 };
 
 supportedLocales.forEach((localeName) => {
@@ -1098,7 +1126,10 @@ supportedLocales.forEach((localeName) => {
 /* Module cases, in t.* tokens, for the integration and idempotency suites */
 export const surroundingsSet = {
   ...removeExtraSpacesAroundDoublePrimesSet,
-  ...expandPairVariants(fixQuotedWordPunctuationModuleSet, fixQuotedWordPunctuationModuleVariants),
+  ...expandPairVariants(
+    fixQuotedWordPunctuationPipelineSet,
+    fixQuotedWordPunctuationModuleVariants
+  ),
   ...fixQuotedSentencePunctuationModuleSet,
   ...fixDirectSpeechIntroModuleSet,
   ...quoteSpacingModuleSet,

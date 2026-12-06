@@ -1,5 +1,6 @@
 import { replaceWithOverlapHandling } from "../../utils/regex-overlap.js";
 import { base } from "../../const.js";
+import { m } from "../../markers.js";
 
 //
 
@@ -36,6 +37,9 @@ export function removeNbspBetweenMultiCharWords(string) {
   Reason: capital letters in the mid-sentence are rather bound to a previous word and nbsp is fixed by addNbspBeforeSingleLetter
   c) “I” in English
 
+  A letter after an apostrophe is not a preposition (It’s a). The apostrophe
+  marker counts too: fixQuotes calls this before it places apostrophes.
+
   @param {string} string — input text for identification
   @param {string} locale: locale option
   @returns {string} — output with correctly placed non-breaking space
@@ -46,7 +50,7 @@ export function addNbspAfterPreposition(string, locale) {
   string = replaceWithOverlapHandling(
     string,
     new RegExp(
-      `(^|[${base.space}]|[^\\p{L}\\d${base.apostrophe}${base.plus}${base.minus}${base.hyphen}])` +
+      `(^|[${base.space}]|[^\\p{L}\\d${base.apostrophe}${m.apos}${base.plus}${base.minus}${base.hyphen}])` +
       `([\\p{Ll}])` +
       `([${base.space}])`,
       "gu"
