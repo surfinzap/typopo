@@ -436,8 +436,8 @@ supportedLocales.forEach((localeName) => {
   );
 });
 
-const unpairedOpeningSingleQuoteModuleSet = {
-  // heads up! since it’s a unpaired quote it’s fixed as apostrophe within a module
+const leftoverOpeningSingleMarkModuleSet = {
+  // a single mark left unpaired becomes an apostrophe, whichever way it faces
   [`${t.ooq}‘word${t.coq}`]:  `${t.ooq}’word${t.coq}`,
   [`${t.ooq}–‘word${t.coq}`]: `${t.ooq}–’word${t.coq}`,
   [`${t.ooq}—‘word${t.coq}`]: `${t.ooq}—’word${t.coq}`,
@@ -450,7 +450,7 @@ const unpairedOpeningSingleQuoteModuleSet = {
   [`${t.ooq}›word${t.coq}`]:  `${t.ooq}’word${t.coq}`,
 };
 
-const unpairedOpeningSingleQuoteUnitSet = {
+const leftoverOpeningSingleMarkUnitSet = {
   '" \'word"': `" ’word"`,
   '" ‚word"':  `" ’word"`,
   " ‘word":    ` ’word`,
@@ -470,8 +470,8 @@ const unpairedOpeningSingleQuoteUnitSet = {
   "a\r\n‘word": `a\r\n’word`,
 };
 
-const unpairedClosingSingleQuoteModuleSet = {
-  // heads up! since it’s a unpaired quote it’s fixed as apostrophe within a module
+const leftoverClosingSingleMarkModuleSet = {
+  // a single mark left unpaired becomes an apostrophe, whichever way it faces
   // except a word-final U+02BC: a modifier letter is kept as itself, see identifyModifierApostrophe
   [`${t.ooq}word'${t.coq}`]:  `${t.ooq}word’${t.coq}`,
   [`${t.ooq}word‚${t.coq}`]:  `${t.ooq}word’${t.coq}`,
@@ -485,7 +485,7 @@ const unpairedClosingSingleQuoteModuleSet = {
   [`${t.ooq}word›${t.coq}`]:  `${t.ooq}word’${t.coq}`,
 };
 
-const unpairedClosingSingleQuoteUnitSet = {
+const leftoverClosingSingleMarkUnitSet = {
   [`${t.ooq}word!'${t.coq}`]: `${t.ooq}word!’${t.coq}`,
   [`${t.ooq}word.'${t.coq}`]: `${t.ooq}word.’${t.coq}`,
   [`${t.ooq}word':${t.coq}`]: `${t.ooq}word’:${t.coq}`,
@@ -508,7 +508,7 @@ const unpairedClosingSingleQuoteUnitSet = {
   "3000› ":                   `3000’ `,
 };
 
-const replaceSinglePrimeWSingleQuoteModuleSet = {
+const misreadSinglePrimeModuleSet = {
   [`He said${t.directSpeechIntro} ${t.ooq}What about 'Localhost 3000', is that good?${t.coq}`]: `He said${t.directSpeechIntro} ${t.ooq}What about ${t.oiq}Localhost 3000,${t.ciq} is that good?${t.coq}`,
 
   [`He said${t.directSpeechIntro} ${t.ooq}Here are 30 'bucks'${t.coq}`]: `He said${t.directSpeechIntro} ${t.ooq}Here are 30 ${t.oiq}bucks${t.ciq}${t.coq}`,
@@ -542,7 +542,7 @@ const replaceSinglePrimeWSingleQuoteModuleSet = {
 };
 
 // raw marks around a prime marker, as identifyQuotePairs sees them
-const replaceSinglePrimeWSingleQuoteUnitSet = {
+const misreadSinglePrimeUnitSet = {
   [`'word${m.singlePrime}`]: `${m.ooq}word${m.coq}`,
   [`${m.singlePrime}word'`]: `${m.ooq}word${m.coq}`,
 
@@ -565,9 +565,9 @@ const replaceSinglePrimeWSingleQuoteUnitSet = {
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Pair a misread single prime with a single quote",
-    transformTestSet(replaceSinglePrimeWSingleQuoteUnitSet, localeName),
+    transformTestSet(misreadSinglePrimeUnitSet, localeName),
     (text) => identifyQuotePairs(text),
-    transformTestSet(replaceSinglePrimeWSingleQuoteModuleSet, localeName),
+    transformTestSet(misreadSinglePrimeModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
@@ -584,8 +584,8 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(
       {
         ...identifyResidualApostrophesSet,
-        ...unpairedOpeningSingleQuoteUnitSet,
-        ...unpairedClosingSingleQuoteUnitSet,
+        ...leftoverOpeningSingleMarkUnitSet,
+        ...leftoverClosingSingleMarkUnitSet,
       },
       localeName
     ),
@@ -593,8 +593,8 @@ supportedLocales.forEach((localeName) => {
     transformTestSet(
       {
         ...identifyResidualApostrophesSet,
-        ...unpairedOpeningSingleQuoteModuleSet,
-        ...unpairedClosingSingleQuoteModuleSet,
+        ...leftoverOpeningSingleMarkModuleSet,
+        ...leftoverClosingSingleMarkModuleSet,
       },
       localeName
     ),
@@ -629,9 +629,9 @@ export const singleQuotesSet = {
   ...identifyContractedYearsModuleSet,
   ...identifyModifierApostropheModuleSet,
   ...identifySinglePrimesModuleSet,
-  ...unpairedOpeningSingleQuoteModuleSet,
-  ...unpairedClosingSingleQuoteModuleSet,
-  ...replaceSinglePrimeWSingleQuoteModuleSet,
+  ...leftoverOpeningSingleMarkModuleSet,
+  ...leftoverClosingSingleMarkModuleSet,
+  ...misreadSinglePrimeModuleSet,
   ...identifyResidualApostrophesSet,
   ...removeExtraSpaceAroundSinglePrimeSet,
 

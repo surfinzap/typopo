@@ -488,7 +488,7 @@ supportedLocales.forEach((localeName) => {
 });
 
 // raw marks around a prime marker, as identifyQuotePairs sees them
-const replaceDoublePrimeWDoubleQuoteUnitSet = {
+const misreadDoublePrimeUnitSet = {
   [`"word${m.doublePrime}`]: `${m.ooq}word${m.coq}`,
   [`${m.doublePrime}word"`]: `${m.ooq}word${m.coq}`,
 
@@ -497,7 +497,7 @@ const replaceDoublePrimeWDoubleQuoteUnitSet = {
   [`"a 'b' 2020${m.doublePrime}`]: `${m.ooq}a ${m.oiq}b${m.ciq} 2020${m.coq}`,
 };
 
-const replaceDoublePrimeWDoubleQuoteModuleSet = {
+const misreadDoublePrimeModuleSet = {
   'It’s called "Localhost 3000" and it’s pretty fast.': `It’s called ${t.ooq}Localhost 3000${t.coq} and it’s pretty fast.`,
   'Here are 30 "bucks"':                                `Here are 30 ${t.ooq}bucks${t.coq}`,
 };
@@ -505,9 +505,9 @@ const replaceDoublePrimeWDoubleQuoteModuleSet = {
 supportedLocales.forEach((localeName) => {
   createTestSuite(
     "Pair a misread double prime with a double quote",
-    transformTestSet(replaceDoublePrimeWDoubleQuoteUnitSet, localeName),
+    transformTestSet(misreadDoublePrimeUnitSet, localeName),
     (text) => identifyQuotePairs(text),
-    transformDoubleQuoteSet(replaceDoublePrimeWDoubleQuoteModuleSet, localeName),
+    transformDoubleQuoteSet(misreadDoublePrimeModuleSet, localeName),
     (text) => fixQuotes(text, new Locale(localeName)),
     localeName
   );
@@ -716,7 +716,7 @@ export const doubleQuotesSet = {
   ...identifyUnpairedOpeningDoubleQuoteSet,
   ...identifyUnpairedClosingDoubleQuoteSet,
   ...removeUnidentifiedDoubleQuoteSet,
-  ...replaceDoublePrimeWDoubleQuoteModuleSet,
+  ...misreadDoublePrimeModuleSet,
   ...removeExtraSpacesAroundDoublePrimesSet,
 };
 
