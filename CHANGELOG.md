@@ -45,6 +45,7 @@ TBD
 - Decide whether a quote mark looks like an opening or a closing quote in one place (`quotes/shapes.js`) for every quote rule, instead of a separate list of characters in each. The few rules that need a different reading are listed there with the reason.
 - Rename the internal quote names by nesting level instead of by mark: outer and inner quotes rather than double and single (locale settings, markers, test tokens), in preparation for configurable outer and inner quotes. Names for the marks as typed (`"`, `'`) are kept. The output is unchanged.
 - Tell a quoted number from a prime the same way for single and double quotes: a mark after a number is first read as a prime and taken back when it closes a quoted number, e.g. `Číslo '1/2' platí` → `Číslo „1/2“ platí`, as `Číslo "202"` → `Číslo „202“` already was (cs). Before, single quotes were checked by a separate rule that kept the mark from being read as a prime at all. The output is unchanged apart from the two fixes above (feet in a quote typed with two commas, a word closed with two marks). The order in which a mark after a number is decided is written in `quotes/primes.js`.
+- Update dev dependencies to their latest versions 
 
 
 ## 3.1.0 // 2026-05-25
