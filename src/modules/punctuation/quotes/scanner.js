@@ -1,13 +1,10 @@
 /**
-  Quote scanning: turn a string into a list of quote-adept tokens.
+  Quote scanning: turn a string into a list of quote adept tokens, and rebuild it once the tokens are decided.
 
-  How scanQuoteTokens works
-  It runs the adept pattern over the string with matchAll and turns every hit
-  into a token: where it starts and ends, the raw text matched (a greedy run
-  such as `‘‘‘` or `,,` stays one token), whether it is a double or a single
-  adept, the 0-based line it sits on (counted by walking the text skipped since
-  the previous token), and the single characters immediately before and after
-  it. Tokens come back in document order; the string itself is not modified.
+  An adept is a mark that may be a quote, as listed in base.doubleQuoteAdepts and base.singleQuoteAdepts (src/const.js).
+
+  Context
+  identifyQuotePairs (./pairs.js) scans with quoteAndPrimeAdepts after apostrophes and primes were identified. The markers they left are not adepts, so the scan skips them, except the prime markers, which it scans on purpose. pairQuoteTokens (./pairing.js) decides the pairs from the tokens alone, and replaceQuoteTokens writes them back.
 */
 
 import { base } from "../../../const.js";
@@ -17,48 +14,42 @@ export const DOUBLE = "double";
 export const SINGLE = "single";
 
 /**
-  The combined adept pattern, for scanning single and double quotes as one
-  stream.
+  Double and single adepts in one pattern, so both kinds scan as one stream.
 
-  The double alternatives come first on purpose. JS alternation is
-  leftmost-first at every position, so a run such as `''`, `,,` or ``` `` ```
-  matches the double alternative as a single token, and only a lone mark falls
-  through to the single alternative. Putting the single adepts first would
-  break every run into two tokens.
+  The double alternatives come first on purpose. JS alternation tries its alternatives in order at every position, so a run such as `''`, `,,` or ``` `` ``` is one double token, and only a lone mark falls through to the single alternative. With the single adepts first, every run would split into separate single marks.
 */
 export const quoteAdepts = `(?:${base.doubleQuoteAdepts})|(?:${base.singleQuoteAdepts})`;
 
 /*
-  A token is a double adept when its whole raw text is one. Deriving the kind
-  from the matched text rather than from which alternative fired keeps
-  scanQuoteTokens working for callers that pass a single adept set: a token
-  scanned with base.singleQuoteAdepts is a lone mark, which is never a double.
+  A token is double when its whole raw text is a double adept. The kind comes from the matched text, not from which alternative matched, so scanQuoteTokens works with any adept pattern, including one kind alone.
 */
 const DOUBLE_ADEPT = new RegExp(`^(?:${base.doubleQuoteAdepts})$`, "u");
 
-/*
-  The prime markers identifySinglePrimes and identifyDoublePrimes leave. A mark
-  after a number is read as a prime before pairing; scanning the marker too
-  lets pairing take it back when it was a quote, see Misread primes in
-  ./pairing.js. Such a token carries prime: true and the kind of its prime.
-*/
 const PRIME_KINDS = { [m.singlePrime]: SINGLE, [m.doublePrime]: DOUBLE };
 
-/** quoteAdepts, and the prime markers. */
+/**
+  quoteAdepts and the prime markers, the pattern identifyQuotePairs scans with.
+
+  identifySinglePrimes and identifyDoublePrimes read a mark after a number as a prime, and some of them were closing quotes. Scanning the prime markers lets findQuotedNumbers (./pairs.js) and pairMisreadPrimes (./pairing.js) take such a mark back:
+  Here are 30 '5 bucks' → Here are 30 „5 bucks“ (cs)
+*/
 export const quoteAndPrimeAdepts = `${quoteAdepts}|[${m.singlePrime}${m.doublePrime}]`;
 
 /**
-  Find every quote adept in a string.
+  Find every quote adept in a string, as a token.
+
+  Example
+  ''a'' 'b' → '' double, '' double, ' single, ' single
+
+  A token is all that pairing knows of a mark:
+  - kind: DOUBLE or SINGLE
+  - line: 0-based, since a pair never spans a line
+  - before, after: the characters next to the mark, "" at the string edges, a line break included. They are the only context ./shapes.js reads to tell which way a mark faces.
+  - prime: true for a prime marker, whose kind is the kind of its prime
 
   @param {string} string: text to scan
-  @param {string} adeptPattern: alternation pattern of quote adepts, e.g.
-    base.doubleQuoteAdepts for double quotes alone, or quoteAdepts for both
-  @returns {Array<{index: number, raw: string, end: number, kind: string, line: number, before: string, after: string}>}
-    tokens in document order, where
-    - index/end delimit the token in the source string
-    - kind is DOUBLE or SINGLE
-    - line is the 0-based line the token starts on
-    - before/after are the adjacent characters, "" at the string edges
+  @param {string} adeptPattern: alternation of adepts, such as quoteAndPrimeAdepts, or base.doubleQuoteAdepts for doubles alone
+  @returns {Array<{index: number, raw: string, end: number, kind: string, line: number, before: string, after: string, prime?: true}>} tokens in document order; index and end delimit raw in string
 */
 export function scanQuoteTokens(string, adeptPattern) {
   const regex = new RegExp(adeptPattern, "gu");
@@ -71,9 +62,6 @@ export function scanQuoteTokens(string, adeptPattern) {
     const index = match.index;
     const raw = match[0];
 
-    /*
-      Advance the line counter over the text skipped since the last token, considering different line terminators.
-    */
     for (let i = scannedUpTo; i < index; i++) {
       const character = string[i];
       if (character === "\r") {
@@ -104,21 +92,11 @@ export function scanQuoteTokens(string, adeptPattern) {
 }
 
 /**
-  Rebuild a string with tokens replaced.
-
-  How it works
-  It walks the tokens in order and copies the untouched text between them
-  straight from the source, appending the replacement in place of each token
-  that has one. A null/undefined replacement is skipped entirely, so that
-  token's original text is carried over with the surrounding slice. Whatever
-  follows the last replaced token is appended at the end. Indexes are read
-  from the original string throughout, so replacements of different lengths
-  never shift later tokens.
+  Rebuild a string with tokens replaced. Indexes refer to the original string, so a replacement of any length never shifts a later token.
 
   @param {string} string: the string the tokens were scanned from
-  @param {Array<{index: number, end: number}>} tokens: tokens in document order
-  @param {Array<string|null>} replacements: parallel to tokens; a string
-    replaces that token, null leaves it untouched
+  @param {Array<{index: number, end: number}>} tokens: in document order, never overlapping. A caller may widen a span, as identifyQuotePairs does to remove a space along with a stray mark.
+  @param {Array<string|null>} replacements: parallel to tokens; a string replaces the token, "" removes it, null or undefined leaves it as it is
   @returns {string} the rewritten string
 */
 export function replaceQuoteTokens(string, tokens, replacements) {

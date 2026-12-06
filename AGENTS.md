@@ -14,6 +14,7 @@ what you are about to do, not all of them.
 | --- | --- |
 | `structure.md` | deciding where a change goes, adding a module, test set or locale, or changing a file the agent instructions describe |
 | `implementation.md` | changing anything in `src/` or `tests/`: the process, writing tests, markers, the commit message |
+| `comments.md` | writing or changing a comment or JSDoc in `src/`: what to comment, the sections, the examples |
 | `verification.md` | finishing a change: the checks in order, the other commands, what runs without you |
 
 ## Skills

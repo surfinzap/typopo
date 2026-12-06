@@ -2,24 +2,26 @@ import { base } from "../../../const.js";
 import { m } from "../../../markers.js";
 import { endsQuotedText, wordChar } from "./shapes.js";
 
-/*
-  Double marks that pairing left unpaired (step [4] of fixQuotes).
-  Leftover single marks become apostrophes, see identifyResidualApostrophes
-  in ./apostrophes.js.
+/**
+  Unpaired double marks: a double mark left outside every pair becomes a quote when the text beside it shows which way it faces, and is removed when it stands alone between spaces. A leftover single mark becomes an apostrophe instead, see identifyResidualApostrophes in ./apostrophes.js.
+
+  Context
+  Runs in fixQuotes after identifyQuotePairs, which removes the stray double marks inside a pair. Every mark that reaches this file sits outside every pair, so it takes the outer quotes.
+
+  The marks are read by text, as doubleOpensByText and doubleClosesByText in ./shapes.js read them. pairMisreadPrimes in ./pairing.js relies on that: it pairs a leftover mark with a prime only where these rules would have made it a quote anyway, so the two readings must agree.
 */
 
 /**
-  After identifying double quote pairs, identify unpaired left double quotes.
+  Identify an unpaired double mark before a letter or a digit as an opening quote.
 
   Example
-  There is a "unpaired left quote. →
-  There is a “unpaired left quote.
+  Řekl "ahoj a odešel. → Řekl „ahoj a odešel. (cs)
 
-  Assumptions and Limitations
-  Double quote pairs have been identified in the analysed text already
+  Context
+  Runs before identifyUnpairedClosingDoubleQuote, so a mark between two letters opens: slovo"slovo → slovo „slovo (cs).
 
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired left double quotes
+  @param {string} string: text with quote pairs identified
+  @returns {string} with an unpaired opening mark as m.ooqUnpaired
 */
 export function identifyUnpairedOpeningDoubleQuote(string) {
   // prettier-ignore
@@ -36,17 +38,14 @@ export function identifyUnpairedOpeningDoubleQuote(string) {
 //
 
 /**
-  After identifying double quote pairs, identify unpaired right double quotes.
+  Identify an unpaired double mark after a letter, sentence punctuation or an ellipsis as a closing quote.
 
-  Example
-  There is a unpaired" right quote. →
-  There is a unpaired” right quote.
+  Examples
+  Řekl ahoj" a odešel. → Řekl ahoj“ a odešel. (cs)
+  Řekl ahoj." → Řekl ahoj.“ (cs)
 
-  Assumptions and Limitations
-  Double quote pairs have been identified in the analysed text already
-
-  @param {string} string: input text for identification
-  @returns {string} output with identified unpaired right double quotes
+  @param {string} string: text with quote pairs identified
+  @returns {string} with an unpaired closing mark as m.coqUnpaired
 */
 export function identifyUnpairedClosingDoubleQuote(string) {
   // prettier-ignore
@@ -63,13 +62,16 @@ export function identifyUnpairedClosingDoubleQuote(string) {
 //
 
 /**
-  Remove double quotes that cannot be identified whether they are left or right double quotes. 
+  Remove a double mark that stands alone between spaces, with the space after it. It faces neither way, so it cannot be placed.
 
   Example
-  word " word → word word
+  Řekl " ahoj → Řekl ahoj
 
-  @param {string} string: input text for identification
-  @returns {string} output with removed unidentified double quotes
+  Assumptions and Limitations
+  A mark that faces neither way and is not between spaces stays as typed: Řekl ahoj " → Řekl ahoj "
+
+  @param {string} string: text with unpaired double quotes identified
+  @returns {string} with the lone marks removed
 */
 export function removeUnidentifiedDoubleQuote(string) {
   // prettier-ignore

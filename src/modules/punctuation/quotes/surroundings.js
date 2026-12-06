@@ -1,35 +1,34 @@
 import { base } from "../../../const.js";
 import { addNbspAfterPreposition } from "../../whitespace/nbsp.js";
 
-/*
+/**
   Punctuation and spaces around quotes, and the direct speech intro.
 
-  Step [1] of fixQuotes runs on the text as typed; steps [7] to [10] run on the
-  locale's characters, after placement. Apostrophes are still markers then:
-  they are placed last (placeApostrophes in ./placement.js).
+  Context
+  removeExtraPunctuationBeforeQuotes and removeExtraPunctuationAfterQuotes run at step [1] of fixQuotes, on the text as typed. Everything else runs at steps [7] to [10], on the locale's quote characters. Apostrophes are still markers then, placed last by placeApostrophes, so a closing quote here is never an apostrophe, even in en-us where both are ’.
 
-  A “quote pair” throughout this file is `{ open, close }` holding the
-  locale-specific glyphs — e.g. `{ open: "“", close: "”" }` for en-us outer
-  quotes, `{ open: "‚", close: "‘" }` for cs inner quotes.
+  A quote pair throughout this file is `{ open, close }` holding the locale's characters, e.g. `{ open: "„", close: "“" }` for cs outer quotes, `{ open: "‚", close: "‘" }` for cs inner quotes.
 */
 
 /**
-  Remove extra punctuation before a closing quote, double or single
+  Remove a comma, colon or semicolon between sentence punctuation and a closing quote, double or single
 
   Example
-  “Hey!,” she said → “Hey!” she said
-  ‘Hey!,’ she said → ‘Hey!’ she said
+  "Ahoj!," řekla → „Ahoj!“ řekla (cs)
 
-  Runs on the text as typed, before quotes are paired. A single mark right
-  after punctuation is a quote: an apostrophe or a prime follows a letter or
-  a digit, never punctuation.
+  Context
+  Runs at step [1] of fixQuotes, before quotes are identified, so it matches any quote mark. A single mark right after punctuation can only be a quote: an apostrophe or a prime follows a letter or a digit, never punctuation.
 
   Exceptions
-  (cs/sk) Byl to “Karel IV.”, ktery neco…
-  č., s., fol., str.,
+  A period after a roman numeral is part of the numeral, so the comma after it stays:
+  Byl to "Karel IV.," který ↓
+  Byl to „Karel IV.,“ který (cs)
+
+  Assumptions and Limitations
+  The period of any other abbreviation reads as sentence punctuation, so the comma after it goes: Viz "str.," řekl → Viz „str“. řekl (cs)
 
   @param {string} string: input text for identification
-  @returns {string} output with removed extra terminal punctuation
+  @returns {string} output with removed extra punctuation
 */
 export function removeExtraPunctuationBeforeQuotes(string) {
   // prettier-ignore
@@ -47,23 +46,28 @@ export function removeExtraPunctuationBeforeQuotes(string) {
 //
 
 /**
-  Remove extra punctuation after a closing quote, double or single
+  Remove extra punctuation after a closing quote, double or single, when sentence punctuation already precedes the quote
 
-  Example
-  “We will continue tomorrow.”. → “We will continue tomorrow.”
-  “She said ‘Hey!’, and left.” → “She said ‘Hey!’ and left.”
+  Examples
+  "Zítra pokračujeme.". → „Zítra pokračujeme.“ (cs)
+  "Řekla 'Ahoj!', a odešla." ↓
+  „Řekla ‚Ahoj!‘ a odešla.“ (cs)
+
+  Context
+  Runs at step [1] of fixQuotes with removeExtraPunctuationBeforeQuotes, which explains why a single mark here is a quote.
 
   Exceptions
-  (cs/sk) Byl to “Karel IV.”, ktery neco…
-  A fragment’s own ! or ? stays when the punctuation after it ends the outer
-  quote: “It can be a ‘quoted fragment!’.” is left as it is. A doubled period
-  is still removed there: “She said ‘Stop.’.” → “She said ‘Stop.’”
+  A period after a roman numeral is part of the numeral, so the punctuation after the quote stays:
+  Byl to "Karel IV.", který ↓
+  Byl to „Karel IV.“, který (cs)
 
-  Runs on the text as typed, before quotes are paired (see
-  removeExtraPunctuationBeforeQuotes).
+  A fragment's own ! or ? stays when the punctuation after it ends the outer quote, since the two belong to different sentences:
+  "To je 'fragment!'." → „To je ‚fragment!‘.“ (cs)
+  A doubled period still goes:
+  "Řekla 'Stop.'." → „Řekla ‚Stop‘.“ (cs)
 
   @param {string} string: input text for identification
-  @returns {string} output with removed extra terminal punctuation
+  @returns {string} output with removed extra punctuation
 */
 export function removeExtraPunctuationAfterQuotes(string) {
   const quoteMark = `${base.doubleQuoteAdepts}|${base.singleQuoteAdepts}`;
@@ -90,24 +94,21 @@ export function removeExtraPunctuationAfterQuotes(string) {
 //
 
 /**
-  Fix punctuation placement for single-word quoted content
+  Move a period, comma, semicolon or colon out of a quoted single word
 
-  Single word = no spaces inside quotes (includes contractions, hyphenated words, numbers)
+  A quoted word is not a sentence, so the punctuation after it belongs to the surrounding sentence. A single word has no space inside: a contraction, a hyphenated word and a number count. A single !, ? or … stays where it is, since it can belong to the word itself.
 
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, colons `:` outside the quoted word
-  - keep the position of `!`, `?`, and `…` as is (ambiguous context)
+  Examples
+  "slovo." → „slovo“. (cs)
+  "2020:" → „2020“: (cs)
+  "Wort." → «Wort». (de-ch)
+  "Wow!" → „Wow!“ (cs)
 
-  Examples:
-  “word.” → “word”.
-  “it’s,” → “it’s”,
-  “well-known;” → “well-known”;
-  “2020:” → “2020”:
-  “Wow!” → “Wow!” (unchanged—ambiguous)
+  Context
+  Runs at step [7] of fixQuotes for the inner pair and at step [10] for the outer pair.
 
-  Assumptions and Limitations
-  Apostrophes are still markers when this runs in fixQuotes (see
-  placeApostrophes), so a closing quote is never an apostrophe here.
+  Exceptions
+  A period after a roman numeral is part of the numeral: "IV." → „IV.“ (cs)
 
   @param {string} string: input text for identification
   @param {{open: string, close: string}} pair: quote pair to operate on
@@ -128,7 +129,7 @@ export function fixQuotedWordPunctuation(string, pair) {
       if (punct.length === 1 && /[.,;:]/.test(punct)) {
         return leftQuote + content + notRoman + rightQuote + punct;
       }
-      return match; // Return unchanged for everything else
+      return match;
     }
   );
 }
@@ -136,34 +137,35 @@ export function fixQuotedWordPunctuation(string, pair) {
 //
 
 /**
-  Fix punctuation placement for quoted sentence or fragment of words
+  Fix punctuation placement for a quoted sentence or a fragment of several words
 
-  Rules:
-  - move periods `.`, commas `,`, semicolons `;`, ellipses `…`exclamation `!` and question marks `?` inside the quoted part
-  - move colons `:` and semicolons `;` outside the quoted part
-  - the quoted part never runs over another opening quote of the same pair, so
-    the punctuation after one quote is not moved on account of an earlier one
+  Context
+  Runs at step [7] of fixQuotes for the inner pair, with outerClose, and at step [10] for the outer pair, without it. A quoted single word is left to fixQuotedWordPunctuation, which runs just before.
 
-  Nesting
-  When `outerClose` is given, the quoted part is treated as possibly nested
-  inside another quote pair (single quotes inside double quotes). Two extra
-  rules then apply:
-  - the move-inside rule does not fire when the outer closing quote follows,
-    since that case is handled by the rule below instead
-  - terminal punctuation moves back outside when the quoted fragment ends a
-    quoted sentence, e.g. `…fragment.’”` → `…fragment’.”`
+  Algorithm
+  [1] Move a period, comma, ellipsis, ! or ? after the closing quote inside it, as the quoted sentence ends with it:
+      Řekl "to je ono". A → Řekl „to je ono.“ A (cs)
+      The match never runs over another opening quote of the same pair. Otherwise it would start at an earlier quote and move the period after a quoted single word:
+      Řekl "ano" a "ne". → Řekl „ano“ a „ne“. (cs)
+      With outerClose, nothing moves when the outer closing quote follows: the punctuation ends the outer sentence and stays after the inner quote, see [3].
+  [2] Move a colon or a semicolon outside: it never ends the quoted part.
+      Řekl "to je ono:" a → Řekl „to je ono“: a (cs)
+  [3] With outerClose, move terminal punctuation out of an inner quote that ends the outer one: it ends the outer sentence, not the fragment.
+      "Řekl 'to je ono.'" → „Řekl ‚to je ono‘.“ (cs)
 
-  Omitting `outerClose` yields the plain, non-nested behaviour.
+  Assumptions and Limitations
+  [1] needs a last word of two or more characters with none of I, V, X, L, C, D, M, meant to skip a roman numeral. A capitalised last word with one of those letters keeps the punctuation outside:
+  Řekl "to je Mirek". A → Řekl „to je Mirek“. A (cs)
 
   @param {string} string: input text for identification
   @param {{open: string, close: string}} pair: quote pair to operate on
   @param {string} [outerClose]: closing quote of the enclosing pair, if any
   @returns {string} output with corrected punctuation placement
- */
+*/
 export function fixQuotedSentencePunctuation(string, pair, outerClose) {
   const isNested = typeof outerClose !== "undefined";
 
-  // move everything inside
+  // [1]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -185,7 +187,7 @@ export function fixQuotedSentencePunctuation(string, pair, outerClose) {
     (isNested ? `$7` : ``)
   );
 
-  // move colons and semicolons outside
+  // [2]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -196,7 +198,7 @@ export function fixQuotedSentencePunctuation(string, pair, outerClose) {
     `$2$1`
   );
 
-  // move terminal punctuation (.?!…) outside when quoted fragment is at the end of a quoted sentence
+  // [3]
   if (isNested) {
     // prettier-ignore
     string = string.replace(
@@ -216,21 +218,17 @@ export function fixQuotedSentencePunctuation(string, pair, outerClose) {
 //
 
 /**
-  Remove extra spaces around quotes and primes
+  Remove a space inside outer quotes and before a double prime
 
-  Example
-  “ English ” →
-  “English”
+  Examples
+  " Ahoj " → „Ahoj“ (cs)
+  12' 45 " → 12′ 45″
 
-  12′ 45 ″ →
-  12′ 45″
-
-  Assumptions and Limitations
-  The functions runs after all double quotes and double primes have been identified. 
-
+  Context
+  Runs at step [8] of fixQuotes, after the locale's outer quotes and the double primes are placed, so which way each mark faces is known.
 
   @param {string} string: input text for identification
-  @param {string} locale: locale option
+  @param {object} locale: locale option
   @returns {string} output with adjusted spacing around outer quotes and double primes
 */
 export function removeExtraSpacesAroundQuotes(string, locale) {
@@ -244,14 +242,15 @@ export function removeExtraSpacesAroundQuotes(string, locale) {
 //
 
 /**
-  Add a missing space before an opening outer quote
+  Add a missing space before an opening outer quote, after a letter or sentence punctuation
 
   Example
-  It’s a“nice” saying. →
-  It’s a “nice” saying. // also fix nbsp after “a”
+  Je to"pěkné" rčení. → Je to „pěkné“ rčení. (cs)
+
+  A space added after a one-letter word must be a nbsp, so the line cannot break after the word. addNbspAfterPreposition turns it into one: Je to a"pěkné" → Je to a „pěkné“ (cs), with a nbsp after a.
 
   @param {string} string: input text for identification
-  @param {string} locale: locale option
+  @param {object} locale: locale option
   @returns {string} output with added space before an opening outer quote
 */
 export function addSpaceBeforeOpeningOuterQuote(string, locale) {
@@ -272,14 +271,15 @@ export function addSpaceBeforeOpeningOuterQuote(string, locale) {
 //
 
 /**
-  Add a missing space after a closing outer quote
+  Add a missing space between a closing outer quote and a letter
 
   Example
-  It’s a “nice”saying. →
-  It’s a “nice” saying.
+  Je to "pěkné"rčení. → Je to „pěkné“ rčení. (cs)
+
+  Punctuation after the quote stays where it is: Je to "pěkné",rčení. → Je to „pěkné“,rčení. (cs)
 
   @param {string} string: input text for identification
-  @param {string} locale: locale option
+  @param {object} locale: locale option
   @returns {string} output with added space after a closing outer quote
 */
 export function addSpaceAfterClosingOuterQuote(string, locale) {
@@ -298,12 +298,8 @@ export function addSpaceAfterClosingOuterQuote(string, locale) {
 /**
   Remove a space before a given character
 
-  Example
-  12′ 45 ″ →
-  12′ 45″
-
   Assumptions and Limitations
-  Runs after all quotes and primes have been identified.
+  The character goes into the regex as it is, so it must not be a regex metacharacter.
 
   @param {string} string: input text for identification
   @param {string} character: the character a preceding space is removed from
@@ -325,9 +321,8 @@ export function removeExtraSpaceBefore(string, character) {
 /**
   Remove a space after a given character
 
-  Example
-  “ English” →
-  “English”
+  Assumptions and Limitations
+  The character goes into the regex as it is, so it must not be a regex metacharacter.
 
   @param {string} string: input text for identification
   @param {string} character: the character a following space is removed from
@@ -347,27 +342,37 @@ export function removeExtraSpaceAfter(string, character) {
 //
 
 /**
-  Fix direct speech introduction
+  Fix the direct speech intro: the mark between the speaker and the quoted speech
+
+  Direct speech is marked by quotes or by dashes, not both, so a dash beside quoted speech goes. The speech is introduced by the locale's directSpeechIntro: a colon in cs, sk, rue, de-de and de-ch, a comma in en-us.
 
   Example
-  She said - “Hello” - and left. →
-  She said: “Hello” and left. (cs/sk/de-de)
-  She said, “Hello” and left. (en-us)
+  Řekla - "Ahoj" - a odešla. ↓
+  Řekla: „Ahoj“ a odešla. (cs)
 
-  1. Consolidate the use of dashes (hyphen, en dash, em dash) and direct speech introduction
-  2. Fix extra spacing between direct speech intro and opening outer quotes
-  3. Remove trailing dashes after closing quotes
-  4. Remove dashes before opening outer quotes at the start of a paragraph
-     (any line, the "m" flag), not just at the start of the text
+  Context
+  Runs at step [9] of fixQuotes, after step [8] fixed the spaces around the outer quotes.
+
+  Algorithm
+  [1] A dash between a word and an opening quote becomes the intro, an intro typed before the dash included: Řekla -"Ahoj" → Řekla: „Ahoj“ (cs)
+  [2] An intro of any locale between a word and an opening quote becomes the locale's, followed by one space: Řekla,"Ahoj" → Řekla: „Ahoj“ (cs)
+  [3] A dash between a closing quote and a word goes: "Ahoj" - řekla. → „Ahoj“ řekla. (cs)
+  [4] A dash before an opening quote at the start of a line goes: - "Ahoj" řekla. → „Ahoj“ řekla. (cs)
+  [5] A dash before an opening quote after terminal punctuation goes: Odešla. - "Ahoj" → Odešla. „Ahoj“ (cs)
+
+  Assumptions and Limitations
+  Every comma or colon between a word and an opening quote reads as a direct speech intro, so [2] changes one that is not:
+  Jak řekl Novák, "to je ono" ↓
+  Jak řekl Novák: „to je ono“ (cs)
 
   @param {string} string: input text for identification
-  @param {string} locale: locale option
+  @param {object} locale: locale option
   @returns {string} output with fixed direct speech introduction
 */
 export function fixDirectSpeechIntro(string, locale) {
   const dashes = `${base.hyphen}${base.enDash}${base.emDash}`;
 
-  // 1. Consolidate the use of dashes (hyphen, en dash, em dash) and direct speech introduction
+  // [1]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -382,7 +387,7 @@ export function fixDirectSpeechIntro(string, locale) {
     `$1${locale.directSpeechIntro} $2`
   );
 
-  // 2. Fix extra spacing between direct speech intro and opening outer quotes
+  // [2]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -395,7 +400,7 @@ export function fixDirectSpeechIntro(string, locale) {
     `$1${locale.directSpeechIntro} $2`
   );
 
-  // 3. Remove trailing dashes after closing quotes
+  // [3]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -409,7 +414,7 @@ export function fixDirectSpeechIntro(string, locale) {
     `$1 $2`
   );
 
-  // 4. At the beginning of the paragraph, remove dashes before opening outer quotes
+  // [4]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -423,8 +428,7 @@ export function fixDirectSpeechIntro(string, locale) {
     `$1`
   );
 
-  // 5. Following the terminal punctuation, remove dashes before opening outer quotes
-  // . - “word” → . “word”
+  // [5]
   // prettier-ignore
   string = string.replace(
     new RegExp(

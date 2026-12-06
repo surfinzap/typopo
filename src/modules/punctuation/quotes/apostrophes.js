@@ -2,25 +2,24 @@ import { base } from "../../../const.js";
 import { m } from "../../../markers.js";
 import { looksClosing, looksOpening } from "./shapes.js";
 
-/*
-  Single marks that are not quotes: apostrophes.
+/**
+  Apostrophes: the single marks that are not quotes.
 
-  Before pairing (step [2] of fixQuotes), contractions and the modifier letter
-  apostrophe are identified, so pairing never sees them. After pairing
-  (step [5]), every single mark still left becomes an apostrophe.
+  Context
+  Before pairing, in step [2] of fixQuotes, the contractions and the modifier letter apostrophe are identified, so pairing never sees them. After pairing, in step [5], every single mark still left becomes an apostrophe. They stay markers (m.apos, m.mla) until placeLocaleInnerQuotes and placeApostrophes in ./placement.js.
 */
 
 /**
-  Identify ’n’ contractions as apostrophes
+  Identify ’n’ contractions as apostrophes. Both marks stand for letters left out of “and”, so neither is a quote. The spaces around ’n’ become non-breaking, so the phrase stays on one line.
 
-  Example
+  Examples
   rock 'n' roll → rock ’n’ roll
-  fish 'n' chips → fish ’n’ chips
-
+  rock'n'roll → rock ’n’ roll
 
   Exceptions
-  Press 'N' to continue (should be identified as single quotes)
-
+  Only the listed word pairs are identified. Any other 'n' is left to pairing:
+  Press 'N' to continue ↓
+  Press „N“ to continue (cs)
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -63,13 +62,16 @@ export function identifyContractedAnd(string) {
 //
 
 /**
-  Identify common contractions at the beginning of the word as apostrophes
+  Identify common contractions at the beginning of the word as apostrophes, for the words in contractedWords
 
-  Example
-  ’em, ’cause,… see list of words in the function
+  Examples
+  Find 'em all → Find ’em all
+  'Tis the season → ’Tis the season
 
-  The listed word has to end there: 'em all → ’em all, but 'Email stays
-  untouched, so it can still pair as a quote
+  Exceptions
+  The listed word has to end there. A longer word that starts with one is left to pairing:
+  'Email me' she said ↓
+  „Email me“ she said (cs)
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -93,26 +95,24 @@ export function identifyContractedBeginnings(string) {
 //
 
 /**
-  Identify common contractions at the ends of the word as apostrophes
+  Identify the dropped g of an -ing form as an apostrophe: nothin’, sittin’
 
-  Example
-  contraction of an -ing form, e.g. nottin’
+  A mark after a word ending in -in is either a dropped g or the closing quote of a text that ends in such a word ('he lives in Berlin'). Walking the single marks of a paragraph in order, it closes the quote only when a single quote is open before it and no closing mark follows before the next opening; otherwise it is an apostrophe. Which way a mark faces is read by looksOpening and looksClosing (./shapes.js).
 
-  A mark after a word ending in -in is either a dropped g (nothin’) or the
-  closing quote of a text that ends in such a word ('he lives in Berlin').
-  It closes the quote only when a single quote is open before it and no other
-  closing mark follows before the quote ends; otherwise it is an apostrophe:
-    He was nothin' but trouble            → nothin’ (no quote is open)
-    'Do it again' she said                → again' closes the quote
-    'We were sittin' and talkin' all day,' → sittin’, talkin’; day,' closes
+  Examples
+  He was nothin' but trouble → He was nothin’ but trouble
+  'Do it again' she said ↓
+  „Do it again“ she said (cs)
+  'Just sittin' here,' she said ↓
+  „Just sittin’ here,“ she said (cs)
 
-  Known limit: in 'Berlin' was nothin' to him, nothin' is the last closing
-  mark, so it closes the quote and Berlin’ becomes an apostrophe.
+  Context
+  Runs last of the contraction identifiers, so in-word marks (it's) are already apostrophes and do not count.
 
-  Implementation note
-  Each paragraph is scanned on its own. A mark's role is read from its
-  neighbours, see opening and closing in ./shapes.js. In-word marks
-  (It's) are neither.
+  Assumptions and Limitations
+  A quote that ends in -in loses its closing mark when another closing mark follows later on the line:
+  'Berlin' was nothin' to him ↓
+  „Berlin’ was nothin“ to him (cs)
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -123,6 +123,9 @@ export function identifyContractedEnds(string) {
 
 const singleQuoteMarks = base.singleQuoteAdepts.split("|");
 
+/*
+  Which way a single mark faces, and whether it is a closing mark after a word ending in -in, where a dropped g sits.
+*/
 function classifySingleMark(paragraph, index) {
   const before = paragraph[index - 1];
   const after = paragraph[index + 1];
@@ -169,21 +172,17 @@ function identifyContractedEndsInParagraph(paragraph) {
   Add the missing space before a single quote glued to the previous word
 
   Example
-  It’s a'nice' saying. → It’s a 'nice' saying.
+  It’s a'nice' saying. ↓
+  It’s a „nice“ saying. (cs)
 
-  A mark between two letters reads as an in-word apostrophe (don’t, O’Neill,
-  c’est), so the glued opening of a quote would be taken for one. It is read
-  as a quote only when all of these hold:
-  [1] it opens a single quoted word: the word after it ends in a single mark
-      that is not followed by a letter or a digit
-  [2] that word is not a contraction tail (t, s, d, m, ll, re, ve), so
-      can't' or it's' are never split
-  [3] no single quote is open before it on the line, so 'I met O'Neill' and
-      'I don't' keep their apostrophes
+  Context
+  Runs before identifyInWordContractions, which would take a mark between two letters for an in-word apostrophe (don’t, O’Neill, c’est). The mark is read as a glued opening quote only when all of these hold:
+  - the word after it ends in a single mark that is not followed by a letter or a digit, so it opens a one-word quote
+  - that word is not a contraction tail (t, s, d, m, ll, re, ve), so can't' and it's' are never split
+  - no single quote is open before it on the line, so 'I met O'Neill' and 'I don't' keep their apostrophes
 
-  Only a one-word quote is caught: reaching further would read
-  He's in the boys' room as a quote. A glued closing mark ('nice'saying) is
-  left alone: it looks exactly like don't, cat's or O'Neill.
+  Assumptions and Limitations
+  Only a one-word quote is caught: reaching further would read He's in the boys' room as a quote. A glued closing mark is left alone, since it looks exactly like don't or O'Neill: a 'nice'saying → a ’nice’saying
 
   @param {string} string: input text for identification
   @returns {string} output with the missing space added
@@ -214,8 +213,7 @@ export function addSpaceBeforeGluedSingleQuote(string) {
 const contractionTail = /^(?:t|s|d|m|ll|re|ve)$/iu;
 
 /*
-  Whether a single quote opened before `offset` on the line is still open,
-  judged by the marks' shapes (see classifySingleMark).
+  Whether a single quote opened before `offset` on the line is still open, judged by the marks' shapes (classifySingleMark).
 */
 function isSingleQuoteOpenAt(line, offset) {
   let open = false;
@@ -234,16 +232,14 @@ function isSingleQuoteOpenAt(line, offset) {
 //
 
 /**
-  Identify in-word contractions as apostrophes
+  Identify in-word contractions as apostrophes. A run of marks inside a word is one apostrophe typed twice.
 
   Examples
-  Don’t, I’m, O’Doole, 69’ers,…
+  don't, O'Doole, 69'ers → don’t, O’Doole, 69’ers
+  don''t → don’t
 
-  Implementation note
-  "ʼ" MLA (U+02BC) is a letter to \p{L}, so it is kept out of both neighbours. It may
-  still be the contraction mark (Paulʼs → Paul’s), but in a run such as
-  `wordʼʼ` one U+02BC must not pass for the letter beside the other: the run
-  is a double quote.
+  Exceptions
+  The modifier letter apostrophe (U+02BC) is a letter to \p{L}, so it is kept out of both neighbours: in wordʼʼ, one U+02BC must not pass for the letter beside the other, since the run is a double quote. A single U+02BC after a letter never gets here, identifyModifierApostrophe marked it.
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
@@ -266,28 +262,25 @@ export function identifyInWordContractions(string) {
 /**
   Identify contracted years
 
-  Example
-  in ’70s, the ’90s, Q1 ’23
+  Examples
+  in '70s → in ’70s
+  Q1 '23 → Q1 ’23
 
-  Assumptions and Limitations
+  Algorithm
   Only the two shapes that cannot be a quote are identified here:
-  [1] a decade, '90s, which takes precedence over any quote reading
-  [2] a year after a quarter or a similar code, Q1 '23, which would otherwise
-      read as a wrongly spaced prime (12 '45″)
-
-  Any other contracted year, INCHEBA '89, is left to pairing: if a mark later
-  on the line closes it, it is a quote ('90 bottles' → ‘90 bottles’); if not,
-  it is unpaired and degrades to an apostrophe (INCHEBA ’89).
-  See Single marks need evidence to close in ./pairing.js.
+  [1] A decade ('90s) at the start of a line or after a space or a parenthesis, which takes precedence over any quote reading
+  [2] A year after a quarter or a similar code (a capital letter and a digit). identifySinglePrimes would otherwise read it as a wrongly spaced prime: 12 '45″ → 12′45″
 
   Exceptions
-  12 '45″ // when there is a wrongly spaced feet
+  Any other contracted year is left to pairing (pairMarks in ./pairing.js). If a mark later on the line closes it, it is a quote; if not, it stays unpaired and becomes an apostrophe:
+  '90 bottles' sold → „90 bottles“ sold (cs)
+  INCHEBA '89 → INCHEBA ’89
 
   @param {string} string: input text for identification
   @returns {string} output with identified contractions as apostrophes
 */
 export function identifyContractedYears(string) {
-  // [1] decades
+  // [1]
   // prettier-ignore
   string = string.replace(
     new RegExp(
@@ -299,7 +292,7 @@ export function identifyContractedYears(string) {
       `${m.apos}$2`
   );
 
-  // [2] a year after a capital letter and a digit
+  // [2]
   // prettier-ignore
   return string.replace(
     new RegExp(
@@ -316,29 +309,18 @@ export function identifyContractedYears(string) {
 //
 
 /**
-  Identify the modifier letter apostrophe (U+02BC) as itself
+  Identify the modifier letter apostrophe (U+02BC) after a letter as itself. It is on no keyboard layout, so it is typed on purpose, almost only in transliteration, where it follows a letter: inside a word (kincʼa) or at its end (jesʼ, kedysʼ). Anywhere else, e.g. at the start of a word, it is far more likely a mistyped quote and is left to the other rules.
 
-  Example
-  ta de jesʼ take → ta de jesʼ take
+  Examples
   kincʼa → kincʼa
-  'ta de jesʼ take vidil' → ‚ta de jesʼ take vidil‘
+  'ta de jesʼ take vidil' ↓
+  „ta de jesʼ take vidil“ (cs)
 
-  Scope
-  U+02BC is on no keyboard layout, so it is typed on purpose almost only in
-  transliteration, where it follows a letter: inside a word (kincʼa) or at its
-  end (jesʼ, kedysʼ). Only those positions are identified. Anywhere else, e.g.
-  at the start of a word, it is far more likely a mistyped quote, and it is
-  left as a single quote adept for the rest of the algorithm.
+  Context
+  Runs right after identifyContractedAnd, which claims the mark in rock ’nʼ roll for an apostrophe, and before the other contraction identifiers, which would turn an in-word or word-final U+02BC into ’ (Paulʼs, nottinʼ). Marked here, it never reaches pairing, so a word-final one cannot close a quote early (pairMarks in ./pairing.js).
 
-  \p{L} matches U+02BC itself (category Lm), so the preceding letter excludes
-  it explicitly.
-
-  Ordering
-  Runs right after identifyContractedAnd, which claims the mark in rock ’nʼ roll
-  for an apostrophe, and before the other contraction identifiers, which would
-  otherwise turn an in-word or word-final U+02BC into ’ (Paulʼs, nottinʼ).
-
-  Runs of two or more are left alone: base.doubleQuoteAdepts treats a run of adepts as a double quote, which is the sloppy-input case that rule exists for, so wordʼʼ stays a double quote candidate.
+  Exceptions
+  A run of two or more is left alone: base.doubleQuoteAdepts reads a run of single marks as a sloppy double quote, wordʼʼ → word“ (cs). \p{L} matches U+02BC itself (category Lm), so the run is excluded on both sides explicitly.
 
   @param {string} string: input text for identification
   @returns {string} output with a modifier letter apostrophe after a letter identified
@@ -350,19 +332,17 @@ export function identifyModifierApostrophe(string) {
 //
 
 /**
-  Identify residual apostrophes
+  Identify residual apostrophes: every single mark still left becomes one
 
-  Finds remaining single quote adepts and changes them to apostrophes.
+  Examples
+  Hers' → Hers’
+  He said 'word and left → He said ’word and left
 
-  A single mark that pairing left unpaired ends up here, whichever way it
-  faces: an unpaired opening (’word) and an unpaired closing (word’) both
-  become an apostrophe, so they need not be told apart.
-
-  Limitation
-  This function runs as last in the row identification function as it catches what’s left.
+  Context
+  Step [5] of fixQuotes, after pairing and the unpaired double quote rules. A single mark that pairing left unpaired ends up here whichever way it faces, so an unpaired opening and an unpaired closing need not be told apart.
 
   @param {string} string: input text for identification
-  @returns {string} output with identified single quote pairs
+  @returns {string} output with identified apostrophes
 */
 export function identifyResidualApostrophes(string) {
   // prettier-ignore

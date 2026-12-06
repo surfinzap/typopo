@@ -1,21 +1,23 @@
 import { base } from "../../../const.js";
 import { m } from "../../../markers.js";
 
-/*
-  Markers to the locale's characters (step [6] of fixQuotes).
+/**
+  Turn the quote, prime and apostrophe markers into the locale's characters: step [6] and step [11] of fixQuotes.
+
+  Context
+  By step [6] of fixQuotes every quote mark, prime and apostrophe is a marker. Outer and inner stand for the nesting depth pairQuoteTokens assigned, not for the mark that was typed, so a lone single pair takes the outer quotes: Řekl 'ahoj' svět → Řekl „ahoj“ svět (cs)
+
+  Example
+  "Řekl 'ahoj' 12" kabel" ↓
+  „Řekl ‚ahoj‘ 12″ kabel“ (cs)
 */
 
 /**
-  Replace all identified punctuation with appropriate punctuation in given language
+  Replace each marker pattern with its character
 
-  Context
-  The quote modules first identify quote and prime adepts and replace them
-  temporarily with processing markers. This applies the swap from those
-  markers to the desired characters, in order.
-
-  @param {string} string: input text for identification
-  @param {Array<{pattern: string, replacement: string}>} replacements: marker pattern → output character, applied in order
-  @returns {string} an output with locale-specific quotes and primes
+  @param {string} string: text holding markers
+  @param {Array<{pattern: string, replacement: string}>} replacements: a regex pattern of markers → the character it becomes, applied in order
+  @returns {string} the text with those markers replaced
 */
 export function placeLocaleQuotes(string, replacements) {
   return replacements.reduce(
@@ -27,16 +29,14 @@ export function placeLocaleQuotes(string, replacements) {
 //
 
 /**
-  Replace all identified punctuation with appropriate punctuation in given language
+  Place the outer quotes and double primes
 
   Context
-  The double quote and double prime adepts were replaced with markers earlier, as “${m.doublePrime}”. 
-  This is the function in the sequence to swap temporary labels to desired quotes.
+  An unpaired double mark, left by identifyUnpairedOpeningDoubleQuote or identifyUnpairedClosingDoubleQuote, takes the outer quote of the way it faces: Řekl "ahoj → Řekl „ahoj (cs)
 
-
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} an output with locale-specific outer quotes and double primes
+  @param {string} string: text holding markers
+  @param {object} locale: locale option, for its outer quotes
+  @returns {string} output with outer quotes and double primes
 */
 export function placeLocaleOuterQuotes(string, locale) {
   return placeLocaleQuotes(string, [
@@ -49,16 +49,16 @@ export function placeLocaleOuterQuotes(string, locale) {
 //
 
 /**
-  Replace all identified punctuation with appropriate punctuation in given language
+  Place the inner quotes, single primes and the modifier letter apostrophe
 
   Context
-  The single quote, single prime and apostrophe adepts were replaced with markers earlier, as “${m.singlePrime}”. 
-  This is the function in the sequence to swap temporary labels to desired quotes.
-  
+  There is no unpaired inner quote: identifyResidualApostrophes made every leftover single mark an apostrophe, and placeApostrophes places those.
 
-  @param {string} string: input text for identification
-  @param {string} locale: locale option
-  @returns {string} an output with locale-specific inner quotes and single primes
+  The modifier letter apostrophe (ʼ, U+02BC) was typed as such and comes back unchanged: kedysʼ 'to' svet → kedysʼ „to“ svet (cs). It is not ’, so unlike the apostrophe it cannot be taken for a closing quote, and it is placed here.
+
+  @param {string} string: text holding markers
+  @param {object} locale: locale option, for its inner quotes
+  @returns {string} output with inner quotes, single primes and modifier letter apostrophes
 */
 export function placeLocaleInnerQuotes(string, locale) {
   return placeLocaleQuotes(string, [
@@ -72,17 +72,15 @@ export function placeLocaleInnerQuotes(string, locale) {
 //
 
 /**
-  Replace apostrophe markers with the apostrophe
+  Place the apostrophes
 
   Context
-  Runs last in fixQuotes, after the rules that work on the locale's quote
-  characters (steps [7] to [10]). In en-us the apostrophe and the closing
-  inner quote are the same glyph (’), and those rules would take an
-  apostrophe for the end of a quote:
-  “She read ‘Hamlet’ at the Joneses’. Then…” would become “…Joneses.’ Then…”
+  Step [11] of fixQuotes, after steps [7] to [10], which work on the locale's quote characters. In en-us the apostrophe and the closing inner quote are the same glyph (’). Placed any earlier, an apostrophe would read as the end of a quote, and fixQuotedSentencePunctuation would move the period in front of it (en-us):
+  "She read 'Hamlet' at the Joneses'. Then…" ↓
+  “She read ‘Hamlet’ at the Joneses’. Then…”, not “…Joneses.’ Then…”
 
-  @param {string} string: input text for identification
-  @returns {string} an output with apostrophes
+  @param {string} string: text holding apostrophe markers
+  @returns {string} output with apostrophes
 */
 export function placeApostrophes(string) {
   return placeLocaleQuotes(string, [{ pattern: m.apos, replacement: base.apostrophe }]);

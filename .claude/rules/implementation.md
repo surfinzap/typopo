@@ -97,6 +97,10 @@ where the second group is complex enough to span several lines.
   reflow the layout, so the comment keeps it.
 - A short single-group regex does not need this.
 
+## Comments
+
+How to write comments and JSDoc: `comments.md`.
+
 ## Markers
 
 The marker allocation lives in the header of `src/markers.js`; read it there.
