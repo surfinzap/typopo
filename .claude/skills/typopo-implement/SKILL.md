@@ -35,7 +35,8 @@ before that, even when one option looks obvious.
 ## 3. Implement
 
 The chosen option only, then the tests (unit and pipeline cases) and the
-CHANGELOG line, per `implementation.md`. Mind the invisible characters in
+CHANGELOG line, per `implementation.md`, then decide whether `README.md`
+changes too (*When the README changes*). Mind the invisible characters in
 test files.
 
 ## 4. Verify
@@ -50,6 +51,7 @@ Once, at the end:
 - files changed
 - the table of inputs, old output and new output (cs or de-ch)
 - which checks passed, with the test counts, and any snapshot difference
+- whether `README.md` changed, or why it did not need to
 - which agent instruction files you checked or updated (`structure.md` map)
 - the suggested commit message: one imperative line, the first sentence of
   the CHANGELOG line

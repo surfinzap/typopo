@@ -8,7 +8,6 @@ TBD
 - remove test\tools from the production code
 - revisit jsdocs for new files
 - skills/rules 
-- readme.md update? 
 
 ### ✨ New features
 - Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.

@@ -47,6 +47,7 @@ gets input it does not expect.
 | `dist/` | build output, **committed**. Never edit; change `src/` and rebuild. The pre-commit hook rebuilds and stages it |
 | `index.d.ts` | public types, hand-written |
 | `CHANGELOG.md` | one line per fix or feature, under the current version |
+| `README.md` | public summary: features, locales, install, API. When it changes: `implementation.md` (*When the README changes*) |
 | `temp/` | gitignored scratch: investigation notes, task files, one-off scripts |
 
 ## Agent instructions

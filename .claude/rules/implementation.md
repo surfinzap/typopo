@@ -18,10 +18,35 @@
 6. **CHANGELOG:** a line in the current version under 🐛 Fixes, ✨ New features
    or 🔨 Maintenance. Show the input, the old output and the new output with a
    cs or de-ch example, as the existing lines do.
-7. **Verify** per `verification.md`. That includes checking the agent
+7. **README:** check whether the change makes `README.md` untrue or
+   incomplete. See *When the README changes* below. Most fixes do not touch it.
+8. **Verify** per `verification.md`. That includes checking the agent
    instructions that `structure.md` maps to the files you changed.
-8. **Suggest a commit message** at the end: one imperative line, the first
+9. **Suggest a commit message** at the end: one imperative line, the first
    sentence of the CHANGELOG line, e.g. `Fix a quoted number with a sign`.
+
+## When the README changes
+
+`README.md` is the public summary: the *Features* list, the locale lists, the
+install snippets and the *API* section (options, types). A bug fix almost
+never changes it. Update it when the change:
+
+- **adds or removes a user-visible capability.** A new kind of fix belongs in
+  *Features* under its group (punctuation, whitespace, words, symbols), in the
+  style of the neighbouring lines. A fix that only widens a case an existing
+  line already covers does not.
+- **adds a locale.** The lists are in `structure.md` (*Registering new code*).
+- **changes the public API.** A new or removed option or export means
+  `fixTypos()`, the configuration block, the TypeScript example in the README
+  and `index.d.ts` must agree. A type fixed in `index.d.ts` (e.g. the
+  `TypopoLocale` union) means the README comment that lists it is checked
+  too.
+- **changes the install or usage:** build formats, entry points, the package
+  name.
+
+Check the CHANGELOG line you just wrote: if it adds a feature or touches
+types, options or locales, the README probably changes with it. Verify the
+README claim against the source, not against the CHANGELOG.
 
 ## Writing tests
 
