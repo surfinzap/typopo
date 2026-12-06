@@ -74,14 +74,14 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@huggingface/prettier-plugin-vertical-align": "^0.2.4",
-		"@trivago/prettier-plugin-sort-imports": "^6.0.2",
+		"@trivago/prettier-plugin-sort-imports": "^6.0.3",
 		"cross-env": "^10.1.0",
-		"eslint": "^10.4.0",
+		"eslint": "^10.16.0",
 		"husky": "^9.1.7",
 		"jsdom": "^29.1.1",
-		"lint-staged": "^17.0.5",
-		"prettier": "^3.8.3",
-		"vite": "^8.0.14",
-		"vitest": "^4.1.7"
+		"lint-staged": "^17.6.3",
+		"prettier": "^3.10.2",
+		"vite": "^8.4.1",
+		"vitest": "^4.1.12"
 	}
 }
