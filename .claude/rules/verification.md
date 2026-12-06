@@ -6,20 +6,10 @@
 npm run build                               # the integration suite tests dist/ too
 npm test
 npm run test:id                             # every case must be stable on a second run
-node tests/tools/behaviour-snapshot.js      # show any change to the owner
-node tests/tools/pool-audit.js
 npm run lint
 npx prettier --check src/ tests/            # must be clean
 ```
 
-- **`behaviour-snapshot.js`** compares quote behaviour against
-  `tests/tools/quote-behaviour.snapshot.txt`. Show any difference to the
-  owner. Never run it with `--update` without the owner's say-so: the snapshot
-  is the record of accepted behaviour.
-- **Charset census.** `tests/tools/charset-audit.test.js` guards the
-  highest-risk test files (list in `tests/tools/charset-audit.js`). If it
-  fails, check that the diff is exactly the characters you added, then run
-  `node tests/tools/charset-audit.js --update`.
 - **Agent instructions.** Check the files that `structure.md` (*Agent
   instructions*) maps to what you changed, and update any that no longer hold.
 

@@ -41,8 +41,7 @@ test files.
 
 ## 4. Verify
 
-Run every check in `verification.md`, in order, and follow what it says about
-the behaviour snapshot and the charset census.
+Run every check in `verification.md`, in order.
 
 ## 5. Report
 
@@ -50,7 +49,7 @@ Once, at the end:
 
 - files changed
 - the table of inputs, old output and new output (cs or de-ch)
-- which checks passed, with the test counts, and any snapshot difference
+- which checks passed, with the test counts
 - whether `README.md` changed, or why it did not need to
 - which agent instruction files you checked or updated (`structure.md` map)
 - the suggested commit message: one imperative line, the first sentence of

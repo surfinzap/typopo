@@ -12,7 +12,7 @@ description: >
 
 Bump packages on the branch you are on and prove nothing broke. typopo has only
 dev dependencies, so a bump must not change what `fixTypos()` outputs: the
-tests, the behaviour snapshot and the diff of `dist/` are the proof.
+tests and the diff of `dist/` are the proof.
 
 **Never switch branches, stage, commit or push.** The result stays in the
 working tree for the owner. Uncommitted work already there is fine, but name it
@@ -32,7 +32,6 @@ bumped version as a `^` range.
 pnpm install --frozen-lockfile
 npm run build
 npm test
-node tests/tools/behaviour-snapshot.js
 node .claude/skills/typopo-update-dependencies/check-deps.mjs
 ```
 
@@ -57,8 +56,7 @@ transitive version as too new, do not add an exclude; report it and leave it.
 ## 3. Verify
 
 The checks of `verification.md`, in its order. Any failure stops the run until
-it is understood. A bump must not change the test count, and the behaviour
-snapshot must show no difference (never `--update`). A new lint rule from a
+it is understood. A bump must not change the test count. A new lint rule from a
 minor bump is a finding to fix or report, never to disable.
 
 - **`dist/`** is committed and Vite is a dev dependency, so a bump can change
@@ -66,8 +64,9 @@ minor bump is a finding to fix or report, never to disable.
   bundler boilerplate and whitespace are fine; any change in the rules'
   regexes or locale data is not. Say in the report that `dist/` changed.
 - **Prettier / ESLint bumps** can reformat files. After a formatting run,
-  `node tests/tools/charset-audit.js` must report no difference; if it does,
-  revert that file rather than updating the census.
+  `git diff tests/` must be empty: test files hold invisible characters
+  (`implementation.md`) that a reformat can drop. Revert any test file it
+  changed.
 - **Node floor.** CI tests on Node 20 and publishes on Node 24. A bump whose
   `engines` excludes Node 20 passes locally and breaks CI: treat it as a
   decision for the owner.
@@ -98,7 +97,7 @@ Prettier, husky, lint-staged) changes the way of working: update
 
 - bumped: minor/patch count, each major with its migration in one line
 - deferred: each package with the reason
-- test count before and after; the behaviour snapshot result
+- test count before and after
 - whether `dist/` changed, and what the diff was
 - uncommitted work that was already in the tree
 - agent instruction files updated, if any

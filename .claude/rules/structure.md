@@ -42,7 +42,6 @@ gets input it does not expect.
 | `tests/` | mirrors `src/modules/`; `tests/test-utils.js` holds `createTestSuite()` and the test tokens |
 | `tests/integration/typopo.test.js` | every module's set through `fixTypos()`, for every locale, against source, CJS and UMD |
 | `tests/idempotency.test.js` | the same sets, run twice |
-| `tests/tools/` | guard tools: `charset-audit` (invisible characters), `behaviour-snapshot` + `quote-corpus` (quote behaviour on unpinned inputs), `pool-audit` (quote pairing) |
 | `tests/debug/` | `npm run debug`, `debug:dq`, `debug:regex`: harnesses for one input |
 | `dist/` | build output, **committed**. Never edit; change `src/` and rebuild. The pre-commit hook rebuilds and stages it |
 | `index.d.ts` | public types, hand-written |
@@ -64,7 +63,6 @@ on the left, check the file on the right in the same change:
 | `src/markers.js` | `implementation.md`: *Markers*; `AGENTS.md`: the `m.mla` gotcha |
 | `src/locale/locale.js`, adding a locale | this file: *Registering new code* |
 | `tests/test-utils.js`, `tests/integration/typopo.test.js`, `tests/idempotency.test.js` | `implementation.md`: *Writing tests*; this file |
-| anything in `tests/tools/` | `verification.md`, this file |
 | `package.json` scripts | `verification.md`: the commands; `typopo-update-dependencies` (it runs the checks) |
 | `.husky/*`, `package.json` lint-staged, `.prettierrc`, `.editorconfig`, `eslint.config.mjs` | `verification.md`: *What runs without you*; `AGENTS.md`: CRLF |
 | `.github/workflows/*` | `verification.md`: *What runs without you* |

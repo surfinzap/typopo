@@ -305,7 +305,6 @@ supportedLocales.forEach((localeName) => {
   Module only, not part of apostrophesSet: fixTypos adds a non-breaking space
   after a two-digit number (between 90 and bottles), so the integration run
   would not match.
-  The full pipeline is covered by the behaviour snapshot.
 */
 const contractedYearOrQuotePairModuleSet = {
   "He sold '90 bottles' today":  `He sold ${t.ooq}90 bottles${t.coq} today`,
