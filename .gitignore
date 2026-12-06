@@ -58,8 +58,7 @@ test-result.txt
 sanitized-test-result.txt
 
 # AI assistants
-.claude/
-CLAUDE.md
+.claude/settings.local.json
 
 # temp files
 temp/

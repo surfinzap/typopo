@@ -1,13 +1,12 @@
 # Changelog for Typopo
 
 
-## 3.2.x // 2026 
+## 3.2.0 // 2026 
 
 TBD 
 - write docs 
 - remove test\tools from the production code
 - revisit jsdocs for new files
-- architecture review? 
 - skills/rules 
 - readme.md update? 
 
