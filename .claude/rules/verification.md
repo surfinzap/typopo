@@ -9,7 +9,7 @@ npm run test:id                             # every case must be stable on a sec
 node tests/tools/behaviour-snapshot.js      # show any change to the owner
 node tests/tools/pool-audit.js
 npm run lint
-npx prettier --check src/ tests/            # only src/locale/cs.js warns (accepted)
+npx prettier --check src/ tests/            # must be clean
 ```
 
 - **`behaviour-snapshot.js`** compares quote behaviour against
