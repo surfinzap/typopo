@@ -189,12 +189,13 @@ function identifyContractedEndsInParagraph(paragraph) {
   @returns {string} output with the missing space added
 */
 export function addSpaceBeforeGluedSingleQuote(string) {
+  // prettier-ignore
   const gluedQuotedWord = new RegExp(
     `(?<=\\p{L})` +
-      `(${base.singleQuoteAdepts})` +
-      `(\\p{L}+)` +
-      `(${base.singleQuoteAdepts})` +
-      `(?![\\d\\p{L}])`,
+    `(${base.singleQuoteAdepts})` +
+    `(\\p{L}+)` +
+    `(${base.singleQuoteAdepts})` +
+    `(?![\\d\\p{L}])`,
     "gu"
   );
 

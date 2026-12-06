@@ -55,6 +55,23 @@ like ASCII on screen.
 - Python edit scripts: files are CRLF, and a `\n` meant to stay literal in the
   file comes out as a real line break. Check the result.
 
+## Writing regexes
+
+Build a regex with two or more groups, or with large groups, as
+`new RegExp()` over template literals (backticks), not as a `/…/` literal.
+Reference: `fixDashesBetweenWords()` in `src/modules/punctuation/dash.js`,
+where the second group is complex enough to span several lines.
+
+- One group per line, concatenated with `+`. A complex group may span
+  several lines, with its alternatives (`|`) and inner parts indented.
+- Flags go in the second argument (`"gu"`), and `\\` is doubled in a
+  template literal.
+- Shared pieces come from `base` (`src/const.js`) and markers from `m`
+  (`src/markers.js`), interpolated as `${base.spaces}`.
+- Put `// prettier-ignore` on the line before the statement. Prettier would
+  reflow the layout, so the comment keeps it.
+- A short single-group regex does not need this.
+
 ## Markers
 
 The marker allocation lives in the header of `src/markers.js`; read it there.

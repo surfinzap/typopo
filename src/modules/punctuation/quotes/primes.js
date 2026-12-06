@@ -135,8 +135,18 @@ export function identifyDoublePrimes(string) {
 const primeMark = "['‘’‛′]";
 
 export function identifySinglePrimes(string) {
+  // prettier-ignore
   return string.replace(
-    new RegExp(`(\\d)(?:( )(?!${primeMark}[\\p{L}${base.openingBrackets}])|())${primeMark}`, "gu"),
+    new RegExp(
+      `(\\d)` +
+      `(?:` +
+        `( )(?!${primeMark}[\\p{L}${base.openingBrackets}])` +
+        `|` +
+        `()` +
+      `)` +
+      `${primeMark}`,
+      "gu"
+    ),
     `$1$2${m.singlePrime}`
   );
 }

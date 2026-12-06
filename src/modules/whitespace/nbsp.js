@@ -98,7 +98,12 @@ export function addNbspAfterPreposition(string, locale) {
 export function addNbspAfterAmpersand(string) {
   // prettier-ignore
   return string.replace(
-    new RegExp(`([${base.spaces}])(${base.ampersand})([${base.spaces}])`, "g"),
+    new RegExp(
+      `([${base.spaces}])` +
+      `(${base.ampersand})` +
+      `([${base.spaces}])`,
+      "g"
+    ),
     ` $2${base.nbsp}`
   );
 }
@@ -369,7 +374,11 @@ export function addNbspAfterSymbol(string, symbol, space) {
 
   // prettier-ignore
   return string.replace(
-    new RegExp(`(${symbol})([^${base.spaces}${symbol}])`, "g"),
+    new RegExp(
+      `(${symbol})` +
+      `([^${base.spaces}${symbol}])`,
+      "g"
+    ),
     `$1${space}$2`
   );
 }
@@ -388,7 +397,11 @@ export function replaceSpacesWithNbspAfterSymbol(string, symbol, space) {
 
   // prettier-ignore
   return string.replace(
-    new RegExp(`(${symbol})([${base.spaces}]+)`, "g"),
+    new RegExp(
+      `(${symbol})` +
+      `([${base.spaces}]+)`,
+      "g"
+    ),
     `$1${space}`
   );
 }

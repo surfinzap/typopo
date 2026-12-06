@@ -4,7 +4,12 @@ function fixExponent(string, originalExponent, fixedExponent) {
   let metrePrefixes = "m|dam|hm|km|Mm|Gm|Tm|Pm|Em|Zm|Ym|m|dm|cm|mm|µm|nm|pm|fm|am|zm|ym";
   // prettier-ignore
   return string.replace(
-    new RegExp(`([${base.spaces}${base.slash}])(${metrePrefixes})(${originalExponent})`, "g"),
+    new RegExp(
+      `([${base.spaces}${base.slash}])` +
+      `(${metrePrefixes})` +
+      `(${originalExponent})`,
+      "g"
+    ),
     `$1$2${fixedExponent}`
   );
 }
