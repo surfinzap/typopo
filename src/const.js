@@ -14,7 +14,7 @@
   quick search at https://www.toptal.com/designers/htmlarrows/punctuation/
 */
 const singleQuoteAdepts = "‚|'|‘|’|ʼ|‛|´|`|′|‹|›";
-const apostrophe = "’"; // (8217) is Unicode recommendation for apostrophe https://www.unicode.org/charts/nameslist/n_2000.html
+const apostrophe = "’"; // (8217) is Unicode recommendation for apostrophe https://unicode-explorer.com/c/2019
 const modifierLetterApostrophe = "ʼ"; // (700) U+02BC
 const singlePrime = "′";
 const backtick = "`";
