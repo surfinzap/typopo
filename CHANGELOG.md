@@ -1,10 +1,7 @@
 # Changelog for Typopo
 
 
-## 3.2.0 // 2026 
-
-TBD Changelog
-tbd: cs, "Řekl 'ahoj' v '89, měřil 6' 2"." gives „Řekl ‚ahoj‘ v ’89, měřil 6′ 2.“"
+## 3.2.0 // 2026-12
 
 ### ✨ New features
 - Add the missing space before a single-quoted word glued to the previous word, e.g. `It’s a'nice' saying.` → `It’s a „nice“ saying.` (cs). Before, both marks were taken for apostrophes: `It’s a’nice’ saying.` Apostrophes such as `don’t`, `O’Neill` or `c’est` are kept. A closing quote glued to the next word (`'nice'saying`) is still left as it is, as it cannot be told apart from an apostrophe.
@@ -30,6 +27,7 @@ tbd: cs, "Řekl 'ahoj' v '89, měřil 6' 2"." gives „Řekl ‚ahoj‘ v ’89,
 - Fix a space added inside a word with a bracketed part, e.g. `Bylo to (ne)bezpečí.` → `Bylo to (ne) bezpečí.` Now the word stays as it is, also `[ne]úspěch`, and in quotes the punctuation stays outside: `Bylo to "(ne)bezpečí".` → `Bylo to „(ne)bezpečí“.` (cs), before `„(ne) bezpečí.“`. A space is still added after a bracket with more than one word, e.g. `Sie (die Firma)ist gross.` → `Sie (die Firma) ist gross.` (de-ch). The one-word typo looks the same and is no longer fixed: `(in)the` stays.
 - Fix a quote glued to the word before it by a hyphen or a comma: it depended on what was inside, e.g. `Řekl-'89' včera` → `Řekl: „89“ včera`, but `Řekl-'ahoj 2020' včera` → `Řekl-’ahoj 2020′ včera`, and the other way round after a comma. Now both come out as quotes: `Řekl: „ahoj 2020“ včera`, `Řekl: „89“ včera` (cs).
 - Fix inches in a quote that starts on a later line or after a dash and starts with a bracket or an ellipsis, e.g. `Pak –"(Je to) monitor 27".` → `Pak –"(Je to) monitor 27″.`, with a straight quote left. Now it is `Pak: „(Je to) monitor 27.“` (cs), as after a space.
+- Fix inches before the punctuation at the end of a quote, e.g. `"Řekl 'ahoj' v '89, měřil 6' 2"."` → `„Řekl ‚ahoj‘ v ’89, měřil 6′ 2.“"`: the inch mark was taken for the closing quote, and the real one was left straight. Now it is `„Řekl ‚ahoj‘ v ’89, měřil 6′ 2″.“` (cs), and the same before `!`, `?` and `…`. A quote that ends with a number and has no other closing mark is left as before: `"Je to monitor 27".` → `„Je to monitor 27.“`.
 - Fix feet after a number in a quote typed with two commas, e.g. `Je to ,,12'" dnes.` → `Je to „12’“ dnes.`: the feet mark became an apostrophe. Now it is `Je to „12′“ dnes.` (cs).
 - Fix a single-quoted word closed with two marks, e.g. `Je to '2020'' dnes.` → `Je to ’2020’’ dnes.` Now one mark closes the quote and the other stays an apostrophe: `Je to „2020“’ dnes.` (cs).
 - Fix punctuation moved in front of an apostrophe in en-us, where the apostrophe and the closing single quote are the same character (’): after a single-quoted part, a period or comma after a word ending in an apostrophe was taken as the end of a quote, e.g. `"She read 'Hamlet' at the Joneses'. Then she left."` → `“She read ‘Hamlet’ at the Joneses.’ Then she left.”` Now it is `“She read ‘Hamlet’ at the Joneses’. Then she left.”` (en-us). Other languages were not affected: `„She read ‚Hamlet‘ at the Joneses’. Then she left.“` (cs).

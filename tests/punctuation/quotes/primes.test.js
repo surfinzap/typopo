@@ -30,6 +30,10 @@ const identifyDoublePrimesUnitSet = {
   // identify swapped inches with terminal punctuation
   '"He was 12".': '"He was 12."',
 
+  // a closing mark after the punctuation: the mark after the number is inches
+  '"Měřil 6′ 2"."':        '"Měřil 6′ 2″."',
+  '"Měřil 2"!" a odešel.': '"Měřil 2″!" a odešel.',
+
   // false positive, punctuation is not swapped across another quote
   '"2", not "3".': '"2″, not "3″.',
 
@@ -89,6 +93,11 @@ const identifyDoublePrimesModuleSet = {
   '"He was 12".':   `${t.ooq}He was 12.${t.coq}`,
   'He was 12".':    "He was 12″.", // failing on singleQuotes
   '("He was 12".)': `(${t.ooq}He was 12.${t.coq})`,
+
+  // a closing mark after the punctuation: the mark after the number is inches
+  [`"Řekl 'ahoj' v '89, měřil 6' 2"."`]: `${t.ooq}Řekl ${t.oiq}ahoj${t.ciq} v ${t.apos}89, měřil 6′ 2″.${t.coq}`,
+  '"Měřil 2"!" a odešel.':               `${t.ooq}Měřil 2″!${t.coq} a odešel.`,
+  [`"Řekl, měřil 6' 2"…"`]:              `${t.ooq}Řekl, měřil 6′ 2″…${t.coq}`,
 
   // an opening mark at the start of a later line, or after a dash
   'Intro\n"(Je to) monitor 27".': `Intro\n${t.ooq}(Je to) monitor 27.${t.coq}`,

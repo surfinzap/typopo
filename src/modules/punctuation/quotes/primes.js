@@ -33,6 +33,8 @@ import { openingAfter, openingBefore } from "./shapes.js";
       Je to „velký“ monitor 27″. (cs)
       The quoted text must hold a space: a quoted word keeps its punctuation outside, where fixQuotedWordPunctuation puts it:
       Je to "2020"! → Je to „2020“! (cs)
+      A double mark right after the punctuation closes the quote, so the mark after the number is inches:
+      "Měřil 6' 2"." → „Měřil 6′ 2″.“ (cs)
   [2] Take a double mark after a number for inches, unless a letter follows it: 12′ 45" → 12′ 45″
       A mark with a space before it and an opening bracket after it opens a quote, since inches stay with the number before them:
       Strana 5 "(viz níže)" ↓
@@ -57,7 +59,8 @@ export function identifyDoublePrimes(string) {
       `(${openingAfter}(?:(?!${base.doubleQuoteAdepts}).)*?[${base.spaces}](?:(?!${base.doubleQuoteAdepts}).)*?)` +
       `(\\d+)` +
       `(${base.doubleQuoteAdepts})` +
-      `([${base.terminalPunctuation}${base.ellipsis}])`,
+      `([${base.terminalPunctuation}${base.ellipsis}])` +
+      `(?!${base.doubleQuoteAdepts})`,
       "gu"
     ),
       `$1` +

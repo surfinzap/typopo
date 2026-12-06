@@ -693,7 +693,7 @@ function pt(t, n) {
 }
 // src/modules/punctuation/quotes/primes.js
 function mt(t) {
-	return t = t.replace(RegExp(`(${Pe(e.doubleQuoteAdepts)})(${e.doubleQuoteAdepts})(${Fe}(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])`, "gu"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})(?:([${e.spaces}])(?!(?:${e.doubleQuoteAdepts})[${e.openingBrackets}])|())(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2\$3${o.doublePrime}$5`), t;
+	return t = t.replace(RegExp(`(${Pe(e.doubleQuoteAdepts)})(${e.doubleQuoteAdepts})(${Fe}(?:(?!${e.doubleQuoteAdepts}).)*?[${e.spaces}](?:(?!${e.doubleQuoteAdepts}).)*?)(\\d+)(${e.doubleQuoteAdepts})([${e.terminalPunctuation}${e.ellipsis}])(?!${e.doubleQuoteAdepts})`, "gu"), "$1$2$3$4$6$5"), t = t.replace(RegExp(`(\\b\\d{1,3})(?:([${e.spaces}])(?!(?:${e.doubleQuoteAdepts})[${e.openingBrackets}])|())(${e.doubleQuoteAdepts})([^\\p{L}]|\\B)`, "gu"), `\$1\$2\$3${o.doublePrime}$5`), t;
 }
 var V = "['‘’‛′]";
 function ht(t) {

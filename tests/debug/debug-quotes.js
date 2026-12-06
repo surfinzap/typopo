@@ -48,7 +48,7 @@ import {
   removeExtraSpacesAroundQuotes,
 } from "../../src/modules/punctuation/quotes/surroundings.js";
 
-const defaultInput = `Level 3 "with" multiple "quotes"`;
+const defaultInput = `"Řekl 'ahoj' v '89, měřil 6' 2"."`;
 const defaultLocale = "rue";
 
 /** The calls of fixQuotes(), in order, as [name, function(string)] pairs */
