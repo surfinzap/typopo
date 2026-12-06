@@ -23,8 +23,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0)
       '@huggingface/prettier-plugin-vertical-align':
-        specifier: ^0.2.4
-        version: 0.2.4
+        specifier: ^0.3.1
+        version: 0.3.1(prettier@3.10.2)
       '@trivago/prettier-plugin-sort-imports':
         specifier: ^6.0.3
         version: 6.0.3(prettier@3.10.2)
@@ -204,8 +204,10 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@huggingface/prettier-plugin-vertical-align@0.2.4':
-    resolution: {integrity: sha512-4VdzwJeNYO6kYqdlrgyz8SOTVUM6ePf0rqtj/PZdVoM+cXO2pb7I78hEKgprJe4OsOr80/ALxrvBwuhD3MKDfg==}
+  '@huggingface/prettier-plugin-vertical-align@0.3.1':
+    resolution: {integrity: sha512-XGjT6aNTWJmco1zFe8Pse0c0WeZdOevxMO/hQnHPsiGd2iHq13Hnj/sXVnKr2a9Ii8G4ylcaBNcbw8X+abg/Ew==}
+    peerDependencies:
+      prettier: ^3.0.0
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1229,7 +1231,9 @@ snapshots:
 
   '@exodus/bytes@1.15.0': {}
 
-  '@huggingface/prettier-plugin-vertical-align@0.2.4': {}
+  '@huggingface/prettier-plugin-vertical-align@0.3.1(prettier@3.10.2)':
+    dependencies:
+      prettier: 3.10.2
 
   '@humanfs/core@0.19.2':
     dependencies:

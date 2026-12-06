@@ -81,7 +81,7 @@ export function identifyDoublePrimes(string) {
       `$4` +
       `$6` +
       `$5`
-  )
+  );
 
   // [2]
   // prettier-ignore
@@ -97,7 +97,7 @@ export function identifyDoublePrimes(string) {
       `$2$3` +
       `${m.doublePrime}` +
       `$5`
-  )
+  );
 
   return string;
 }

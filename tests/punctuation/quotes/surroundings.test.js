@@ -327,7 +327,7 @@ const laterQuotePunctuationSet = {
   [`Is it "big dog", or "cat".`]:  `Is it ${t.ooq}big dog,${t.coq} or ${t.ooq}cat${t.coq}.`,
   [`"Been there". Then "left".`]:  `${t.ooq}Been there.${t.coq} Then ${t.ooq}left${t.coq}.`,
   [`Is it "yes" or
-only "no".`]: `Is it ${t.ooq}yes${t.coq} or
+only "no".`]:                      `Is it ${t.ooq}yes${t.coq} or
 only ${t.ooq}no${t.coq}.`,
 };
 
