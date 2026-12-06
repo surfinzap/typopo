@@ -1,11 +1,7 @@
 ---
 name: typopo-release-notes
 description: >
-  Use this skill to turn the current version's section in CHANGELOG.md into release notes before a
-  release: drop the edge cases, group the fixes, rewrite every item as a short title with an en-us
-  and a cs example, keep only the maintenance users notice, then add a summary. Triggers include:
-  "prepare the release notes", "shape the changelog for X.Y.Z", "clean up the changelog before
-  release", "/typopo-release-notes". Stops for the owner's pick on the triage. Never stages or commits.
+  Use this skill to turn the current version's section in CHANGELOG.md into release notes before a release: drop the edge cases, group the fixes, rewrite every item as a short title with an en-us and a cs example, keep only the maintenance users notice, then add a summary. Triggers include: "prepare the release notes", "shape the changelog for X.Y.Z", "clean up the changelog before release", "/typopo-release-notes". Stops for the owner's pick on the triage. Never stages or commits.
 argument-hint: [version, the top section of CHANGELOG.md by default]
 ---
 

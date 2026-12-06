@@ -1,7 +1,6 @@
 # Repository structure
 
-Where code goes, what has to be registered for it to run, and which files
-describe other files and must change with them.
+Where code goes, what has to be registered for it to run, and which files describe other files and must change with them.
 
 ## Where a change goes
 
@@ -13,18 +12,12 @@ describe other files and must change with them.
 | A temporary placeholder character | `src/markers.js`; the allocation is in its header |
 | Shared characters and regex fragments | `src/const.js` |
 
-The order of the fixes is the order of the calls in `fixTypos()`
-(`src/typopo.js`). Read it there; a module that runs too early or too late
-gets input it does not expect.
+The order of the fixes is the order of the calls in `fixTypos()` (`src/typopo.js`). Read it there; a module that runs too early or too late gets input it does not expect.
 
 ## Registering new code
 
-- **A new module** needs an import and a call in `fixTypos()`. Nothing else
-  picks it up.
-- **A new test set** needs exporting from its test file and adding to
-  `getTestModules()` in `tests/integration/typopo.test.js`. Until then its
-  cases skip the full-pipeline, CJS, UMD and second-run suites, and nothing
-  reports it.
+- **A new module** needs an import and a call in `fixTypos()`. Nothing else picks it up.
+- **A new test set** needs exporting from its test file and adding to `getTestModules()` in `tests/integration/typopo.test.js`. Until then its cases skip the full-pipeline, CJS, UMD and second-run suites, and nothing reports it.
 - **A new locale** needs:
   - a file in `src/locale/`
   - an entry in `SUPPORTED_LOCALES` (`src/locale/locale.js`)
@@ -32,8 +25,7 @@ gets input it does not expect.
   - the JSDoc of `fixTypos()`
   - the locale lists in `README.md`
 
-  The integration and idempotency suites loop over `supportedLocales`, so a
-  locale's tests appear by themselves; the type and docs do not.
+  The integration and idempotency suites loop over `supportedLocales`, so a locale's tests appear by themselves; the type and docs do not.
 
 ## Where everything else lives
 
@@ -51,11 +43,7 @@ gets input it does not expect.
 
 ## Agent instructions
 
-`AGENTS.md` (loaded on every task, `CLAUDE.md` points at it), the rule files in
-`.claude/rules/` (one per task) and the skills in `.claude/skills/` describe
-this repo. Several of them restate source files, and they rot silently
-because they sit apart from the code they describe. When you change a file
-on the left, check the file on the right in the same change:
+`AGENTS.md` (loaded on every task, `CLAUDE.md` points at it), the rule files in `.claude/rules/` (one per task) and the skills in `.claude/skills/` describe this repo. Several of them restate source files, and they rot silently because they sit apart from the code they describe. When you change a file on the left, check the file on the right in the same change:
 
 | Changing | Check |
 | --- | --- |
@@ -68,8 +56,4 @@ on the left, check the file on the right in the same change:
 | `.github/workflows/*` | `verification.md`: *What runs without you* |
 | a rule or skill file renamed or added | the table in `AGENTS.md`; `typopo-implement` if it reads that file |
 
-Also update them when the owner settles a convention in conversation, and when
-a rule turns out to be wrong: record it rather than quietly stop following it.
-One rule, one file. Where it seems to belong in two, it goes in the one whose
-task needs it, and the other gets a pointer. Verify each claim against the
-source, not against another document.
+Also update them when the owner settles a convention in conversation, and when a rule turns out to be wrong: record it rather than quietly stop following it. One rule, one file. Where it seems to belong in two, it goes in the one whose task needs it, and the other gets a pointer. Verify each claim against the source, not against another document.

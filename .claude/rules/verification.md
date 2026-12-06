@@ -10,8 +10,7 @@ npm run lint
 npx prettier --check src/ tests/            # must be clean
 ```
 
-- **Agent instructions.** Check the files that `structure.md` (*Agent
-  instructions*) maps to what you changed, and update any that no longer hold.
+- **Agent instructions.** Check the files that `structure.md` (*Agent instructions*) maps to what you changed, and update any that no longer hold.
 
 ## Other commands
 
@@ -24,13 +23,9 @@ npx prettier --check src/ tests/            # must be clean
 
 ## What runs without you
 
-- CI (`.github/workflows/run-tests.yml`) runs only `npm test`. Nothing else in
-  the list above runs anywhere unless you run it.
-- The pre-commit hook runs lint-staged (eslint and prettier on staged files),
-  builds, and stages `dist/`. A fix and its rebuilt `dist/` go in the same
-  commit.
+- CI (`.github/workflows/run-tests.yml`) runs only `npm test`. Nothing else in the list above runs anywhere unless you run it.
+- The pre-commit hook runs lint-staged (eslint and prettier on staged files), builds, and stages `dist/`. A fix and its rebuilt `dist/` go in the same commit.
 
 ## Comparing staged and unstaged code
 
-Use `git worktree add` + `git diff --cached | git apply`. Never use
-`git stash --keep-index` + pop: it conflicts.
+Use `git worktree add` + `git diff --cached | git apply`. Never use `git stash --keep-index` + pop: it conflicts.
