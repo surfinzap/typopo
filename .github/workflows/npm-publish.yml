@@ -37,5 +37,5 @@ jobs:
         run: npm install -g pnpm
       - run: pnpm install
       - run: pnpm run build
-      - run: npm publish --provenance --access public --no-git-checks
+      - run: npm publish --provenance --access public
 
