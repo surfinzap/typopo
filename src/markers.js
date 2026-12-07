@@ -15,20 +15,22 @@ export const m = {
   apos:        "\uE100",
   singlePrime: "\uE101",
   doublePrime: "\uE102",
-  osq:         "\uE103",
-  csq:         "\uE104",
-  osqUnpaired: "\uE105",
-  csqUnpaired: "\uE106",
-  odq:         "\uE107",
-  cdq:         "\uE108",
-  odqUnpaired: "\uE109",
-  cdqUnpaired: "\uE10A",
+  /* Quote pairs by nesting level, the locale picks the glyphs: outer, inner */
+  oiq:         "\uE103", // opening inner quote
+  ciq:         "\uE104", // closing inner quote
+  /* U+E105, U+E106: free (were m.osqUnpaired and m.csqUnpaired; a leftover single mark is an apostrophe) */
+  ooq:         "\uE107", // opening outer quote
+  coq:         "\uE108", // closing outer quote
+  ooqUnpaired: "\uE109", // an unpaired double mark, placed as an outer quote
+  coqUnpaired: "\uE10A",
 
   /* Punctuation */
   enDash: "\uE10B",
 
-  /* Markdown markers */
-  tick: "\uE10C",
+  /* U+E10C: free (was m.tick, the Markdown code marker, unused since v3.0.0) */
+
+  /* Letters that must not be mistaken for punctuation */
+  mla: "\uE10D", // U+02BC modifier letter apostrophe
 };
 
 /**

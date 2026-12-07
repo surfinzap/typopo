@@ -1,6 +1,6 @@
 {
 	"name": "typopo",
-	"version": "3.1.0",
+	"version": "3.2.0",
 	"description": "Fix frequent microtypography errors in multiple languages. Write neat texts without bothering about typography rules. Typopo works for English, German, Slovak, Czech and Rusyn language.",
 	"type": "module",
 	"types": "./index.d.ts",
@@ -20,7 +20,7 @@
 		"lint:fix": "eslint src/ --fix",
 		"format": "prettier --write src/ tests/",
 		"debug": "node tests/debug/debug-typopo.js",
-		"debug:dq": "node tests/debug/debug-double-quotes.js",
+		"debug:quotes": "node tests/debug/debug-quotes.js",
 		"debug:regex": "node tests/debug/debug-regex.js",
 		"prepare": "husky"
 	},
@@ -73,15 +73,15 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@huggingface/prettier-plugin-vertical-align": "^0.2.4",
-		"@trivago/prettier-plugin-sort-imports": "^6.0.2",
+		"@huggingface/prettier-plugin-vertical-align": "^0.3.1",
+		"@trivago/prettier-plugin-sort-imports": "^6.0.3",
 		"cross-env": "^10.1.0",
-		"eslint": "^10.4.0",
+		"eslint": "^10.16.0",
 		"husky": "^9.1.7",
-		"jsdom": "^29.1.1",
-		"lint-staged": "^17.0.5",
-		"prettier": "^3.8.3",
-		"vite": "^8.0.14",
-		"vitest": "^4.1.7"
+		"jsdom": "^31.0.1",
+		"lint-staged": "^17.6.3",
+		"prettier": "^3.10.2",
+		"vite": "^8.4.1",
+		"vitest": "^5.1.2"
 	}
 }

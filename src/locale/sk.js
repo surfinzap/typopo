@@ -2,10 +2,10 @@ import { base } from "../const.js";
 
 export const sk = {
   quotes: {
-    openingDoubleQuote: "„",
-    closingDoubleQuote: "“",
-    openingSingleQuote: "‚",
-    closingSingleQuote: "‘",
+    openingOuterQuote: "„",
+    closingOuterQuote: "“",
+    openingInnerQuote: "‚",
+    closingInnerQuote: "‘",
   },
 
   /* 
@@ -57,7 +57,7 @@ export const sk = {
     Common single-word abbreviations that are followed by a non-breaking space.
     For coding purposes, they are written here without periods.
   */
-  singleWordAbbreviations: [
+  singleWordAbbreviations:   [
     "č",
     "cit",
     "čl",

@@ -36,7 +36,7 @@
 - [Special thanks](#special-thanks)
 
 ## Features
-Typopo fixes microtypography hiccups in five languages:
+Typopo fixes microtypography hiccups in six languages:
 - English (en-us)
 - German (de-de)
 - Swiss German (de-ch)
@@ -149,7 +149,7 @@ Typopo includes TypeScript type definitions for enhanced type safety and autocom
 import { fixTypos, TypopoLocale, TypopoConfiguration } from 'typopo';
 
 // TypeScript provides autocomplete for locales
-const locale: TypopoLocale = 'en-us'; // 'en-us' | 'de-de' | 'sk' | 'cs' | 'rue'
+const locale: TypopoLocale = 'en-us'; // 'en-us' | 'de-de' | 'de-ch' | 'sk' | 'cs' | 'rue'
 
 // Type-safe configuration
 const config: TypopoConfiguration = {

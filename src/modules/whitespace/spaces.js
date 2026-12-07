@@ -78,6 +78,13 @@ export function removeSpaceBeforeSentencePausePunctuation(string) {
   Something (… ) something else → Something (…) something else
   5 ° → 5°
 
+  Exclusion: a period that starts a name or a dotfile keeps its space, when
+  the word after it is all lowercase or all caps (2+ letters):
+  a .NET project → a .NET project
+  This is .htaccess. → This is .htaccess.
+  A capitalised word is taken for a misplaced space and fixed:
+  Konec .Začátek → Konec.Začátek (a space is added after it later)
+
   @param {string} string — input text for identification
   @returns {string} — output with removed spaces before terminal punctuation
 */
@@ -87,8 +94,13 @@ export function removeSpaceBeforeTerminalPunctuation(string) {
     new RegExp(
       `([^${base.openingBrackets}])` +
       `([${base.spaces}])` +
-      `([${base.terminalPunctuation}${base.closingBrackets}${base.degree}])`,
-      "g"
+      `([${base.terminalPunctuation}${base.closingBrackets}${base.degree}])` +
+      `(?!` +
+        `(?<=\\.)` +
+        `(?:[\\p{Ll}]+|[\\p{Lu}]{2,})` +
+        `(?![\\p{L}])` +
+      `)`,
+      "gu"
     ),
     `$1$3`
   );
@@ -235,7 +247,12 @@ export function addSpaceAfterSentencePause(string) {
   Add a space after closing brackets
 
   Example:
-  Enclosed (in)the brackets. → Enclosed (in) the brackets.
+  Enclosed (in brackets)the end. → Enclosed (in brackets) the end.
+
+  Exclusion: a one-word bracket at the start of a word is part of that word
+  (ne)bezpečí → (ne)bezpečí
+  [ne]úspěch → [ne]úspěch
+  The one-word typo looks the same and stays too: (in)the → (in)the
 
   @param {string} string — input text for identification
   @returns {string} — output with a space after closing brackets
@@ -244,9 +261,10 @@ export function addSpaceAfterClosingBrackets(string) {
   // prettier-ignore
   return string.replace(
     new RegExp(
+      `(?<!(?:^|[^\\p{L}\\p{N}])[${base.openingBrackets}][\\p{L}]+)` +
       `([${base.closingBrackets}])` +
       `([\\p{L}])`,
-      "gu"
+      "gmu"
     ),
     `$1 $2`
   );

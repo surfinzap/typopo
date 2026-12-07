@@ -3,10 +3,10 @@ import { base } from "../const.js";
 
 export const deCH = {
   quotes: {
-    openingDoubleQuote: "«",
-    closingDoubleQuote: "»",
-    openingSingleQuote: "‹",
-    closingSingleQuote: "›",
+    openingOuterQuote: "«",
+    closingOuterQuote: "»",
+    openingInnerQuote: "‹",
+    closingInnerQuote: "›",
   },
 
   /* 

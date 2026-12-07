@@ -4,7 +4,9 @@
   "tabWidth": 2,
   "printWidth": 100,
   "trailingComma": "es5",
+  "endOfLine": "crlf",
   "alignInGroups": "always",
+  "quoteProps": "preserve",
   "plugins": [
     "@trivago/prettier-plugin-sort-imports",
     "@huggingface/prettier-plugin-vertical-align"

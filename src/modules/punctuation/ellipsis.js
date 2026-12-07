@@ -278,7 +278,7 @@ export function fixAposiopesisEndingParagraph(string, locale) {
     new RegExp(
       `([\\p{Ll}])` +
       `([${base.spaces}])+` +
-      `([${base.ellipsis}][${locale.closingDoubleQuote}${locale.closingSingleQuote}]?$)`,
+      `([${base.ellipsis}][${locale.closingOuterQuote}${locale.closingInnerQuote}]?$)`,
       "gmu"
     ),
     "$1$3"

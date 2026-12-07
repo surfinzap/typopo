@@ -1,6 +1,68 @@
 # Changelog for Typopo
 
 
+## 3.2.0 // 2026-12-07
+
+This release reworks how Typopo tells quotes apart from apostrophes, primes and inch marks.
+
+### ✨ New features
+- Add a missing space before a single-quoted word glued to the previous word\
+  en-us: `It's a'nice' saying.` → `It’s a “nice” saying.`\
+  cs: `Říká se tomu'kafe' tady.` → `Říká se tomu „kafe“ tady.`
+
+### 🐛 Fixes
+
+#### Quotes
+- Double quotes nested inside double quotes get the inner quotes\
+  en-us: `"He said "hello" to me"` → `“He said ‘hello’ to me”`\
+  cs: `"Řekl mi "ahoj" včera"` → `„Řekl mi ‚ahoj‘ včera“`
+- Quotes after an opening quote that is never closed get the inner quotes\
+  en-us: `"He said "hello" and left` → `“He said ‘hello’ and left`\
+  cs: `"Řekl mi "ahoj" a odešel` → `„Řekl mi ‚ahoj‘ a odešel`
+- Single-quoted text that starts with a word like “Email” or ends with one like “again” is no longer turned into apostrophes\
+  en-us: `'Do it again' she said` → `“Do it again” she said`\
+  cs: `'Emil přišel' řekla` → `„Emil přišel“ řekla`
+- Quotes at the start of a later paragraph are fixed as on the first line\
+  en-us: `- "Hello" - she said.` → `“Hello” she said.`\
+  cs: `- "Ahoj" - řekla.` → `„Ahoj“ řekla.`
+
+#### Punctuation at quotes
+- A period or comma stays outside a quoted word, also when another quote comes before it\
+  en-us: `It's "a", not "b".` → `It’s “a”, not “b”.`\
+  cs: `Je to "a", ne "b".` → `Je to „a“, ne „b“.`
+- Extra punctuation is removed at single and nested quotes, as at double quotes\
+  en-us: `'Hey!,' she said` → `“Hey!” she said`\
+  cs: `"Řekla 'Ahoj!', a odešla."` → `„Řekla ‚Ahoj!‘ a odešla.“`
+
+#### Quoted numbers and inches
+- A quoted number is no longer mistaken for a prime or an inch mark\
+  en-us: `Press '2' to continue` → `Press “2” to continue`\
+  cs: `Teplota "-5" stupňů` → `Teplota „-5“ stupňů`
+- A quoted number inside another quote gets the inner quotes\
+  en-us: `He said "the code "202" works" today` → `He said “the code ‘202’ works” today`\
+  cs: `Řekl "slovo "202" tady" konec` → `Řekl „slovo ‚202‘ tady“ konec`
+- Inches after a quoted word stay inches\
+  en-us: `The "big" one is 27".` → `The “big” one is 27″.`\
+  cs: `Je to "velký" monitor 27".` → `Je to „velký“ monitor 27″.`
+
+#### Spacing
+- No space is added inside a word with a bracketed part\
+  en-us: `It's "(un)safe".` → `It’s “(un)safe”.`\
+  cs: `Bylo to "(ne)bezpečí".` → `Bylo to „(ne)bezpečí“.`
+- The space before a name or a file that starts with a period is kept\
+  en-us: `Edit the .htaccess file` → `Edit the .htaccess file`\
+  cs: `Jdeme do .NET` → `Jdeme do .NET`
+
+#### Other
+- A period after a plural possessive stays after the apostrophe (en-us only)\
+  en-us: `"I read 'Hamlet' at the Joneses'. Then…"` → `“I read ‘Hamlet’ at the Joneses’. Then…”`
+- Add the missing `de-ch` locale to the TypeScript types
+
+### 🔨 Maintenance
+- Update dev dependencies to their latest versions
+
+
+
 ## 3.1.0 // 2026-05-25
 
 ### ✨ New features
