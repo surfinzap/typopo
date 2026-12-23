@@ -1,6 +1,11 @@
 # Changelog for Typopo
 
+## 3.x.x //
 
+### 🔨 Maintenance
+- Update dev dependencies to their latest versions 
+
+ 
 ## 3.2.0 // 2026-12-07
 
 This release reworks how Typopo tells quotes apart from apostrophes, primes and inch marks.
