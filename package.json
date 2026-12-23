@@ -74,7 +74,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@huggingface/prettier-plugin-vertical-align": "^0.3.1",
-		"@trivago/prettier-plugin-sort-imports": "^6.0.3",
+		"@trivago/prettier-plugin-sort-imports": "^7.0.0",
 		"cross-env": "^10.1.0",
 		"eslint": "^10.17.0",
 		"husky": "^9.1.7",
