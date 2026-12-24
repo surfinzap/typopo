@@ -1,6 +1,12 @@
 # Changelog for Typopo
 
-## 3.x.x //
+## 3.2.1 // 2026-12-24
+
+### 🐛 Fixes
+- Leave the whole URL as typed, including quotes in its path, query and fragment. A URL runs to the next space, trailing punctuation and closing quotes stay outside, and a quoted value after `=` may hold spaces if it neither starts nor ends with one\
+  cs: `Viz https://a.com/?q="dvě slova" zde` was `Viz https://a.com/?q=„dvě slova“ zde`, now unchanged\
+  cs: `'https://a.com/x'` was `’https://a.com/x'`, now `„https://a.com/x“`\
+  Limits: a missing space right after a URL (`https://a.com/x,potom`) stays, and a URL that really ends in punctuation loses it from the protected part
 
 ### 🔨 Maintenance
 - Update dev dependencies to their latest versions 

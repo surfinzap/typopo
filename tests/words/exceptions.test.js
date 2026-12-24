@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { excludeExceptions, placeExceptions } from "../../src/modules/words/exceptions.js";
+import { t } from "../test-utils.js";
 
 const emails = [
   "john.doe@example.com",
@@ -369,6 +370,67 @@ describe("Place Exceptions: Emails+URLs+filenames", () => {
   const allExceptions = emails.concat(urls, filenames);
   testPlaceExceptions(allExceptions, "Emails+URLs+filenames");
 });
+
+// URLs that are one exception from start to end
+const urlsWithQuotes = [
+  `https://tota.sk/?q="x"`,
+  `https://a.com/?q='x'`,
+  `www.tota.sk/?q="x"`,
+  `https://a.com?q="x"`,
+  `https://a.com/#"x"`,
+  `https://a.com/a"b"c`,
+  `https://a.com/?q=""`,
+  `https://a.com/?q="x"&r='y'`,
+  `https://a.com/?q="two words"`,
+  `https://a.com/?q='two words'&r=1`,
+  `https://a.com/?m=john@example.com&q="x"`,
+  `https://a.com/?p=$&q="x"`,
+  `https://a.com/wiki/A_(b)`,
+];
+
+// input → the exceptions found in it
+const urlBoundaries = {
+  [`See https://a.com/?q="two words" here`]: [`https://a.com/?q="two words"`],
+  [`See https://a.com/x, then`]:             ["https://a.com/x"],
+  [`See https://a.com/x...`]:                ["https://a.com/x"],
+  [`(https://a.com/x).`]:                    ["https://a.com/x"],
+  [`[link](https://a.com/x)`]:               ["https://a.com/x"],
+  [`<https://a.com/x>`]:                     ["https://a.com/x"],
+  [`"https://a.com/x"`]:                     ["https://a.com/x"],
+  [`'https://a.com/x'`]:                     ["https://a.com/x"],
+  [`'https://a.com/o'neil'`]:                ["https://a.com/o'neil"],
+  [`\`https://a.com/x\``]:                   ["https://a.com/x"],
+  [`“https://a.com/x”`]:                     ["https://a.com/x"],
+  [`"See https://a.com/?q="`]:               ["https://a.com/?q="],
+  [`"https://a.com/?q="x" works"`]:          [`https://a.com/?q="x"`],
+  [`"See https://a.com/?q="x""`]:            [`https://a.com/?q="x"`],
+  // a quoted value neither starts nor ends with a space
+  [`https://a.com/?q=' add 'word'`]:         ["https://a.com/?q="],
+  [`https://a.com/?q="a and click "Find"`]:  [`https://a.com/?q="a`],
+};
+
+describe("Exclude Exceptions: where a URL ends", () => {
+  Object.entries(urlBoundaries).forEach(([input, expected]) => {
+    it(`finds the URL in ${input}`, () => {
+      expect(excludeExceptions(input).exceptions).toEqual(expected);
+    });
+  });
+
+  urlsWithQuotes.forEach((url) => {
+    it(`keeps ${url} whole`, () => {
+      expect(excludeExceptions(url).exceptions).toEqual([url]);
+    });
+  });
+});
+
+export const urlSet = {
+  ...Object.fromEntries(urlsWithQuotes.map((url) => [url, url])),
+  ...Object.fromEntries(urlsWithQuotes.map((url) => [`See ${url} here`, `See ${url} here`])),
+  [`"https://a.com/x"`]:           `${t.ooq}https://a.com/x${t.coq}`,
+  [`'https://a.com/x'`]:           `${t.ooq}https://a.com/x${t.coq}`,
+  [`"https://a.com/?q="x""`]:      `${t.ooq}https://a.com/?q="x"${t.coq}`,
+  [`See (https://a.com/?q="x").`]: `See (https://a.com/?q="x").`,
+};
 
 export const exceptionsSet = {
   ...Object.fromEntries(emails.map((item) => [item, item])),

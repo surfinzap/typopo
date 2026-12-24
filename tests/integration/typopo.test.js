@@ -26,7 +26,7 @@ import { nbspSet } from "../whitespace/nbsp.test.js";
 import { spacesSet } from "../whitespace/spaces.test.js";
 import { abbreviationsSet } from "../words/abbreviations.test.js";
 import { caseSet } from "../words/case.test.js";
-import { exceptionsSet } from "../words/exceptions.test.js";
+import { exceptionsSet, urlSet } from "../words/exceptions.test.js";
 import { pubIdSet } from "../words/pub-id.test.js";
 
 let fixTyposMinified = null;
@@ -176,6 +176,7 @@ export function getTestModules(localeName) {
     ...transformTestSet(abbreviationsSet, localeName),
     ...caseSet,
     ...pubIdSet,
+    ...transformTestSet(urlSet, localeName),
 
     // module combinations
     ...transformTestSet(moduleCombinations, localeName),
