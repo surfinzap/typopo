@@ -10,6 +10,7 @@
 ### 🔨 Maintenance
 - Update dev dependencies to their latest versions 
 
+
  
 ## 3.2.0 // 2026-12-07
 
