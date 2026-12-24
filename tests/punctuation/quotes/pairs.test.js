@@ -1,10 +1,10 @@
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { m } from "../../../src/markers.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import { identifyQuotePairs } from "../../../src/modules/punctuation/quotes/pairs.js";
 import { placeLocaleOuterQuotes } from "../../../src/modules/punctuation/quotes/placement.js";
-import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
-import { m } from "../../../src/markers.js";
-import { createTestSuite, transformTestSet, t, q } from "../../test-utils.js";
-import { transformDoubleQuoteSet, expandGroups } from "./helpers.js";
-import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { createTestSuite, q, t, transformTestSet } from "../../test-utils.js";
+import { expandGroups, transformDoubleQuoteSet } from "./helpers.js";
 
 const doubleQuotePairsUnitSet = {
   '" quoted material "': `${t.ooq} quoted material ${t.coq}`,

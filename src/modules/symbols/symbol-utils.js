@@ -1,5 +1,5 @@
-import { addSpaceBeforeSymbol } from "../whitespace/spaces.js";
 import { addNbspAfterSymbol, replaceSpacesWithNbspAfterSymbol } from "../whitespace/nbsp.js";
+import { addSpaceBeforeSymbol } from "../whitespace/spaces.js";
 
 /**
  * Fixes spacing around a symbol by adding proper spaces and non-breaking spaces

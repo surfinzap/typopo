@@ -158,9 +158,12 @@ export const base = {
     "[0-9]{2}|[1-9][0-9]|[1-9]|0)\\.(?:25[0-5]|2[0-4][0-9]|[0-1][0-9]{2}" +
     "|[1-9][0-9]|[0-9])))" +
     "(?:\\:\\d{1,5})?)" + // plus option port number +
-    "(\\/(?:(?:[a-zA-Z0-9\\;\\/\\?\\:\\@\\&\\=\\#\\~" + // plus option query params
-    "\\-\\.\\+\\!\\*\\'\\(\\)\\,\\_])|(?:\\%[a-fA-F0-9]{2}))*)?" +
-    "(?:\\b|$)",
+    // then either a path, query or fragment, or the end of the host
+    "(?:[\\/\\?\\#](?:" +
+    '="(?!\\s)[^"\\r\\n]*(?<!\\s)"' + // a quoted value may hold spaces: ?q="two words"
+    "|='(?!\\s)[^'\\r\\n]*(?<!\\s)'" +
+    "|[^\\s<>]" + // otherwise it runs to the next space
+    ")*|\\b|$)",
 
   /* Email pattern */
   emailPattern:

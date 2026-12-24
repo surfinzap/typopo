@@ -12,6 +12,7 @@
 
 import Locale from "../../src/locale/locale.js";
 import {
+  addSpaceBeforeGluedSingleQuote,
   identifyContractedAnd,
   identifyContractedBeginnings,
   identifyContractedEnds,
@@ -19,24 +20,23 @@ import {
   identifyInWordContractions,
   identifyModifierApostrophe,
   identifyResidualApostrophes,
-  addSpaceBeforeGluedSingleQuote,
 } from "../../src/modules/punctuation/quotes/apostrophes.js";
-import {
-  identifyDoublePrimes,
-  identifySinglePrimes,
-  removeExtraSpaceAroundSinglePrime,
-} from "../../src/modules/punctuation/quotes/primes.js";
-import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
 import {
   identifyUnpairedClosingDoubleQuote,
   identifyUnpairedOpeningDoubleQuote,
   removeUnidentifiedDoubleQuote,
 } from "../../src/modules/punctuation/quotes/leftovers.js";
+import { identifyQuotePairs } from "../../src/modules/punctuation/quotes/pairs.js";
 import {
   placeApostrophes,
   placeLocaleInnerQuotes,
   placeLocaleOuterQuotes,
 } from "../../src/modules/punctuation/quotes/placement.js";
+import {
+  identifyDoublePrimes,
+  identifySinglePrimes,
+  removeExtraSpaceAroundSinglePrime,
+} from "../../src/modules/punctuation/quotes/primes.js";
 import {
   addSpaceAfterClosingOuterQuote,
   addSpaceBeforeOpeningOuterQuote,

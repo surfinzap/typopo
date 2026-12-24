@@ -1,6 +1,6 @@
-import { replaceWithOverlapHandling } from "../../utils/regex-overlap.js";
 import { base } from "../../const.js";
 import { m } from "../../markers.js";
+import { replaceWithOverlapHandling } from "../../utils/regex-overlap.js";
 
 //
 

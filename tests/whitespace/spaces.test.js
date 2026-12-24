@@ -1,20 +1,20 @@
+import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import {
-  removeMultipleSpaces,
-  removeSpacesAtParagraphBeginning,
-  removeSpaceBeforeSentencePausePunctuation,
-  removeSpaceBeforeTerminalPunctuation,
-  removeSpaceBeforeOrdinalIndicator,
-  removeSpaceAfterOpeningBrackets,
-  addSpaceBeforeOpeningBrackets,
-  addSpaceAfterTerminalPunctuation,
-  addSpaceAfterSentencePause,
   addSpaceAfterClosingBrackets,
-  removeSpacesAtParagraphEnd,
+  addSpaceAfterSentencePause,
+  addSpaceAfterTerminalPunctuation,
+  addSpaceBeforeOpeningBrackets,
   addSpaceBeforeSymbol,
   fixSpaces,
+  removeMultipleSpaces,
+  removeSpaceAfterOpeningBrackets,
+  removeSpaceBeforeOrdinalIndicator,
+  removeSpaceBeforeSentencePausePunctuation,
+  removeSpaceBeforeTerminalPunctuation,
+  removeSpacesAtParagraphBeginning,
+  removeSpacesAtParagraphEnd,
 } from "../../src/modules/whitespace/spaces.js";
 import { createTestSuite } from "../test-utils.js";
-import Locale, { supportedLocales } from "../../src/locale/locale.js";
 
 const multipleSpacesSet = {
   /* Remove multiple spaces with a single one,

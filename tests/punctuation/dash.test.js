@@ -1,14 +1,14 @@
-import {
-  fixDashesBetweenWords,
-  fixDashBetweenWordAndPunctuation,
-  fixDashBetweenCardinalNumbers,
-  fixDashBetweenPercentageRange,
-  fixDashBetweenOrdinalNumbers,
-  fixDash,
-  fixDashBetweenWordAndBrackets,
-} from "../../src/modules/punctuation/dash.js";
-import { createTestSuite, transformTestSet, t } from "../test-utils.js";
 import { supportedLocales } from "../../src/locale/locale.js";
+import {
+  fixDash,
+  fixDashBetweenCardinalNumbers,
+  fixDashBetweenOrdinalNumbers,
+  fixDashBetweenPercentageRange,
+  fixDashBetweenWordAndBrackets,
+  fixDashBetweenWordAndPunctuation,
+  fixDashesBetweenWords,
+} from "../../src/modules/punctuation/dash.js";
+import { createTestSuite, t, transformTestSet } from "../test-utils.js";
 
 const dashFalsePositives = {
   // False positive: compound words

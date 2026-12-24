@@ -1,4 +1,4 @@
-import { fixExponents, fixSquares, fixCubes } from "../../src/modules/symbols/exponents.js";
+import { fixCubes, fixExponents, fixSquares } from "../../src/modules/symbols/exponents.js";
 import { createTestSuite } from "../test-utils.js";
 
 const exponentSquareSet = {

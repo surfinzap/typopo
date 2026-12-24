@@ -1,21 +1,21 @@
+import { base } from "../../src/const.js";
+import { supportedLocales } from "../../src/locale/locale.js";
+import { m } from "../../src/markers.js";
 import {
-  removeNbspBetweenMultiCharWords,
-  addNbspAfterPreposition,
   addNbspAfterAmpersand,
   addNbspAfterCardinalNumber,
   addNbspAfterOrdinalNumber,
-  addNbspWithinOrdinalDate,
+  addNbspAfterPreposition,
   addNbspAfterRomanNumeral,
+  addNbspAfterSymbol,
+  addNbspBeforeSingleLetter,
+  addNbspWithinOrdinalDate,
+  fixNbsp,
   fixNbspForNameWithRegnalNumber,
   fixSpaceBeforePercent,
-  addNbspBeforeSingleLetter,
-  addNbspAfterSymbol,
+  removeNbspBetweenMultiCharWords,
   replaceSpacesWithNbspAfterSymbol,
-  fixNbsp,
 } from "../../src/modules/whitespace/nbsp.js";
-import { supportedLocales } from "../../src/locale/locale.js";
-import { m } from "../../src/markers.js";
-import { base } from "../../src/const.js";
 import { createTestSuite, transformTestSet } from "../test-utils.js";
 import { t } from "../test-utils.js";
 

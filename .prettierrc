@@ -8,15 +8,6 @@
   "alignInGroups": "always",
   "quoteProps": "preserve",
   "plugins": [
-    "@trivago/prettier-plugin-sort-imports",
     "@huggingface/prettier-plugin-vertical-align"
-  ],
-  "importOrder": [
-    "^@core/(.*)$",
-    "^@server/(.*)$",
-    "^@ui/(.*)$",
-    "^[./]"
-  ],
-  "importOrderSeparation": true,
-  "importOrderSortSpecifiers": true
+  ]
 }

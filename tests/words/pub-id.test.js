@@ -1,9 +1,9 @@
 import {
-  fixPubId,
-  fixISSN,
   fixISBN10,
   fixISBN13,
   fixISBNnumber,
+  fixISSN,
+  fixPubId,
 } from "../../src/modules/words/pub-id.js";
 import { createTestSuite } from "../test-utils.js";
 

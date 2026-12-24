@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { base } from "../../../src/const.js";
+import { m } from "../../../src/markers.js";
 import {
   CLOSE,
   OPEN,
-  UNPAIRED,
   pairQuoteTokens,
+  UNPAIRED,
 } from "../../../src/modules/punctuation/quotes/pairing.js";
 import {
   quoteAdepts,
   quoteAndPrimeAdepts,
   scanQuoteTokens,
 } from "../../../src/modules/punctuation/quotes/scanner.js";
-import { m } from "../../../src/markers.js";
 
 const rolesFor = (string) => pairQuoteTokens(scanQuoteTokens(string, base.doubleQuoteAdepts));
 const rolesForBoth = (string) => pairQuoteTokens(scanQuoteTokens(string, quoteAdepts));

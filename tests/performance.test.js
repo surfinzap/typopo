@@ -1,6 +1,6 @@
 // performance-test.js
-import { performance } from "perf_hooks";
 import { createRequire } from "module";
+import { performance } from "perf_hooks";
 
 // Load the minified version using createRequire for CommonJS compatibility
 const requireFromModule = createRequire(import.meta.url);

@@ -1,16 +1,16 @@
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
+import {
+  placeLocaleInnerQuotes,
+  placeLocaleOuterQuotes,
+} from "../../../src/modules/punctuation/quotes/placement.js";
 import {
   identifyDoublePrimes,
   identifySinglePrimes,
   removeExtraSpaceAroundSinglePrime,
 } from "../../../src/modules/punctuation/quotes/primes.js";
-import {
-  placeLocaleOuterQuotes,
-  placeLocaleInnerQuotes,
-} from "../../../src/modules/punctuation/quotes/placement.js";
-import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
-import { createTestSuite, transformTestSet, t } from "../../test-utils.js";
+import { createTestSuite, t, transformTestSet } from "../../test-utils.js";
 import { transformDoubleQuoteSet } from "./helpers.js";
-import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 
 const identifyDoublePrimesUnitSet = {
   // tbd later inches only as double digits

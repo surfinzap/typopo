@@ -1,5 +1,5 @@
-import { replaceMark, fixMarks } from "../../src/modules/symbols/marks.js";
 import { supportedLocales } from "../../src/locale/locale.js";
+import { fixMarks, replaceMark } from "../../src/modules/symbols/marks.js";
 import { createTestSuite } from "../test-utils.js";
 
 const registeredTrademark = {

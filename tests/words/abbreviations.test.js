@@ -1,11 +1,11 @@
+import Locale, { supportedLocales } from "../../src/locale/locale.js";
 import {
   fixAbbreviations,
   fixInitials,
   fixMultipleWordAbbreviations,
   fixSingleWordAbbreviations,
 } from "../../src/modules/words/abbreviations.js";
-import { createTestSuite, transformTestSet, t } from "../test-utils.js";
-import Locale, { supportedLocales } from "../../src/locale/locale.js";
+import { createTestSuite, t, transformTestSet } from "../test-utils.js";
 
 const initialsSet = {
   "J. Novak":       "J. Novak", // essential case, nbsp missing

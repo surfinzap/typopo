@@ -1,6 +1,17 @@
 # Changelog for Typopo
 
+## 3.2.1 // 2026-12-24
 
+### 🐛 Fixes
+- A URL is left as typed, including the quotes in it, and quotes around a URL are fixed\
+  en-us: `See https://a.com/?q="two words" here` → `See https://a.com/?q="two words" here`\
+  cs: `'https://a.com/x'` → `„https://a.com/x“`
+
+### 🔨 Maintenance
+- Update dev dependencies to their latest versions 
+
+
+ 
 ## 3.2.0 // 2026-12-07
 
 This release reworks how Typopo tells quotes apart from apostrophes, primes and inch marks.
