@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
-import Locale from "../src/locale/locale.js";
+import { describe, expect, it } from "vitest";
+
 import { base } from "../src/const.js";
+import Locale from "../src/locale/locale.js";
 
 /**
  * Helper function to DRY up repetitive test patterns

@@ -1,8 +1,9 @@
+import { describe, expect, it } from "vitest";
+
 import { base } from "../../src/const.js";
 import Locale from "../../src/locale/locale.js";
 import { supportedLocales } from "../../src/locale/locale.js";
 import { fixSpacingAroundSymbol } from "../../src/modules/symbols/symbol-utils.js";
-import { describe, it, expect } from "vitest";
 import { transformTestSet } from "../test-utils.js";
 import { t } from "../test-utils.js";
 

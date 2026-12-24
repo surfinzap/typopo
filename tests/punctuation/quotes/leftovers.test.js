@@ -1,13 +1,13 @@
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import {
-  identifyUnpairedOpeningDoubleQuote,
   identifyUnpairedClosingDoubleQuote,
+  identifyUnpairedOpeningDoubleQuote,
   removeUnidentifiedDoubleQuote,
 } from "../../../src/modules/punctuation/quotes/leftovers.js";
 import { placeLocaleOuterQuotes } from "../../../src/modules/punctuation/quotes/placement.js";
-import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import { createTestSuite, t } from "../../test-utils.js";
 import { transformDoubleQuoteSet } from "./helpers.js";
-import Locale, { supportedLocales } from "../../../src/locale/locale.js";
 
 const identifyUnpairedOpeningDoubleQuoteSet = {
   '"unpaired left quote.':    `${t.ooq}unpaired left quote.`,

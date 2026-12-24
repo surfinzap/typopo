@@ -1,4 +1,4 @@
-import { expandPairVariants, transformTestSet, t } from "../../test-utils.js";
+import { expandPairVariants, t, transformTestSet } from "../../test-utils.js";
 
 /*
   Helpers shared by the quote test files. Kept out of the *.test.js files:

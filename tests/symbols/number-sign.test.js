@@ -1,6 +1,6 @@
 import {
-  removeExtraSpacesAfterNumberSign,
   fixNumberSign,
+  removeExtraSpacesAfterNumberSign,
 } from "../../src/modules/symbols/number-sign.js";
 import { createTestSuite } from "../test-utils.js";
 

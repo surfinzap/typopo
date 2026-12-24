@@ -1,7 +1,7 @@
 import Locale, { supportedLocales } from "../../src/locale/locale.js";
-import { symbolSet, transformSymbolSet } from "./symbol-utils.test.js";
 import { fixSectionSign } from "../../src/modules/symbols/section-sign.js";
 import { createTestSuite } from "../test-utils.js";
+import { symbolSet, transformSymbolSet } from "./symbol-utils.test.js";
 
 supportedLocales.forEach((localeName) => {
   createTestSuite(

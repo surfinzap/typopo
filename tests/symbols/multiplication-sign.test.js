@@ -1,9 +1,9 @@
 import {
+  fixMultiplicationSign,
+  fixMultiplicationSignBetweenNumberAndWord,
   fixMultiplicationSignBetweenNumbers,
   fixMultiplicationSignBetweenWords,
-  fixMultiplicationSignBetweenNumberAndWord,
   fixNbspAroundMultiplicationSign,
-  fixMultiplicationSign,
 } from "../../src/modules/symbols/multiplication-sign.js";
 import { createTestSuite } from "../test-utils.js";
 

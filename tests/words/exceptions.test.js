@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+
 import { excludeExceptions, placeExceptions } from "../../src/modules/words/exceptions.js";
 
 const emails = [

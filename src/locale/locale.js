@@ -1,11 +1,11 @@
 // import loc from "../locale/locale.js";
 
 import { cs } from "./cs.js";
+import { deCH } from "./de-ch.js";
+import { deDE } from "./de-de.js";
 import { enUS } from "./en-us.js";
 import { rue } from "./rue.js";
 import { sk } from "./sk.js";
-import { deDE } from "./de-de.js";
-import { deCH } from "./de-ch.js";
 
 const SUPPORTED_LOCALES = {
   "cs":    cs,

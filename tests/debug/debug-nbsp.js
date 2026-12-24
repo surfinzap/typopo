@@ -2,16 +2,16 @@
 
 import Locale from "../../src/locale/locale.js";
 import {
-  removeNbspBetweenMultiCharWords,
-  addNbspAfterPreposition,
   addNbspAfterAmpersand,
   addNbspAfterCardinalNumber,
   addNbspAfterOrdinalNumber,
-  addNbspWithinOrdinalDate,
+  addNbspAfterPreposition,
   addNbspAfterRomanNumeral,
+  addNbspBeforeSingleLetter,
+  addNbspWithinOrdinalDate,
   fixNbspForNameWithRegnalNumber,
   fixSpaceBeforePercent,
-  addNbspBeforeSingleLetter,
+  removeNbspBetweenMultiCharWords,
 } from "../../src/modules/whitespace/nbsp.js";
 
 //

@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { base } from "../../../src/const.js";
 import {
   DOUBLE,
-  SINGLE,
   quoteAdepts,
   replaceQuoteTokens,
   scanQuoteTokens,
+  SINGLE,
 } from "../../../src/modules/punctuation/quotes/scanner.js";
 
 /**

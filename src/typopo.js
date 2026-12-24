@@ -1,23 +1,23 @@
 import Locale from "./locale/locale.js";
+import { fixDash } from "./modules/punctuation/dash.js";
+import { fixEllipsis } from "./modules/punctuation/ellipsis.js";
+import { fixPeriod } from "./modules/punctuation/period.js";
+import { fixQuotes } from "./modules/punctuation/quotes.js";
+import { fixCopyrights } from "./modules/symbols/copyrights.js";
+import { fixExponents } from "./modules/symbols/exponents.js";
+import { fixMarks } from "./modules/symbols/marks.js";
+import { fixMultiplicationSign } from "./modules/symbols/multiplication-sign.js";
+import { fixNumberSign } from "./modules/symbols/number-sign.js";
+import { fixNumeroSign } from "./modules/symbols/numero-sign.js";
+import { fixPlusMinus } from "./modules/symbols/plus-minus.js";
+import { fixSectionSign } from "./modules/symbols/section-sign.js";
 import { removeEmptyLines } from "./modules/whitespace/lines.js";
 import { fixNbsp } from "./modules/whitespace/nbsp.js";
 import { fixSpaces } from "./modules/whitespace/spaces.js";
-import { fixPeriod } from "./modules/punctuation/period.js";
-import { fixEllipsis } from "./modules/punctuation/ellipsis.js";
-import { fixDash } from "./modules/punctuation/dash.js";
-import { fixQuotes } from "./modules/punctuation/quotes.js";
-import { fixMultiplicationSign } from "./modules/symbols/multiplication-sign.js";
-import { fixSectionSign } from "./modules/symbols/section-sign.js";
-import { fixCopyrights } from "./modules/symbols/copyrights.js";
-import { fixNumeroSign } from "./modules/symbols/numero-sign.js";
-import { fixPlusMinus } from "./modules/symbols/plus-minus.js";
-import { fixMarks } from "./modules/symbols/marks.js";
-import { fixExponents } from "./modules/symbols/exponents.js";
-import { fixNumberSign } from "./modules/symbols/number-sign.js";
 import { fixAbbreviations } from "./modules/words/abbreviations.js";
 import { fixCase } from "./modules/words/case.js";
-import { fixPubId } from "./modules/words/pub-id.js";
 import { excludeExceptions, placeExceptions } from "./modules/words/exceptions.js";
+import { fixPubId } from "./modules/words/pub-id.js";
 
 /**
  * Fixes microtypography errors in text across multiple languages

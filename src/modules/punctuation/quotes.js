@@ -1,4 +1,5 @@
 import {
+  addSpaceBeforeGluedSingleQuote,
   identifyContractedAnd,
   identifyContractedBeginnings,
   identifyContractedEnds,
@@ -6,24 +7,23 @@ import {
   identifyInWordContractions,
   identifyModifierApostrophe,
   identifyResidualApostrophes,
-  addSpaceBeforeGluedSingleQuote,
 } from "./quotes/apostrophes.js";
-import {
-  identifyDoublePrimes,
-  identifySinglePrimes,
-  removeExtraSpaceAroundSinglePrime,
-} from "./quotes/primes.js";
-import { identifyQuotePairs } from "./quotes/pairs.js";
 import {
   identifyUnpairedClosingDoubleQuote,
   identifyUnpairedOpeningDoubleQuote,
   removeUnidentifiedDoubleQuote,
 } from "./quotes/leftovers.js";
+import { identifyQuotePairs } from "./quotes/pairs.js";
 import {
   placeApostrophes,
   placeLocaleInnerQuotes,
   placeLocaleOuterQuotes,
 } from "./quotes/placement.js";
+import {
+  identifyDoublePrimes,
+  identifySinglePrimes,
+  removeExtraSpaceAroundSinglePrime,
+} from "./quotes/primes.js";
 import {
   addSpaceAfterClosingOuterQuote,
   addSpaceBeforeOpeningOuterQuote,

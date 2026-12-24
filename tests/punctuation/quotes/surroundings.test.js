@@ -1,17 +1,17 @@
-import {
-  removeExtraPunctuationBeforeQuotes,
-  removeExtraPunctuationAfterQuotes,
-  removeExtraSpacesAroundQuotes,
-  addSpaceBeforeOpeningOuterQuote,
-  addSpaceAfterClosingOuterQuote,
-  fixDirectSpeechIntro,
-  fixQuotedWordPunctuation,
-  fixQuotedSentencePunctuation,
-} from "../../../src/modules/punctuation/quotes/surroundings.js";
-import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
-import { createTestSuite, expandPairVariants, transformTestSet, t, q } from "../../test-utils.js";
-import { transformDoubleQuoteSet, expandGroups } from "./helpers.js";
 import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
+import {
+  addSpaceAfterClosingOuterQuote,
+  addSpaceBeforeOpeningOuterQuote,
+  fixDirectSpeechIntro,
+  fixQuotedSentencePunctuation,
+  fixQuotedWordPunctuation,
+  removeExtraPunctuationAfterQuotes,
+  removeExtraPunctuationBeforeQuotes,
+  removeExtraSpacesAroundQuotes,
+} from "../../../src/modules/punctuation/quotes/surroundings.js";
+import { createTestSuite, expandPairVariants, q, t, transformTestSet } from "../../test-utils.js";
+import { expandGroups, transformDoubleQuoteSet } from "./helpers.js";
 
 /*
   Cases here are written once, with q.o / q.c for the quote pair under test, and

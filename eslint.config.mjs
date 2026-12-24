@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 // Define globals for the environments you want to support
 const envGlobals = {
@@ -77,4 +78,9 @@ export default [
     },
   },
   js.configs.recommended,
+  // Import order. Prettier cannot do it: the vertical-align plugin replaces the parsers a sorting plugin hooks into.
+  {
+    plugins: { "simple-import-sort": simpleImportSort },
+    rules: { "simple-import-sort/imports": "error" },
+  },
 ];

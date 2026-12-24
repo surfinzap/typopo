@@ -1,25 +1,25 @@
 #!/usr/bin/env node
 
 import Locale from "../../src/locale/locale.js";
+import { fixDash } from "../../src/modules/punctuation/dash.js";
+import { fixEllipsis } from "../../src/modules/punctuation/ellipsis.js";
+import { fixPeriod } from "../../src/modules/punctuation/period.js";
+import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
+import { fixCopyrights } from "../../src/modules/symbols/copyrights.js";
+import { fixExponents } from "../../src/modules/symbols/exponents.js";
+import { fixMarks } from "../../src/modules/symbols/marks.js";
+import { fixMultiplicationSign } from "../../src/modules/symbols/multiplication-sign.js";
+import { fixNumberSign } from "../../src/modules/symbols/number-sign.js";
+import { fixNumeroSign } from "../../src/modules/symbols/numero-sign.js";
+import { fixPlusMinus } from "../../src/modules/symbols/plus-minus.js";
+import { fixSectionSign } from "../../src/modules/symbols/section-sign.js";
 import { removeEmptyLines } from "../../src/modules/whitespace/lines.js";
 import { fixNbsp } from "../../src/modules/whitespace/nbsp.js";
 import { fixSpaces } from "../../src/modules/whitespace/spaces.js";
-import { fixPeriod } from "../../src/modules/punctuation/period.js";
-import { fixEllipsis } from "../../src/modules/punctuation/ellipsis.js";
-import { fixDash } from "../../src/modules/punctuation/dash.js";
-import { fixQuotes } from "../../src/modules/punctuation/quotes.js";
-import { fixMultiplicationSign } from "../../src/modules/symbols/multiplication-sign.js";
-import { fixSectionSign } from "../../src/modules/symbols/section-sign.js";
-import { fixCopyrights } from "../../src/modules/symbols/copyrights.js";
-import { fixNumeroSign } from "../../src/modules/symbols/numero-sign.js";
-import { fixPlusMinus } from "../../src/modules/symbols/plus-minus.js";
-import { fixMarks } from "../../src/modules/symbols/marks.js";
-import { fixExponents } from "../../src/modules/symbols/exponents.js";
-import { fixNumberSign } from "../../src/modules/symbols/number-sign.js";
 import { fixAbbreviations } from "../../src/modules/words/abbreviations.js";
 import { fixCase } from "../../src/modules/words/case.js";
-import { fixPubId } from "../../src/modules/words/pub-id.js";
 import { excludeExceptions, placeExceptions } from "../../src/modules/words/exceptions.js";
+import { fixPubId } from "../../src/modules/words/pub-id.js";
 
 //
 

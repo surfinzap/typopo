@@ -1,7 +1,7 @@
 import { base } from "../../../const.js";
 import { m } from "../../../markers.js";
-import { removeExtraSpaceBefore } from "./surroundings.js";
 import { openingAfter, openingBefore } from "./shapes.js";
+import { removeExtraSpaceBefore } from "./surroundings.js";
 
 /**
   Primes after a number: feet and arcminutes (12′), inches and arcseconds (12″). Typed as ' and ", they look like closing quotes, and only the text around them tells the two apart.

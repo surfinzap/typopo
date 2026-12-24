@@ -1,10 +1,13 @@
+import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { m } from "../../../src/markers.js";
+import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
 import {
   addSpaceBeforeGluedSingleQuote,
   identifyContractedAnd,
   identifyContractedBeginnings,
   identifyContractedEnds,
-  identifyInWordContractions,
   identifyContractedYears,
+  identifyInWordContractions,
   identifyModifierApostrophe,
   identifyResidualApostrophes,
 } from "../../../src/modules/punctuation/quotes/apostrophes.js";
@@ -12,10 +15,7 @@ import {
   placeApostrophes,
   placeLocaleInnerQuotes,
 } from "../../../src/modules/punctuation/quotes/placement.js";
-import { fixQuotes } from "../../../src/modules/punctuation/quotes.js";
-import { m } from "../../../src/markers.js";
-import { createTestSuite, transformTestSet, t } from "../../test-utils.js";
-import Locale, { supportedLocales } from "../../../src/locale/locale.js";
+import { createTestSuite, t, transformTestSet } from "../../test-utils.js";
 
 const identifyContractedAndModuleSet = {
   "rock 'n' roll":   "rock ’n’ roll",
